@@ -1,9 +1,9 @@
 # Project Title
 
 ### Team Details
-- Team Number: <Enter team number>
-- Team Name: <Enter team name>
-- Course/Module: <Enter course name>
+- Team Number: 37
+- Team Name: Raspberry pie
+- Course/Module: ESW - IoT Project 8
 
 ---
 
