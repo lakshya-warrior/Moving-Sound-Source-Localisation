@@ -24,14 +24,14 @@ import matplotlib.pyplot as plt
 
 # ======================== Configuration ========================
 
-BAUD_RATE = 460800
+BAUD_RATE = 1000000
 SPEED_OF_SOUND = 34300.0  # cm/s at ~20°C
 
 # Microphone positions in cm
 MIC_POSITIONS = {
-    'mic1': np.array([15.35, 0.0]),  # Now the long edge is the X-axis
+    'mic1': np.array([0.0, 15.45]),  # Now the long edge is the X-axis
     'mic2': np.array([0.0, 0.0]),    
-    'mic3': np.array([0.0, 6.25]),   # Now the short edge pointing at the speaker is the Y-axis
+    'mic3': np.array([-6.3, 0.0]),   # Now the short edge pointing at the speaker is the Y-axis
 }
 
 MAGIC = b'\xDE\xAD\xBE\xEF'
@@ -153,38 +153,84 @@ def extract_sound_event(cleaned_data, sample_rate, window_ms=150):
     return cleaned_data[w_start:w_end, :]
 
 
-# ======================== GCC (Generalized Cross-Correlation) ========================
+# ======================== GCC phat(Generalized Cross-Correlation) ========================
+
+# def compute_gcc_delay(sig_target, sig_ref, max_dist_cm, sample_rate, c=SPEED_OF_SOUND):
+#     """
+#     Compute TDOA using GCC-PHAT to eliminate room echoes and focus strictly on timing.
+#     """
+#     # FFT lengths
+#     n = len(sig_target) + len(sig_ref) - 1
+#     N = 1 << (n - 1).bit_length() # Pad to next power of 2
+    
+#     # Compute FFT
+#     SIG_T = np.fft.rfft(sig_target, n=N)
+#     SIG_R = np.fft.rfft(sig_ref, n=N)
+    
+#     # Cross-Power Spectral Density
+#     R = SIG_T * np.conj(SIG_R)
+    
+#     # Apply PHAT Weighting (Forces magnitude to 1)
+#     R /= (np.abs(R) + 1e-10)
+    
+#     # Inverse FFT to get correlation
+#     cc = np.fft.irfft(R, n=N)
+#     cc = np.concatenate((cc[-(N//2):], cc[:N//2]))
+#     shift_array = np.arange(-(N//2), N//2)
+    
+#     # Constrain to physical maximum lag
+#     max_lag = int(np.floor(max_dist_cm / c * sample_rate)) + 1
+#     mask = np.abs(shift_array) <= max_lag
+#     cc_m = cc[mask]
+#     lags_m = shift_array[mask]
+    
+#     peak_idx = np.argmax(cc_m)
+#     lag = float(lags_m[peak_idx])
+
+#     tdoa = lag / sample_rate
+#     dist_diff = tdoa * c  # d_target - d_ref in cm
+
+#     return dist_diff, lag, cc_m, lags_m
+
+# ======================== GCC (Standard Cross-Correlation) ========================
 
 def compute_gcc_delay(sig_target, sig_ref, max_dist_cm, sample_rate, c=SPEED_OF_SOUND):
     """
-    Compute TDOA between two microphone signals using GCC (basic cross-correlation).
+    Compute TDOA using standard Generalized Cross-Correlation (without PHAT).
+    Preserves signal magnitude to prevent amplifying background noise.
     """
+    # FFT lengths
+    n = len(sig_target) + len(sig_ref) - 1
+    N = 1 << (n - 1).bit_length() # Pad to next power of 2
+    
+    # Compute FFT
+    SIG_T = np.fft.rfft(sig_target, n=N)
+    SIG_R = np.fft.rfft(sig_ref, n=N)
+    
+    # Cross-Power Spectral Density
+    R = SIG_T * np.conj(SIG_R)
+    
+    # --- PHAT WEIGHTING REMOVED HERE ---
+    # R /= (np.abs(R) + 1e-10) 
+    
+    # Inverse FFT to get correlation
+    cc = np.fft.irfft(R, n=N)
+    cc = np.concatenate((cc[-(N//2):], cc[:N//2]))
+    shift_array = np.arange(-(N//2), N//2)
+    
+    # Constrain to physical maximum lag
     max_lag = int(np.floor(max_dist_cm / c * sample_rate)) + 1
-    cc = correlate(sig_target, sig_ref, mode='full')
-    lags = correlation_lags(len(sig_target), len(sig_ref), mode='full')
-
-    # Constrain to physical maximum lag possible between the mics
-    mask = np.abs(lags) <= max_lag
+    mask = np.abs(shift_array) <= max_lag
     cc_m = cc[mask]
-    lags_m = lags[mask]
-
+    lags_m = shift_array[mask]
+    
     peak_idx = np.argmax(cc_m)
     lag = float(lags_m[peak_idx])
-
-    # Parabolic interpolation for sub-sample accuracy
-    if 0 < peak_idx < len(cc_m) - 1:
-        al = cc_m[peak_idx - 1]
-        be = cc_m[peak_idx]
-        ga = cc_m[peak_idx + 1]
-        denom = al - 2.0 * be + ga
-        if abs(denom) > 1e-12:
-            lag += 0.5 * (al - ga) / denom
 
     tdoa = lag / sample_rate
     dist_diff = tdoa * c  # d_target - d_ref in cm
 
     return dist_diff, lag, cc_m, lags_m
-
 
 # ======================== 2D Localization Solver ========================
 
@@ -356,7 +402,7 @@ def main():
 
         print("Connecting to ESP32...")
         ser = serial.Serial(port, BAUD_RATE, timeout=10)
-        time.sleep(1)
+        time.sleep(3)
         ser.reset_input_buffer()
         print("Connected. Waiting 1 seconds before recording...\n")
         
