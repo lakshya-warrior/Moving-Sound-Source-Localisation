@@ -5,6 +5,8 @@
   python locate.py node --name A --port COM5 --baud 1000000 --send 192.168.1.50:5005
   python locate.py node --name B --port COM7 --baud 460800  --send 192.168.1.50:5005
   python locate.py fuse --listen 5005
+  uv run locate.py fuse --listen 5005 --plot
+  uv run locate.py node --name A --port /dev/cu.usbserial-110 --baud 1000000 --send 10.224.191.233:5005
   uv run locate.py node --name B --port /dev/cu.usbserial-110 --baud 1000000 --send 10.224.191.233:5005
 
   # calibration (see notes): play a sound from a KNOWN local angle, then
