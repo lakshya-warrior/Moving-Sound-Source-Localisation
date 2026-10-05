@@ -5,21 +5,30 @@ N nodes x 3 mics -> 2-D sound source position.
 
 NODE  (one per ESP32; every flag below can be combined with --plot)
   uv run locate.py node --name A --port /dev/cu.usbserial-110 --baud 2000000 --send 10.0.0.5:5005
-  uv run locate.py node --name A --port /dev/cu.usbserial-110 --plot                  # live 4-panel view
+  uv run locate.py node --name A --port /dev/cu.usbserial-110 --plot   
+  uv run locate.py node --name C --port /dev/cu.usbserial-110 --plot               # live 4-panel view
   uv run locate.py node --name A --port COM5 --plot --diag           # + print diagnostics
   uv run locate.py node --name C --port /dev/cu.usbserial-110 --calib 90 --plot --diag  # calibration + wiring test
-  uv run locate.py node --name A --port COM5 --save rec              # keep raw recordings (.npz)
-  uv run locate.py node --name A --replay rec_A_123.npz --plot --diag  # re-analyse, no hardware
+  uv run locate.py node --name A --port COM5 --save rec              # save WAVs of every recording
+  uv run locate.py node --name A --replay rec_A_123_all.wav --plot --diag  # re-analyse, no hardware
+
+  --save rec writes, per recording (raw, before calibration, 16-bit):
+     rec_A_<slot>_all.wav    3-channel WAV (ch1=Mic1, ch2=Mic2, ch3=Mic3)  <- use this with --replay
+     rec_A_<slot>_mic1.wav   mono WAV of Mic1
+     rec_A_<slot>_mic2.wav   mono WAV of Mic2
+     rec_A_<slot>_mic3.wav   mono WAV of Mic3
 
 FUSE  (any number of nodes)
   uv run locate.py fuse --listen 5005 --nodes A,B --plot
   uv run locate.py fuse --listen 5005 --nodes A,B,C --plot --trail 20
 
+  uv run locate.py node --name A --port /dev/cu.usbserial-110 --baud 1000000 --send 10.224.191.233:5005 --plot
+
 SIM   (no hardware: checks geometry / accuracy)
   uv run locate.py sim --src 1.0,1.5 --nodes A,B --plot
   uv run locate.py sim --src 1.0,1.5 --offset 0,-1,-1 --snr 15
 """
-import argparse, itertools, json, math, socket, struct, sys, time
+import argparse, itertools, json, math, socket, struct, sys, time, wave
 import numpy as np
 
 C = 343.0            # speed of sound (m/s)
@@ -33,9 +42,9 @@ PAIRS = [(0, 1), (0, 2), (1, 2)]
 NODES = {
     "A": dict(pos=(0.0, 0.0), heading_deg=0.0,
               mics=[(0.00, 0.00), (0.14, 0.00), (0.14, -0.054)], cal=[0, -1, -1]),
-    "B": dict(pos=(0.505, 2.86), heading_deg=0.0,
-              mics=[(0.00, 0.00), (0.1545, 0.00), (0.1545, -0.063)], cal=[0, -1, 1]),
-    "C": dict(pos=(0.88, 0.0), heading_deg=0.0,
+    "B": dict(pos=(-1.80, 3.0), heading_deg=0.0,
+              mics=[(0.00, 0.00), (0.1545, 0.00), (0.1545, -0.063)], cal=[0, -1, 0]),
+    "C": dict(pos=(1.2, 3.00), heading_deg=0.0,
               mics=[(0.00, 0.00), (0.1545, 0.00), (0.1545, -0.063)], cal=[0, -1, 0]),
 }
 # -----------------------------------------------------------------------------
@@ -90,6 +99,40 @@ def record(ser):
     lost = struct.unpack("<I", tail[4:])[0] if tail[:4] == END_MAGIC else 0
     x = np.frombuffer(raw, dtype="<i2").reshape(n, ch).astype(np.float64)
     return x, fs, lost
+
+
+# ------------------------------- WAV I/O -------------------------------------
+def _write_wav(path, data, fs):
+    data = np.clip(np.rint(data), -32768, 32767).astype("<i2")
+    if data.ndim == 1:
+        data = data[:, None]
+    with wave.open(path, "wb") as w:
+        w.setnchannels(data.shape[1])
+        w.setsampwidth(2)
+        w.setframerate(int(fs))
+        w.writeframes(data.tobytes())
+
+
+def save_wav(base, x, fs):
+    """x: (n, 3) int16-valued. Writes <base>_all.wav (3 ch) + <base>_mic1/2/3.wav (mono)."""
+    files = [f"{base}_all.wav"]
+    _write_wav(files[0], x, fs)
+    for k in range(x.shape[1]):
+        files.append(f"{base}_mic{k+1}.wav")
+        _write_wav(files[-1], x[:, k], fs)
+    return files
+
+
+def load_wav(path):
+    """Read the 3-channel WAV written by --save. Returns (x float64 (n,3), fs)."""
+    with wave.open(path, "rb") as w:
+        ch, sw, fs, n = w.getnchannels(), w.getsampwidth(), w.getframerate(), w.getnframes()
+        raw = w.readframes(n)
+    if sw != 2:
+        sys.exit(f"{path}: need 16-bit WAV")
+    if ch != 3:
+        sys.exit(f"{path}: has {ch} channel(s); --replay needs the 3-channel *_all.wav file")
+    return np.frombuffer(raw, dtype="<i2").reshape(-1, ch).astype(np.float64), fs
 
 
 # ------------------------------- DSP -----------------------------------------
@@ -534,8 +577,7 @@ def run_node(a):
     while True:
         slot, lost = 0, 0
         if a.replay:
-            d = np.load(a.replay)
-            x, fs = d["x"].astype(np.float64), int(d["fs"])
+            x, fs = load_wav(a.replay)
         else:
             if a.calib is None:
                 nxt = (math.floor(time.time() / PERIOD) + 1) * PERIOD
@@ -551,9 +593,9 @@ def run_node(a):
                 if lost > 3:
                     continue
             if a.save:
-                fn = f"{a.save}_{a.name}_{slot or int(time.time())}.npz"
-                np.savez_compressed(fn, x=x.astype(np.int16), fs=fs)
-                print(f"  saved {fn}")
+                base = f"{a.save}_{a.name}_{slot or int(time.time())}"
+                files = save_wav(base, x, fs)
+                print(f"  saved {', '.join(files)}")
 
         # ---------------- calibration (+ wiring test) ----------------
         if a.calib is not None:
@@ -699,8 +741,9 @@ if __name__ == "__main__":
     n.add_argument("--calib", type=float, help="known source angle (node-local, deg)")
     n.add_argument("--plot", action="store_true", help="live 4-panel view (works with --send/--calib/--diag/--replay)")
     n.add_argument("--diag", action="store_true", help="print diagnostics (with --calib: wiring/channel-order test)")
-    n.add_argument("--save", metavar="PREFIX", help="save every raw recording to PREFIX_<node>_<slot>.npz")
-    n.add_argument("--replay", metavar="FILE", help="analyse a saved .npz instead of using the serial port")
+    n.add_argument("--save", metavar="PREFIX",
+                   help="save every raw recording as WAV: PREFIX_<node>_<slot>_all.wav (3 ch) + _mic1/_mic2/_mic3.wav")
+    n.add_argument("--replay", metavar="FILE", help="analyse a saved *_all.wav (3 ch) instead of using the serial port")
 
     f = sub.add_parser("fuse")
     f.add_argument("--listen", type=int, default=5005)
