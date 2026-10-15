@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sound locator</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #fff;
+      --fg: #1c1f24;
+      --muted: #6b7380;
+      --line: #d9dde3;
+      --grid: #e6e9ee;
+      --ok: #1a9850;
+      --warn: #e08a00;
+      --bad: #d62728;
+      --wave: #2a6fdb;
+      --accent: #1f77b4
+    }
+
+    @media(prefers-color-scheme:dark) {
+      :root {
+        --bg: #14171c;
+        --card: #1d2128;
+        --fg: #e6e9ee;
+        --muted: #9099a6;
+        --line: #2d333c;
+        --grid: #2a3039;
+        --wave: #6aa4ff;
+        --accent: #5aa9e6
+      }
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--card);
+      position: sticky;
+      top: 0;
+      z-index: 5
+    }
+
+    h1 {
+      font-size: 17px;
+      margin: 0;
+      font-weight: 600
+    }
+
+    h2 {
+      font-size: 14px;
+      margin: 0 0 10px;
+      font-weight: 600
+    }
+
+    .pill {
+      margin-left: auto;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--line);
+      color: var(--muted)
+    }
+
+    .pill.ok {
+      color: var(--ok);
+      border-color: var(--ok)
+    }
+
+    .pill.bad {
+      color: var(--bad);
+      border-color: var(--bad)
+    }
+
+    main {
+      padding: 16px 18px;
+      max-width: 1500px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px;
+      min-width: 0
+    }
+
+    .top {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+      gap: 16px
+    }
+
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 16px
+    }
+
+    .row3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px
+    }
+
+    @media(max-width:1000px) {
+
+      .top,
+      .row3 {
+        grid-template-columns: minmax(0, 1fr)
+      }
+    }
+
+    canvas {
+      width: 100%;
+      display: block
+    }
+
+    #map {
+      height: 480px
+    }
+
+    .cDir {
+      height: 230px
+    }
+
+    .cWave {
+      height: 130px
+    }
+
+    .cSpec {
+      height: 110px
+    }
+
+    .muted {
+      color: var(--muted)
+    }
+
+    code {
+      background: var(--grid);
+      padding: 1px 5px;
+      border-radius: 4px
+    }
+
+    .big {
+      font-size: 22px;
+      font-weight: 600
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--fg);
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font: inherit
+    }
+
+    .chip.on {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent) inset
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--muted)
+    }
+
+    .dot.ok {
+      background: var(--ok)
+    }
+
+    .dot.warn {
+      background: var(--warn)
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 13px
+    }
+
+    td,
+    th {
+      padding: 4px 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: left
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 500
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace
+    }
+
+    #log {
+      max-height: 260px;
+      overflow: auto
+    }
+
+    .bad {
+      color: var(--bad)
+    }
+
+    .ok {
+      color: var(--ok)
+    }
+
+    .warn {
+      color: var(--warn)
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 1px 8px;
+      border-radius: 99px;
+      border: 1px solid currentColor
+    }
+
+    .mic h3 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin: 8px 0;
+      font-size: 12px
+    }
+
+    .stats b {
+      display: block;
+      font-size: 13px
+    }
+
+    audio {
+      width: 100%;
+      height: 32px;
+      margin-top: 6px
+    }
+
+    .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 6px 0 2px
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Sound locator</h1>
+    <div class="chips" id="chips"></div>
+    <span class="pill" id="status">connecting…</span>
+  </header>
+  <main>
+    <section class="top">
+      <div class="card">
+        <h2>Fused map</h2><canvas id="map"></canvas>
+      </div>
+      <div class="side">
+        <div class="card">
+          <h2>Source position</h2>
+          <div id="fused" class="muted">No fix yet</div>
+        </div>
+        <div class="card">
+          <h2>Event log</h2>
+          <pre id="log"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 id="nodeHead">Direction analysis</h2>
+      <div id="dirBox"></div>
+    </section>
+
+    <section class="card">
+      <h2>Individual microphones <span class="muted" id="micNode"></span></h2>
+      <div id="micBox"></div>
+    </section>
+  </main>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    const COL = ["#d62728", "#1f77b4", "#ff7f0e", "#9467bd", "#8c564b", "#17becf"];
+    const PCOL = ["#d62728", "#9467bd", "#ff7f0e"];
+    const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    const rad = d => d * Math.PI / 180;
+    const fmt = (v, n = 1) => (v == null || isNaN(v)) ? "–" : Number(v).toFixed(n);
+    let state = null, details = {}, vers = {}, sel = null;
+
+    function prep(cv) {
+      const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+      cv.width = Math.max(10, Math.round(r.width * dpr)); cv.height = Math.max(10, Math.round(r.height * dpr));
+      const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, r.width, r.height);
+      c.font = '11px system-ui,sans-serif';
+      return { c, w: r.width, h: r.height };
+    }
+    function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+    function star(c, x, y, r) {
+      c.beginPath(); for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r;
+        c[i ? 'lineTo' : 'moveTo'](x + rr * Math.cos(a), y + rr * Math.sin(a));
+      } c.closePath();
+    }
+
+    /* ---------------- fused map ---------------- */
+    function drawMap() {
+      const { c, w, h } = prep($('#map')); const st = state; if (!st) return;
+      const fg = css('--fg'), mu = css('--muted'), gr = css('--grid');
+      const pts = st.expected.map(n => st.nodes[n].pos).concat(st.trail || []);
+      if (st.fused && st.fused.pt) pts.push(st.fused.pt);
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      const x0 = Math.min(...xs) - 0.8, x1 = Math.max(...xs) + 0.8, y0 = Math.min(...ys) - 0.8, y1 = Math.max(...ys) + 0.8;
+      const span = Math.max(x1 - x0, y1 - y0, 2), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, pad = 30;
+      const s = Math.min(w - 2 * pad, h - 2 * pad) / span;
+      const X = x => w / 2 + (x - cx) * s, Y = y => h / 2 - (y - cy) * s;
+      const g = niceStep(span / 8);
+      c.strokeStyle = gr; c.fillStyle = mu; c.lineWidth = 1;
+      for (let gx = Math.floor((cx - w / 2 / s) / g) * g; gx <= cx + w / 2 / s; gx += g) {
+        c.beginPath(); c.moveTo(X(gx), 0); c.lineTo(X(gx), h); c.stroke(); c.fillText(+gx.toFixed(2), X(gx) + 2, h - 4);
+      }
+      for (let gy = Math.floor((cy - h / 2 / s) / g) * g; gy <= cy + h / 2 / s; gy += g) {
+        c.beginPath(); c.moveTo(0, Y(gy)); c.lineTo(w, Y(gy)); c.stroke(); c.fillText(+gy.toFixed(2), 3, Y(gy) - 3);
+      }
+      c.fillText('x (m)  →', w - 62, h - 16); c.fillText('y (m) ↑', 3, 12);
+
+      const L = 3 * span;
+      c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip();
+      st.expected.forEach((n, i) => {
+        const nd = st.nodes[n], col = COL[i % COL.length], p = nd.pos;
+        if (nd.age == null || nd.bearing == null || nd.age > st.period * 2) return;
+        const b = nd.bearing, sp = nd.spread || 0;
+        c.globalAlpha = .13; c.fillStyle = col; c.beginPath(); c.moveTo(X(p[0]), Y(p[1]));
+        for (const a of [b - sp, b + sp]) c.lineTo(X(p[0] + L * Math.cos(rad(a))), Y(p[1] + L * Math.sin(rad(a))));
+        c.closePath(); c.fill(); c.globalAlpha = 1;
+        c.strokeStyle = col; c.setLineDash([7, 5]); c.lineWidth = 1.6; c.beginPath(); c.moveTo(X(p[0]), Y(p[1]));
+        c.lineTo(X(p[0] + L * Math.cos(rad(b))), Y(p[1] + L * Math.sin(rad(b)))); c.stroke(); c.setLineDash([]);
+      });
+      c.restore();
+
+      (st.trail || []).forEach(p => { c.globalAlpha = .35; c.fillStyle = mu; c.beginPath(); c.arc(X(p[0]), Y(p[1]), 4, 0, 7); c.fill(); c.globalAlpha = 1; });
+      st.expected.forEach((n, i) => {
+        const nd = st.nodes[n], col = COL[i % COL.length], p = nd.pos, th = rad(nd.heading || 0);
+        const live = nd.age != null && nd.age < st.period * 2;
+        c.fillStyle = live ? col : mu; c.fillRect(X(p[0]) - 6, Y(p[1]) - 6, 12, 12);
+        nd.mics.forEach(m => {
+          const wx = p[0] + m[0] * Math.cos(th) - m[1] * Math.sin(th), wy = p[1] + m[0] * Math.sin(th) + m[1] * Math.cos(th);
+          c.fillStyle = fg; c.beginPath(); c.arc(X(wx), Y(wy), 2, 0, 7); c.fill();
+        });
+        c.fillStyle = live ? col : mu; c.font = 'bold 12px system-ui';
+        c.fillText(n + (live && nd.bearing != null ? ` ${fmt(nd.bearing, 0)}°±${fmt(nd.spread, 0)}` : ' (no data)'), X(p[0]) + 9, Y(p[1]) - 9);
+        c.font = '11px system-ui';
+      });
+      if (st.fused && st.fused.pt) {
+        const p = st.fused.pt; c.fillStyle = '#1a9850'; star(c, X(p[0]), Y(p[1]), 14); c.fill();
+        c.font = 'bold 12px system-ui'; c.fillText(`(${fmt(p[0], 2)}, ${fmt(p[1], 2)}) m`, X(p[0]) + 12, Y(p[1]) + 18);
+      }
+    }
+
+    /* ---------------- node panels ---------------- */
+    function drawGeom(cv, d) {
+      const { c, w, h } = prep(cv); const M = d.mics; const fg = css('--fg'), gr = css('--grid');
+      const cx = M.reduce((a, m) => a + m[0], 0) / M.length, cy = M.reduce((a, m) => a + m[1], 0) / M.length;
+      const ext = Math.max(0.1, ...M.map(m => Math.hypot(m[0] - cx, m[1] - cy))); const R = ext * 3.2;
+      const s = Math.min(w, h) / 2 / R * 0.92, X = x => w / 2 + (x - cx) * s, Y = y => h / 2 - (y - cy) * s;
+      c.strokeStyle = gr; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.moveTo(w / 2, 0); c.lineTo(w / 2, h); c.stroke();
+      const arrow = (deg, col, dash) => {
+        const x = cx + R * 0.95 * Math.cos(rad(deg)), y = cy + R * 0.95 * Math.sin(rad(deg));
+        c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2.4; c.setLineDash(dash); c.beginPath(); c.moveTo(X(cx), Y(cy)); c.lineTo(X(x), Y(y)); c.stroke(); c.setLineDash([]);
+        const a = Math.atan2(Y(y) - Y(cy), X(x) - X(cx)); c.beginPath(); c.moveTo(X(x), Y(y));
+        c.lineTo(X(x) - 11 * Math.cos(a - .4), Y(y) - 11 * Math.sin(a - .4)); c.lineTo(X(x) - 11 * Math.cos(a + .4), Y(y) - 11 * Math.sin(a + .4)); c.fill();
+      };
+      if (d.local != null) arrow(d.local, css('--accent'), []);
+      M.forEach((m, i) => { c.fillStyle = fg; c.beginPath(); c.arc(X(m[0]), Y(m[1]), 5, 0, 7); c.fill(); c.fillText('M' + (i + 1), X(m[0]) + 8, Y(m[1]) - 6); });
+      c.fillStyle = css('--muted'); c.fillText(d.local != null ? `local bearing ${fmt(d.local, 1)}°` : 'no bearing', 6, 13);
+    }
+    function drawPolar(cv, d) {
+      const { c, w, h } = prep(cv); const cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 18, gr = css('--grid'), mu = css('--muted');
+      c.strokeStyle = gr; for (const f of [.5, 1]) { c.beginPath(); c.arc(cx, cy, R * f, 0, 7); c.stroke(); }
+      c.beginPath(); c.moveTo(cx - R, cy); c.lineTo(cx + R, cy); c.moveTo(cx, cy - R); c.lineTo(cx, cy + R); c.stroke();
+      c.fillStyle = mu; c.fillText('0°', cx + R + 2, cy + 4); c.fillText('90°', cx - 9, cy - R - 4); c.fillText('180°', cx - R - 2, cy - 6); c.fillText('270°', cx - 11, cy + R + 12);
+      if (!d.polar) return;
+      const mx = Math.max(...d.polar, 1e-9), n = d.polar.length, step = 360 / n;
+      c.fillStyle = css('--accent'); c.globalAlpha = .6;
+      d.polar.forEach((v, i) => { const a0 = -180 + i * step, r = R * v / mx; c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, r, -rad(a0 + step), -rad(a0)); c.closePath(); c.fill(); });
+      c.globalAlpha = 1; c.strokeStyle = css('--fg'); c.lineWidth = 2; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + R * Math.cos(rad(d.local)), cy - R * Math.sin(rad(d.local))); c.stroke();
+    }
+    function drawGcc(cv, d) {
+      const { c, w, h } = prep(cv); if (!d.pairs) return; const mu = css('--muted'), fg = css('--fg');
+      const n = d.pairs.length, hh = (h - 16) / n, xm = Math.max(...d.pairs.map(p => p.limit)) + 1.6;
+      const X = v => w / 2 + v / xm * (w / 2 - 6);
+      d.pairs.forEach((p, i) => {
+        const y0 = i * hh + 3, y1 = (i + 1) * hh - 3, Y = v => y1 - (Math.max(-.2, Math.min(1.05, v)) + .2) / 1.25 * (y1 - y0);
+        c.fillStyle = mu; c.globalAlpha = .13; c.fillRect(X(-p.limit), y0, X(p.limit) - X(-p.limit), y1 - y0); c.globalAlpha = 1;
+        c.strokeStyle = PCOL[i % 3]; c.lineWidth = 1.5; c.beginPath();
+        p.lags.forEach((l, k) => c[k ? 'lineTo' : 'moveTo'](X(l), Y(p.cc[k]))); c.stroke();
+        if (p.pred != null) { c.strokeStyle = fg; c.setLineDash([4, 3]); c.lineWidth = 1; c.beginPath(); c.moveTo(X(p.pred), y0); c.lineTo(X(p.pred), y1); c.stroke(); c.setLineDash([]); }
+        c.fillStyle = PCOL[i % 3]; c.fillText(p.name, 4, y0 + 11);
+      });
+      c.fillStyle = mu; for (let t = Math.ceil(-xm); t <= xm; t++) { c.fillText(t, X(t) - 3, h - 3); } c.fillText('delay (samples)', w - 82, h - 3);
+    }
+    function drawWave(cv, wv, k, scale, minrms) {
+      const { c, w, h } = prep(cv); const mn = wv.mn[k], mx = wv.mx[k], n = mn.length, gr = css('--grid'), mu = css('--muted');
+      const X = i => 1 + i / (n - 1) * (w - 2), Y = v => h / 2 - v / scale * (h / 2 - 5);
+      c.strokeStyle = gr; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke();
+      c.setLineDash([3, 3]); for (const s of [1, -1]) { c.beginPath(); c.moveTo(0, Y(s * minrms)); c.lineTo(w, Y(s * minrms)); c.stroke(); } c.setLineDash([]);
+      c.fillStyle = css('--wave'); c.beginPath();
+      for (let i = 0; i < n; i++) c.lineTo(X(i), Y(mx[i])); for (let i = n - 1; i >= 0; i--) c.lineTo(X(i), Y(mn[i])); c.closePath(); c.fill();
+      c.fillStyle = mu; c.fillText('±' + Math.round(scale), 3, 11); c.fillText('0', w - 8, h - 3); c.fillText(fmt(wv.dur, 1) + ' s', w - 34, h - 3);
+    }
+    function drawSpec(cv, db, fs, fmin, fmax) {
+      const { c, w, h } = prep(cv); const n = db.length, lo = -110, hi = Math.max(-30, Math.max(...db) + 5), mu = css('--muted'), gr = css('--grid');
+      const X = i => i / (n - 1) * (w - 2) + 1, Y = v => h - 14 - (Math.max(lo, v) - lo) / (hi - lo) * (h - 22);
+      const fx = f => 1 + f / (fs / 2) * (w - 2);
+      c.fillStyle = mu; c.globalAlpha = .12; c.fillRect(fx(fmin), 0, fx(fmax) - fx(fmin), h - 14); c.globalAlpha = 1;
+      c.strokeStyle = gr; for (let v = Math.ceil(lo / 20) * 20; v <= hi; v += 20) { c.beginPath(); c.moveTo(0, Y(v)); c.lineTo(w, Y(v)); c.stroke(); c.fillStyle = mu; c.fillText(v, 2, Y(v) - 2); }
+      c.strokeStyle = css('--wave'); c.lineWidth = 1.5; c.beginPath(); db.forEach((v, i) => c[i ? 'lineTo' : 'moveTo'](X(i), Y(v))); c.stroke();
+      c.fillStyle = mu; for (const f of [0, fs / 4, fs / 2]) c.fillText((f / 1000) + (f === fs / 2 ? ' kHz' : ''), Math.min(fx(f), w - 44), h - 2);
+    }
+
+    /* ---------------- build DOM for the selected node ---------------- */
+    function lineClass(l) { return /WARNING|DEAD|<-|LIKELY/.test(l) ? 'bad' : ''; }
+    function buildNode() {
+      if (!state || !sel) return;
+      const n = sel, d = details[n], nd = state.nodes[n];
+      $('#nodeHead').textContent = `Direction analysis — node ${n}`; $('#micNode').textContent = `— node ${n}`;
+      const dir = $('#dirBox'), mics = $('#micBox');
+      if (!d) {
+        dir.innerHTML = `<p class="muted">No data yet from node ${n}. Start it with <code>--push HOST:PORT</code> (or <code>--serve PORT</code> on that node).</p>`;
+        mics.innerHTML = ''; return;
+      }
+      const skew = nd.skew, skewTxt = skew == null ? '' : ` · clock skew <span class="${Math.abs(skew) > 1 ? 'bad' : ''}">${skew >= 0 ? '+' : ''}${fmt(skew, 2)} s</span>`;
+      dir.innerHTML = `<div class="muted" id="nodeLine"></div>
+    <div class="row3" style="margin-top:10px">
+      <div><div class="sub">Geometry &amp; bearing (node frame)</div><canvas id="cGeom" class="cDir"></canvas></div>
+      <div><div class="sub">Per-frame bearings (narrow = consistent)</div><canvas id="cPolar" class="cDir"></canvas></div>
+      <div><div class="sub">GCC-PHAT (peak should sit on dashed line)</div><canvas id="cGcc" class="cDir"></canvas></div>
+    </div>
+    <table id="pairTable" style="margin-top:12px"></table>
+    <div class="sub" style="margin-top:12px">Diagnostics</div><pre id="diag"></pre>`;
+      $('#nodeLine').innerHTML = (d.bearing != null
+        ? `slot ${d.slot} · world bearing <b>${fmt(d.bearing, 1)}°</b> · spread ${fmt(d.spread, 1)}° · ${d.n}/${d.nframes} frames used · fit residual ${fmt(d.resid, 2)} smp`
+        : `slot ${d.slot} · <b class="warn">no usable sound</b>`) + ` · lost chunks ${d.lost || 0}` + skewTxt;
+      if (d.pairs) {
+        $('#pairTable').innerHTML = '<tr><th>Pair</th><th>Baseline</th><th>Limit (smp)</th><th>Measured median</th><th>Jitter (MAD)</th></tr>' +
+          d.pairs.map(p => `<tr><td>${p.name}</td><td>${fmt(p.base_cm, 1)} cm</td><td>±${fmt(p.limit, 2)}</td><td>${p.median == null ? '–' : (p.median >= 0 ? '+' : '') + fmt(p.median, 2)}</td><td class="${p.mad > 0.7 ? 'warn' : ''}">${fmt(p.mad, 2)}</td></tr>`).join('');
+      } else $('#pairTable').innerHTML = '<tr><td class="muted">This node only sends bearings. Start it with <code>--push HOST:PORT</code> for graphs.</td></tr>';
+      const dg = $('#diag'); dg.innerHTML = '';
+      (d.diag || []).forEach(l => { const s = document.createElement('div'); s.textContent = l; s.className = lineClass(l); dg.appendChild(s); });
+      if (!(d.diag || []).length) dg.textContent = '–';
+
+      if (!d.wave) { mics.innerHTML = '<p class="muted">No waveform data. Start this node with <code>--push HOST:PORT</code> (or <code>--serve PORT</code>).</p>'; }
+      else {
+        const scale = Math.max(500, ...d.wave.mx.flat(), ...d.wave.mn.flat().map(Math.abs)) * 1.08, aud = nd.audio, v = nd.ver;
+        const urlb = `/wav/${n}/`;
+        let html = '';
+        if (aud) html += `<div style="margin-bottom:10px">All 3 mics (3-channel WAV): <audio controls preload="none" src="${urlb}all.wav?v=${v}" style="width:320px;vertical-align:middle"></audio>
+      <a href="${urlb}all.wav?v=${v}" download="${n}_all.wav">download</a></div>`;
+        html += '<div class="row3">';
+        d.stats.forEach((s, k) => {
+          const cls = s.status === 'ok' ? 'ok' : 'bad';
+          html += `<div class="card mic"><h3>Mic ${k + 1} <span class="badge ${cls}">${s.status}</span></h3>
+        <div class="sub">Waveform (common scale for all mics)</div><canvas id="cW${k}" class="cWave"></canvas>
+        <div class="sub">Spectrum (shaded = band used for direction)</div><canvas id="cS${k}" class="cSpec"></canvas>
+        <div class="stats"><div class="muted">rms<b>${fmt(s.rms, 0)}</b></div><div class="muted">DC<b>${fmt(s.dc, 0)}</b></div>
+          <div class="muted">peak<b>${fmt(s.peak, 0)}</b></div><div class="muted">clip<b>${fmt(s.clip, 2)}%</b></div></div>
+        <div class="muted">level vs loudest mic: <b>${fmt(s.rel, 0)}%</b></div>
+        ${aud ? `<audio controls preload="none" src="${urlb}${k + 1}.wav?v=${v}"></audio>` : ''}</div>`;
+        });
+        mics.innerHTML = html + '</div>';
+        d._scale = scale;
+      }
+      drawNode();
+    }
+    function drawNode() {
+      const d = details[sel]; if (!d) return;
+      if ($('#cGeom')) { drawGeom($('#cGeom'), d); drawPolar($('#cPolar'), d); drawGcc($('#cGcc'), d); }
+      if (d.wave && $('#cW0')) for (let k = 0; k < d.stats.length; k++) {
+        drawWave($('#cW' + k), d.wave, k, d._scale, d.min_rms); drawSpec($('#cS' + k), d.spec[k], d.fs, d.fmin, d.fmax);
+      }
+    }
+
+    /* ---------------- live parts ---------------- */
+    function renderLive() {
+      const st = state; if (!st) return;
+      const chips = $('#chips'); chips.innerHTML = '';
+      st.expected.forEach(n => {
+        const nd = st.nodes[n]; const cls = nd.age == null ? '' : (nd.age < st.period * 1.6 ? 'ok' : 'warn');
+        const b = document.createElement('button'); b.className = 'chip' + (n === sel ? ' on' : '');
+        b.innerHTML = `<span class="dot ${cls}"></span>${n}<span class="muted">${nd.age == null ? '' : Math.round(nd.age) + 's'}</span>`;
+        b.onclick = () => { sel = n; buildNode(); renderLive(); }; chips.appendChild(b);
+      });
+      const f = st.fused, el = $('#fused');
+      if (f && f.pt) {
+        el.className = ''; el.innerHTML = `<div class="big">x ${fmt(f.pt[0], 2)} m &nbsp; y ${fmt(f.pt[1], 2)} m</div>
+      <div class="muted">slot ${f.slot} · ${fmt(st.now - f.t, 0)} s ago · fit rms ${fmt(f.rms, 2)} m</div>
+      <table style="margin-top:8px"><tr><th>Node</th><th>Bearing</th><th>Spread</th><th>Miss</th></tr>`+
+          f.obs.map(o => {
+            const p = (f.per.find(q => q[0] === o.node) || [])[1];
+            return `<tr><td>${o.node}</td><td>${fmt(o.bearing, 0)}°</td><td>${fmt(o.spread, 1)}°</td><td>${p == null ? '–' : fmt(p, 2) + ' m'}</td></tr>`;
+          }).join('') + '</table>';
+      } else {
+        el.className = 'muted'; el.textContent = f ? `slot ${f.slot}: bearings do not intersect (parallel / noise / diverging)` : 'No fix yet — waiting for ≥2 nodes';
+      }
+      const lg = $('#log'); const atEnd = lg.scrollTop + lg.clientHeight >= lg.scrollHeight - 8;
+      lg.textContent = (st.log || []).join('\n'); if (atEnd) lg.scrollTop = lg.scrollHeight;
+      drawMap();
+    }
+    async function tick() {
+      try {
+        const st = await (await fetch('/api/state', { cache: 'no-store' })).json(); state = st;
+        if (!sel || !st.expected.includes(sel)) sel = st.expected[0];
+        let changed = false;
+        for (const n of st.expected) {
+          const v = st.nodes[n].ver;
+          if (v && vers[n] !== v) { details[n] = await (await fetch('/api/node/' + n, { cache: 'no-store' })).json(); vers[n] = v; if (n === sel) changed = true; }
+        }
+        if (changed || !$('#nodeLine') && details[sel] || !details[sel] && !$('#dirBox').innerHTML) buildNode();
+        renderLive();
+        const p = $('#status'); p.textContent = 'live'; p.className = 'pill ok';
+      } catch (e) { const p = $('#status'); p.textContent = 'disconnected'; p.className = 'pill bad'; }
+    }
+    window.addEventListener('resize', () => { drawMap(); drawNode(); });
+    tick(); setInterval(tick, 1000);
+  </script>
+</body>
+
+</html>
