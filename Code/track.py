@@ -1,0 +1,430 @@
+#!/usr/bin/env python3
+"""
+Moving-source tracker. Nodes stream audio continuously over Wi-Fi; every HOP seconds the host
+runs SRP-PHAT on the last WIN seconds of each node, triangulates the bearings, and smooths the
+fixes with a constant-velocity Kalman filter.
+
+  python track.py --plot                 # live map, nodes A,B,C, update every 2 s
+  python track.py --nodes A,B --hop 2 --win 2
+  python track.py --sim                  # no hardware: moving source through the whole pipeline
+
+Fedora: sudo firewall-cmd --add-port=5006/tcp      (nodes connect back to this TCP port)
+Needs : pip install numpy scipy matplotlib
+"""
+import argparse, math, socket, struct, threading, time
+from collections import deque
+import numpy as np
+from scipy.signal import butter, sosfilt
+
+FS, CHUNK = 16000, 256
+UDP_PORT, TCP_PORT = 4210, 5006
+MAGIC = b"\xDE\xAD\xBE\xEF"
+PKT = 4 + 1 + 4 + CHUNK * 3 * 2          # magic | node u8 | seq u32 | 256x3 int16
+C = 343.0                                # m/s
+FMIN, FMAX = 300.0, 3500.0
+MIN_RMS = 120.0                          # frames quieter than this are ignored (int16 units)
+FRAME = 4096                             # 0.256 s analysis frame (50 % overlap inside the window)
+PAIRS = [(0, 1), (0, 2), (1, 2)]
+STEP = 1                                 # steering grid, degrees
+OUTLIER_M = 0.35                         # drop a node whose ray misses the fix by more than this
+SIGMA_A = 0.2                            # m/s^2, expected manoeuvring of the source
+GATE = 11.8                              # Mahalanobis^2 gate (99.7 %, 2 DOF)
+ID2NAME = {1: "A", 2: "B", 3: "C"}       # NODE_ID in the firmware -> name below
+
+# ---------------- EDIT: your layout (metres) - same convention as locate.py ----------------
+# mics = [Mic1, Mic2, Mic3] in the node frame; cal = per-channel sample offsets (np.roll by -cal)
+NODES = {
+    "A": dict(pos=(0.0, 0.0), heading_deg=0.0,
+              mics=[(0.00, 0.00), (0.14, 0.00), (0.14, -0.054)], cal=[0, -1, -1]),
+    "B": dict(pos=(-1.8, 3.0), heading_deg=0.0,
+              mics=[(0.00, 0.00), (0.1545, 0.00), (0.1545, -0.063)], cal=[0, -1, 0]),
+    "C": dict(pos=(1.2, 3.0), heading_deg=0.0,
+              mics=[(0.00, 0.00), (0.1545, 0.00), (0.1545, -0.063)], cal=[0, -1, 0]),
+}
+# --------------------------------------------------------------------------------------------
+SOS = butter(4, [FMIN, FMAX], btype="bandpass", fs=FS, output="sos")
+
+
+def unit(deg):
+    r = math.radians(deg)
+    return np.array([math.cos(r), math.sin(r)])
+
+
+def origin(cfg):
+    """World position of the array centre (bearing rays start here, not at Mic1)."""
+    th = math.radians(cfg["heading_deg"])
+    R = np.array([[math.cos(th), -math.sin(th)], [math.sin(th), math.cos(th)]])
+    return np.array(cfg["pos"]) + R @ np.mean(np.asarray(cfg["mics"], float), axis=0)
+
+
+def apply_cal(x, cal):
+    y = x.copy()
+    for k, s in enumerate(cal):
+        y[:, k] = np.roll(y[:, k], -int(s))
+    return y
+
+
+# ================================ streaming input ====================================
+class NodeBuf:
+    """Ring buffer of the last few seconds of one node; gaps from lost packets become silence."""
+    def __init__(self, secs=8):
+        self.q = deque(maxlen=int(secs * FS / CHUNK))
+        self.lock = threading.Lock()
+        self.last = None
+        self.t = 0.0
+        self.lost = 0
+
+    def push(self, seq, arr, reset=False):
+        with self.lock:
+            if reset or self.last is None:
+                self.q.clear()
+            else:
+                gap = (seq - self.last - 1) & 0xFFFFFFFF
+                if gap > 250:
+                    self.q.clear()
+                elif gap > 0:
+                    self.lost += gap
+                    for _ in range(gap):
+                        self.q.append(np.zeros((CHUNK, 3), np.int16))
+            self.last = seq
+            self.q.append(arr)
+            self.t = time.time()
+
+    def latest(self, n_chunks):
+        with self.lock:
+            if len(self.q) < n_chunks:
+                return None, None
+            return np.concatenate(list(self.q)[-n_chunks:]).astype(np.float64), time.time() - self.t
+
+
+def recv_exact(conn, n):
+    buf = bytearray()
+    while len(buf) < n:
+        c = conn.recv(n - len(buf))
+        if not c:
+            raise ConnectionError("closed")
+        buf += c
+    return bytes(buf)
+
+
+def reader(conn, addr, bufs):
+    conn.settimeout(5)
+    first, name = True, "?"
+    try:
+        while True:
+            pkt = recv_exact(conn, PKT)
+            if pkt[:4] != MAGIC:
+                raise ValueError("bad magic")
+            name = ID2NAME.get(pkt[4])
+            if name not in bufs:
+                continue
+            seq = struct.unpack_from("<I", pkt, 5)[0]
+            arr = np.frombuffer(pkt[9:], dtype="<i2").reshape(CHUNK, 3)
+            if first:
+                print(f"node {name} connected from {addr[0]}")
+            bufs[name].push(seq, arr, reset=first)
+            first = False
+    except Exception as e:
+        print(f"node {name} ({addr[0]}) disconnected: {e}")
+    finally:
+        conn.close()
+
+
+def serve(bufs):
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    srv.bind(("0.0.0.0", TCP_PORT))
+    srv.listen(8)
+    while True:
+        conn, addr = srv.accept()
+        threading.Thread(target=reader, args=(conn, addr, bufs), daemon=True).start()
+
+
+def announce(bcast):
+    """Broadcast 'TRACK' every second; disconnected nodes use it to find this host and reconnect."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    while True:
+        s.sendto(b"TRACK", (bcast, UDP_PORT))
+        time.sleep(1.0)
+
+
+# ================================== SRP-PHAT ==========================================
+class Srp:
+    """Steered-response power over 0..360 deg for one node. Fractional delays are evaluated
+    directly from the PHAT cross-spectrum (no integer-lag rounding)."""
+    def __init__(self, mics):
+        mics = np.asarray(mics, float)
+        self.n, N = FRAME, 2 * FRAME
+        f = np.fft.rfftfreq(N, 1 / FS)
+        self.band = (f >= FMIN) & (f <= FMAX)
+        fb = f[self.band]
+        self.ang = np.arange(0, 360, STEP)
+        u = np.stack([np.cos(np.radians(self.ang)), np.sin(np.radians(self.ang))], axis=1)
+        # plane wave from direction u: t_i - t_j = -(p_i - p_j).u / c
+        self.E = [np.exp(2j * np.pi * np.outer(-(u @ (mics[i] - mics[j])) / C, fb)) for i, j in PAIRS]
+        self.win = np.hanning(self.n)[:, None]
+
+    def frame(self, f):
+        X = np.fft.rfft((f - f.mean(axis=0)) * self.win, 2 * self.n, axis=0)[self.band]
+        s = np.zeros(len(self.ang))
+        for (i, j), E in zip(PAIRS, self.E):
+            R = X[:, i] * np.conj(X[:, j])
+            R /= np.abs(R) + 1e-9                       # PHAT
+            s += np.real(E @ R)
+        return s
+
+
+def bearing(x, cfg, srp):
+    """x: (n,3) raw window. -> dict(bearing, spread, quality, used) or None."""
+    y = sosfilt(SOS, apply_cal(x, cfg["cal"]), axis=0)
+    starts = list(range(0, len(y) - FRAME + 1, FRAME // 2))
+    rms = np.array([np.sqrt(np.mean(y[s:s + FRAME] ** 2)) for s in starts])
+    if len(rms) == 0 or rms.max() < MIN_RMS:
+        return None
+    keep = rms > max(MIN_RMS, 0.3 * rms.max())
+    spec = sum(srp.frame(y[s:s + FRAME]) for s, k in zip(starts, keep) if k) / keep.sum()
+
+    b = int(np.argmax(spec))
+    y0, y1, y2 = spec[(b - 1) % 360], spec[b], spec[(b + 1) % 360]
+    den = y0 - 2 * y1 + y2
+    off = 0.5 * (y0 - y2) / den if abs(den) > 1e-12 else 0.0        # parabolic sub-degree peak
+    base = float(np.median(spec))
+    if y1 - base < 1e-9:
+        return None
+    thr = base + 0.5 * (y1 - base)                                    # half-height width -> sigma
+    L = R = 0
+    while L + R < 358 and spec[(b - L - 1) % 360] > thr:
+        L += 1
+    while L + R < 358 and spec[(b + R + 1) % 360] > thr:
+        R += 1
+    spread = max((L + R + 1) * STEP / 2.355, 2.0)
+    return dict(bearing=((b + off) * STEP) % 360, spread=spread,
+                quality=float((y1 - base) / (abs(y1) + 1e-12)), used=int(keep.sum()))
+
+
+# ============================ triangulation + tracking ================================
+def triangulate(obs):
+    """obs = [(name, pos, world_bearing_deg, spread_deg)] -> dict(pt, per, behind, rms) or None."""
+    if len(obs) < 2:
+        return None
+    ds = [unit(o[2]) for o in obs]
+    if not any(abs(ds[i][0] * ds[j][1] - ds[i][1] * ds[j][0]) >= 0.05
+               for i in range(len(ds)) for j in range(i + 1, len(ds))):
+        return None
+    A, b = np.zeros((2, 2)), np.zeros(2)
+    for o, d in zip(obs, ds):
+        w = 1.0 / max(o[3], 3.0) ** 2
+        M = np.eye(2) - np.outer(d, d)
+        A += w * M
+        b += w * (M @ np.array(o[1]))
+    try:
+        pt = np.linalg.solve(A, b)
+    except np.linalg.LinAlgError:
+        return None
+    per, behind = [], []
+    for o, d in zip(obs, ds):
+        v = pt - np.array(o[1])
+        per.append((o[0], float(abs(d[0] * v[1] - d[1] * v[0]))))
+        if float(d @ v) < 0:
+            behind.append(o[0])
+    return dict(pt=pt, per=per, behind=behind, rms=math.sqrt(np.mean([p[1] ** 2 for p in per])))
+
+
+def robust_fix(obs):
+    """Triangulate; with >=3 nodes, drop the one ray that disagrees. -> (res, used_obs, r_meas)."""
+    res, used = triangulate(obs), obs
+    if res is not None and len(obs) >= 3:
+        worst = max(res["per"], key=lambda r: r[1])
+        if worst[1] > OUTLIER_M and worst[1] > 2 * np.median([p[1] for p in res["per"]]):
+            best = None
+            for k in range(len(obs)):
+                sub = obs[:k] + obs[k + 1:]
+                r = triangulate(sub)
+                if r and (best is None or r["rms"] < best[0]["rms"]):
+                    best = (r, sub)
+            if best and best[0]["rms"] < 0.5 * res["rms"]:
+                res, used = best
+    if res is None:
+        return None, used, 0.0
+    if len(used) == 2 and res["behind"]:
+        return None, used, 0.0                      # rays diverge
+    d = [np.linalg.norm(res["pt"] - np.array(o[1])) for o in used]
+    ang = [d_i * math.radians(o[3]) for d_i, o in zip(d, used)]   # cross-range error per node
+    r = math.sqrt(np.mean(np.square(ang)) / len(used) + res["rms"] ** 2)
+    return res, used, max(r, 0.10)
+
+
+class Track:
+    """Constant-velocity Kalman filter on (x, y, vx, vy) with outlier gating."""
+    def __init__(self):
+        self.x = None
+        self.rej = 0
+
+    def step(self, z, r, dt):
+        if self.x is None:
+            if z is None:
+                return None
+            self.x = np.array([z[0], z[1], 0.0, 0.0])
+            self.P = np.diag([r * r, r * r, 1.0, 1.0])
+            return self.x[:2].copy()
+        F = np.eye(4)
+        F[0, 2] = F[1, 3] = dt
+        q = SIGMA_A ** 2
+        Q = q * np.array([[dt**4 / 4, 0, dt**3 / 2, 0], [0, dt**4 / 4, 0, dt**3 / 2],
+                          [dt**3 / 2, 0, dt**2, 0], [0, dt**3 / 2, 0, dt**2]])
+        self.x = F @ self.x
+        self.P = F @ self.P @ F.T + Q
+        if z is not None:
+            H = np.hstack([np.eye(2), np.zeros((2, 2))])
+            S = H @ self.P @ H.T + r * r * np.eye(2)
+            y = np.asarray(z) - H @ self.x
+            if y @ np.linalg.solve(S, y) <= GATE:
+                K = self.P @ H.T @ np.linalg.inv(S)
+                self.x = self.x + K @ y
+                self.P = (np.eye(4) - K @ H) @ self.P
+                self.rej = 0
+            else:
+                self.rej += 1
+                if self.rej >= 3:                   # lost it: restart on the new fix
+                    self.x = None
+                    return self.step(z, r, dt)
+        return self.x[:2].copy()
+
+
+# ===================================== display ========================================
+class Live:
+    def __init__(self, names):
+        import matplotlib.pyplot as plt
+        self.plt, self.names, self.raw, self.trk = plt, names, [], []
+        plt.ion()
+        self.fig, self.ax = plt.subplots(figsize=(7, 7))
+
+    def draw(self, used, fix, trk, t):
+        ax = self.ax
+        ax.clear()
+        pts = [np.array(NODES[n]["pos"]) for n in self.names] + self.raw[-50:] + self.trk[-50:]
+        pts = np.array(pts)
+        lo, hi = pts.min(axis=0) - 0.8, pts.max(axis=0) + 0.8
+        span, cen = max(max(hi - lo), 2.0), (lo + hi) / 2
+        ax.set_xlim(cen[0] - span / 2, cen[0] + span / 2)
+        ax.set_ylim(cen[1] - span / 2, cen[1] + span / 2)
+        for k, n in enumerate(self.names):
+            p = np.array(NODES[n]["pos"])
+            ax.plot(*p, "ks", ms=9)
+            ax.annotate(n, p, xytext=(7, 7), textcoords="offset points")
+        for o in used:
+            p, q = np.array(o[1]), np.array(o[1]) + 3 * span * unit(o[2])
+            ax.plot([p[0], q[0]], [p[1], q[1]], "--", alpha=0.6)
+        if fix is not None:
+            self.raw.append(fix)
+        if trk is not None:
+            self.trk.append(trk)
+        if self.raw:
+            r = np.array(self.raw[-50:])
+            ax.plot(r[:, 0], r[:, 1], ".", color="gray", alpha=0.5, label="raw fixes")
+        if self.trk:
+            k = np.array(self.trk[-50:])
+            ax.plot(k[:, 0], k[:, 1], "-", color="tab:blue", lw=2, label="tracked path")
+            ax.plot(k[-1, 0], k[-1, 1], "g*", ms=18, label="now")
+        ax.set_aspect("equal")
+        ax.grid(True, ls="--", alpha=0.5)
+        ax.set_xlabel("x (m)")
+        ax.set_ylabel("y (m)")
+        ax.set_title(f"t = {t:.0f} s")
+        ax.legend(loc="upper right", fontsize=8)
+        self.fig.canvas.draw_idle()
+        self.plt.pause(0.01)
+
+
+# ===================================== pipeline =======================================
+def process(windows, srp, track, dt, t, live=None, truth=None):
+    """windows: {name: (n,3) raw samples}. One update: bearings -> fix -> Kalman -> print."""
+    obs, info = [], []
+    for name, x in windows.items():
+        cfg = NODES[name]
+        e = bearing(x, cfg, srp[name])
+        if e is None:
+            info.append(f"{name}:--")
+            continue
+        world = (e["bearing"] + cfg["heading_deg"]) % 360
+        obs.append((name, origin(cfg), world, e["spread"]))
+        info.append(f"{name}:{world:5.1f}±{e['spread']:.0f}")
+    res, used, r = robust_fix(obs)
+    fix = res["pt"] if res is not None else None
+    trk = track.step(fix, r, dt)
+    msg = f"t={t:5.1f}s  [{' '.join(info)}]  "
+    msg += f"fix=({fix[0]:.2f},{fix[1]:.2f})  " if fix is not None else "fix=none        "
+    msg += f"track=({trk[0]:.2f},{trk[1]:.2f}) m" if trk is not None else "track=none"
+    if truth is not None and trk is not None:
+        msg += f"   err fix {np.linalg.norm(fix - truth) if fix is not None else float('nan'):.2f} m, track {np.linalg.norm(trk - truth):.2f} m"
+    print(msg)
+    if live:
+        live.draw(used, fix, trk, t)
+    return fix, trk
+
+
+def run_live(args):
+    names = [s.strip() for s in args.nodes.split(",")]
+    bufs = {n: NodeBuf() for n in names}
+    srp = {n: Srp(NODES[n]["mics"]) for n in names}
+    threading.Thread(target=serve, args=(bufs,), daemon=True).start()
+    threading.Thread(target=announce, args=(args.bcast,), daemon=True).start()
+    live = Live(names) if args.plot else None
+    track, n_ch = Track(), int(args.win * FS / CHUNK)
+    print(f"waiting for nodes {names} ... (update every {args.hop:.1f} s, window {args.win:.1f} s)")
+    t0 = nxt = time.time() + args.win
+    while True:
+        while time.time() < nxt:
+            (live.plt.pause(0.05) if live else time.sleep(0.05))
+        nxt += args.hop
+        windows = {}
+        for n in names:
+            x, age = bufs[n].latest(n_ch)
+            if x is None or age > 1.0:
+                print(f"  node {n}: no fresh data")
+                continue
+            windows[n] = x
+        process(windows, srp, track, args.hop, nxt - t0, live)
+
+
+# ================================== simulator =========================================
+def synth(cfg, src, secs, rng, snr_db=20.0):
+    """White-noise source at world position src; hardware offsets = node cal (as in locate.py)."""
+    n = int(FS * secs)
+    s = rng.standard_normal(n)
+    mw = np.array(cfg["pos"]) + np.array(cfg["mics"])
+    delay = np.linalg.norm(mw - np.array(src), axis=1) / C * FS + np.array(cfg["cal"], float)
+    S, f = np.fft.rfft(s), np.fft.rfftfreq(n)
+    x = np.stack([np.fft.irfft(S * np.exp(-2j * np.pi * f * d), n) for d in delay], axis=1)
+    x *= 3000.0 / x[:, 0].std()
+    return x + rng.standard_normal(x.shape) * 3000.0 / 10 ** (snr_db / 20)
+
+
+def run_sim(args):
+    rng = np.random.default_rng(1)
+    names = [s.strip() for s in args.nodes.split(",")]
+    srp = {n: Srp(NODES[n]["mics"]) for n in names}
+    track, hops = Track(), 12
+    p0, p1 = np.array([-0.8, 1.0]), np.array([0.9, 2.2])           # source walks this line
+    errs = []
+    for k in range(hops):
+        src = p0 + (p1 - p0) * k / (hops - 1)
+        win = {n: synth(NODES[n], src, args.win, rng, args.snr) for n in names}
+        fix, trk = process(win, srp, track, args.hop, k * args.hop, truth=src)
+        if trk is not None:
+            errs.append(np.linalg.norm(trk - src))
+    print(f"\nsim: mean tracked error {np.mean(errs):.3f} m, max {np.max(errs):.3f} m")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--nodes", default="A,B,C")
+    ap.add_argument("--hop", type=float, default=2.0, help="seconds between position updates")
+    ap.add_argument("--win", type=float, default=2.0, help="seconds of audio analysed per update")
+    ap.add_argument("--bcast", default="255.255.255.255")
+    ap.add_argument("--plot", action="store_true")
+    ap.add_argument("--sim", action="store_true", help="synthetic moving source, no hardware")
+    ap.add_argument("--snr", type=float, default=20.0, help="sim only")
+    a = ap.parse_args()
+    run_sim(a) if a.sim else run_live(a)
