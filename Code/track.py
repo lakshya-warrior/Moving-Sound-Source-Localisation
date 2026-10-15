@@ -7,6 +7,8 @@ fixes with a constant-velocity Kalman filter.
   python track.py --plot                 # live map, nodes A,B,C, update every 2 s
   python track.py --nodes A,B --hop 2 --win 2
   python track.py --sim                  # no hardware: moving source through the whole pipeline
+  python track.py --check --src 0.6,1.8  # known source position: every node's bearing vs expected
+  python track.py --calib A --angle 90   # per-node cal offsets + wiring test (source at 90 deg from A)
 
 Fedora: sudo firewall-cmd --add-port=5006/tcp      (nodes connect back to this TCP port)
 Needs : pip install numpy scipy matplotlib
@@ -175,7 +177,7 @@ class Srp:
         return s
 
 
-def bearing(x, cfg, srp):
+def bearing(x, cfg, srp, max_frames=None):
     """x: (n,3) raw window. -> dict(bearing, spread, quality, used) or None."""
     y = sosfilt(SOS, apply_cal(x, cfg["cal"]), axis=0)
     starts = list(range(0, len(y) - FRAME + 1, FRAME // 2))
@@ -183,6 +185,8 @@ def bearing(x, cfg, srp):
     if len(rms) == 0 or rms.max() < MIN_RMS:
         return None
     keep = rms > max(MIN_RMS, 0.3 * rms.max())
+    if max_frames and keep.sum() > max_frames:                 # keep only the loudest frames
+        keep &= rms >= np.sort(rms)[-max_frames]
     spec = sum(srp.frame(y[s:s + FRAME]) for s, k in zip(starts, keep) if k) / keep.sum()
 
     b = int(np.argmax(spec))
@@ -388,6 +392,215 @@ def run_live(args):
         process(windows, srp, track, args.hop, nxt - t0, live)
 
 
+
+# ============================== calibration & check ===================================
+def angdiff(a, b):
+    return (a - b + 180.0) % 360.0 - 180.0
+
+
+def expected_world(cfg, src):
+    v = np.asarray(src, float) - origin(cfg)
+    return math.degrees(math.atan2(v[1], v[0])) % 360
+
+
+def levels(x):
+    """Per-channel sanity: dead / clipped / identical channels."""
+    ok = True
+    for k in range(3):
+        c = x[:, k]
+        rms, peak = c.std(), np.abs(c).max()
+        flag = ""
+        if rms < 5:
+            flag, ok = "  <- DEAD? check SD/VDD/GND/L-R pin", False
+        elif 100 * np.mean(np.abs(c) >= 32767) > 0.1:
+            flag, ok = "  <- clipping (raise GAIN_SHIFT to 16)", False
+        print(f"    Mic{k+1}: rms {rms:7.1f}  peak {peak:6.0f}{flag}")
+    for i, j in PAIRS:
+        if np.array_equal(x[:, i], x[:, j]):
+            print(f"    WARNING: Mic{i+1} and Mic{j+1} are IDENTICAL (same data line wired twice?)")
+            ok = False
+    return ok
+
+
+def calib_delays(x, cfg, known_local, max_frames=12):
+    """Source at a known angle -> predicted vs measured delay of ch0-ch1 and ch0-ch2 (raw data,
+    cal ignored) -> integer per-channel sample offsets. Each pair is an independent constraint."""
+    P = np.asarray(cfg["mics"], float)
+    u = unit(known_local)
+    y = sosfilt(SOS, x, axis=0)
+    starts = list(range(0, len(y) - FRAME + 1, FRAME // 2))
+    rms = np.array([np.sqrt(np.mean(y[s:s + FRAME] ** 2)) for s in starts])
+    if len(rms) == 0 or rms.max() < MIN_RMS:
+        return None
+    keep = rms > max(MIN_RMS, 0.3 * rms.max())
+    if keep.sum() > max_frames:
+        keep &= rms >= np.sort(rms)[-max_frames]
+    frames = [y[s:s + FRAME] * np.hanning(FRAME)[:, None] for s, k in zip(starts, keep) if k]
+    f = np.fft.rfftfreq(2 * FRAME, 1 / FS)
+    band = (f >= FMIN) & (f <= FMAX)
+    X = [np.fft.rfft(fr - fr.mean(axis=0), 2 * FRAME, axis=0)[band] for fr in frames]
+    off, rows = [0], []
+    for k in (1, 2):
+        d = P[0] - P[k]
+        pred = -(u @ d) / C * FS                                   # expected t_0 - t_k, samples
+        lim = np.linalg.norm(d) / C * FS + 8
+        lags = np.arange(-int(lim * 16), int(lim * 16) + 1) / 16.0 # fine lag grid, samples
+        E = np.exp(2j * np.pi * np.outer(lags / FS, f[band]))
+        vals = []
+        for Xf in X:
+            R = Xf[:, 0] * np.conj(Xf[:, k])
+            R /= np.abs(R) + 1e-9
+            vals.append(lags[int(np.argmax(np.real(E @ R)))])
+        meas = float(np.median(vals))
+        off.append(int(round(-(meas - pred))))
+        rows.append((k, pred, meas, float(np.std(vals)), off[-1]))
+    return off, rows
+
+
+OFFSET_PLAUSIBLE = 2        # samples: real hardware offsets between channels are 0..2
+
+def wiring_search(x, cfg, known_local):
+    """For every channel->mic assignment (and mirrored y), the sample offsets that would be needed
+    to explain the measured delays. The right mapping needs only small offsets (<= 2 samples)."""
+    import itertools
+    P0 = [tuple(p) for p in cfg["mics"]]
+    rows = []
+    for perm in itertools.permutations(range(3)):
+        for mirror in (False, True):
+            mics = [(P0[perm[k]][0], -P0[perm[k]][1] if mirror else P0[perm[k]][1]) for k in range(3)]
+            r = calib_delays(x, dict(cfg, mics=mics), known_local)
+            if r is not None:
+                rows.append((max(abs(o) for o in r[0]), perm, mirror, r[0]))
+    rows.sort(key=lambda r: r[0])
+    return rows
+
+
+def start_streams(names, bcast, secs):
+    bufs = {n: NodeBuf() for n in names}
+    threading.Thread(target=serve, args=(bufs,), daemon=True).start()
+    threading.Thread(target=announce, args=(bcast,), daemon=True).start()
+    need, t_end = int(secs * FS / CHUNK), time.time() + 60
+    print(f"waiting for nodes {names} to connect ...")
+    while time.time() < t_end and not all(bufs[n].latest(need)[0] is not None for n in names):
+        time.sleep(0.5)
+    return bufs
+
+
+def capture(bufs, names, secs):
+    input(f"\nStart a CONTINUOUS sound (speech / music / noise) at the known position, "
+          f"keep it going for {secs:.0f} s, then press Enter... ")
+    time.sleep(secs + 0.3)
+    n_ch, out = int(secs * FS / CHUNK), {}
+    for n in names:
+        x, age = bufs[n].latest(n_ch)
+        if x is None or age > 1.0:
+            print(f"  node {n}: no fresh data")
+        else:
+            out[n] = x
+    return out
+
+
+def run_check(args):
+    """Known source position -> every node's measured bearing vs expected, plus the fused fix."""
+    names = [s.strip() for s in args.nodes.split(",")]
+    src = np.array([float(v) for v in args.src.split(",")])
+    bufs = start_streams(names, args.bcast, args.secs)
+    srp = {n: Srp(NODES[n]["mics"]) for n in names}
+    wins, obs = capture(bufs, names, args.secs), []
+    print(f"\nCHECK: source at ({src[0]:.2f}, {src[1]:.2f}) m   (tolerance: max(6 deg, 2 x spread))")
+    for n, x in wins.items():
+        cfg = NODES[n]
+        print(f"  node {n} levels:")
+        levels(x)
+        e = bearing(x, cfg, srp[n])
+        if e is None:
+            print(f"  node {n}: no usable sound (too quiet? lower MIN_RMS)")
+            continue
+        exp = expected_world(cfg, src)
+        world = (e["bearing"] + cfg["heading_deg"]) % 360
+        err = angdiff(world, exp)
+        ok = abs(err) <= max(6.0, 2 * e["spread"])
+        print(f"  node {n}: expected {exp:6.1f}  measured {world:6.1f}  error {err:+6.1f}  "
+              f"spread {e['spread']:.0f}  -> {'OK' if ok else 'FAIL'}")
+        if not ok:
+            if abs(err) > 150:
+                print("           ~180 deg off: mirrored y / wrong mic order / sign. Run --calib to test wiring.")
+            elif e["spread"] > 25:
+                print("           scattered: sound too weak, tonal or echoey. Re-test with louder noise/speech.")
+            else:
+                print("           consistent offset: check cal (run --calib), heading_deg, node position, mic spacing.")
+        obs.append((n, origin(cfg), world, e["spread"]))
+    res, used, r = robust_fix(obs)
+    if res is not None:
+        print(f"\n  fused fix ({res['pt'][0]:.2f}, {res['pt'][1]:.2f}) m, "
+              f"error {np.linalg.norm(res['pt'] - src):.2f} m, nodes used {[o[0] for o in used]}")
+    else:
+        print("\n  no fused fix (need 2+ good bearings)")
+
+
+def run_calib(args):
+    """Source at a known angle from one node -> suggested cal offsets + wiring/mirror test."""
+    name = args.calib
+    cfg = NODES[name]
+    bufs = start_streams([name], args.bcast, args.secs)
+    srp = {name: Srp(cfg["mics"])}
+    if args.src:
+        known_world = expected_world(cfg, [float(v) for v in args.src.split(",")])
+    elif args.angle is not None:
+        known_world = args.angle % 360
+    else:
+        raise SystemExit("--calib needs --angle DEG (world) or --src X,Y")
+    known = (known_world - cfg["heading_deg"]) % 360
+    x = capture(bufs, [name], args.secs).get(name)
+    if x is None:
+        return
+    print(f"\nCALIBRATION node {name}: source at world {known_world:.1f} deg  (node-local {known:.1f})")
+    print("  levels:")
+    levels(x)
+
+    print(f"  1) wiring / mirror test (right mapping needs offsets <= {OFFSET_PLAUSIBLE} samples):")
+    w = wiring_search(x, cfg, known)
+    for mx, perm, mir, off in w[:5]:
+        tag = "   <- CURRENT CONFIG" if perm == (0, 1, 2) and not mir else ""
+        print(f"    ch0,ch1,ch2 = M{perm[0]+1},M{perm[1]+1},M{perm[2]+1} mirrored-y={str(mir):5s} "
+              f"needs offsets {off}{tag}")
+    plaus = [r for r in w if r[0] <= OFFSET_PLAUSIBLE]
+    curw = next((r for r in w if r[1] == (0, 1, 2) and not r[2]), None)
+    fits = ", ".join(f"M{p[1][0]+1}{p[1][1]+1}{p[1][2]+1}{'(mirrored)' if p[2] else ''}" for p in plaus[:6])
+    if curw is not None and curw[0] <= OFFSET_PLAUSIBLE and len(plaus) == 1:
+        print("    mapping consistent: only the current mapping fits with small offsets.")
+    elif curw is not None and curw[0] <= OFFSET_PLAUSIBLE:
+        print(f"    current mapping fits, but so do others at this angle ({fits}). Repeat with the source "
+              "~90 deg away; a mapping that fits both runs is the right one.")
+    elif plaus:
+        print(f"    current mapping does NOT fit. Mappings that do: {fits}. Repeat with the source ~90 deg away "
+              "and keep the one that fits both runs; then fix the 'mics' order (or L/R pins).")
+    else:
+        print("    no mapping fits with small offsets: check mic spacing, node geometry, or the known angle.")
+
+    print("  2) per-channel sample offsets:")
+    r = calib_delays(x, cfg, known)
+    if r is None:
+        print("    no usable sound (too quiet? lower MIN_RMS)")
+        return
+    cal, rows = r
+    for k, pred, meas, jit, o in rows:
+        print(f"    ch0-ch{k}: predicted {pred:+6.2f} smp, measured {meas:+6.2f} smp (jitter {jit:.2f}) -> offset {o:+d}")
+    print(f'    -> set NODES["{name}"]["cal"] = {cal}')
+
+    print("  3) result with the new offsets:")
+    e = bearing(x, dict(cfg, cal=cal), srp[name])
+    if e is None:
+        print("    no bearing")
+        return
+    err = angdiff(e["bearing"], known)
+    print(f"    measured local {e['bearing']:.1f} deg, known {known:.1f} deg, error {err:+.1f} deg, spread {e['spread']:.0f}")
+    if abs(err) <= max(4.0, e["spread"]):
+        print("    OK: offsets and geometry are consistent.")
+    else:
+        print("    still off: check heading_deg, mic spacing, and that the sound really came from "
+              f"{known_world:.0f} deg from the array centre (>=1 m away).")
+
 # ================================== simulator =========================================
 def synth(cfg, src, secs, rng, snr_db=20.0):
     """White-noise source at world position src; hardware offsets = node cal (as in locate.py)."""
@@ -426,5 +639,17 @@ if __name__ == "__main__":
     ap.add_argument("--plot", action="store_true")
     ap.add_argument("--sim", action="store_true", help="synthetic moving source, no hardware")
     ap.add_argument("--snr", type=float, default=20.0, help="sim only")
+    ap.add_argument("--check", action="store_true", help="known source at --src: compare every node's bearing")
+    ap.add_argument("--calib", metavar="NODE", help="calibrate one node (needs --angle or --src)")
+    ap.add_argument("--src", help="known source position x,y in metres")
+    ap.add_argument("--angle", type=float, help="known source direction from the node, world degrees")
+    ap.add_argument("--secs", type=float, default=4.0, help="capture length for --check / --calib")
     a = ap.parse_args()
-    run_sim(a) if a.sim else run_live(a)
+    if a.check:
+        if not a.src:
+            raise SystemExit("--check needs --src X,Y")
+        run_check(a)
+    elif a.calib:
+        run_calib(a)
+    else:
+        run_sim(a) if a.sim else run_live(a)
