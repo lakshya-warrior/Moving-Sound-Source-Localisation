@@ -5,6 +5,42 @@ runs SRP-PHAT on the last WIN seconds of each node, triangulates the bearings, a
 fixes with an interacting-multiple-model (IMM) Kalman filter that handles slow drift and fast
 turns.
 
+======================================================================================
+HOW TO RUN  (step by step)
+======================================================================================
+0. INSTALL (once)
+     pip install numpy scipy matplotlib
+   Fedora only: open the TCP port the nodes connect to
+     sudo firewall-cmd --add-port=5006/tcp
+   The host and all nodes must be on the same Wi-Fi / subnet. The host broadcasts "TRACK" on
+   UDP 4210 every second; each node then connects to the host on TCP 5006.
+
+1. FIRMWARE MUST MATCH THIS FILE
+   - Sample rate: the node firmware must stream at FS = 16000 Hz (the serial test sketch
+     uses 32000; if the streaming firmware also runs at 32 kHz, change FS below to 32000
+     AND re-check FMIN/FMAX, FRAME and every calibration value).
+   - Packet: MAGIC(4) + node id(1: 1=A, 2=B, 3=C) + seq u32 LE(4) + 256 samples x 3 channels
+     x int16 LE (channel order = Mic1, Mic2, Mic3 as in NODES[..]["mics"]).
+
+2. EDIT THE LAYOUT  (NODES dict below, metres)
+   pos = node origin in the room, heading_deg = rotation of the node, mics = mic positions
+   in the node's own frame. Measure node positions to ~1 cm; a 5 cm error is several degrees.
+
+3. RECOMMENDED ORDER
+   a) python track.py --sim                       # maths only, no hardware. Expect err < ~0.2 m
+   b) python track.py --single A --plot           # one node: check levels, no clipping, no DEAD mic
+   c) python track.py --self-test --src 0.6,1.8   # guided bring-up with pass/fail
+   d) python track.py --check --src 0.6,1.8       # known point: per-node bearing vs expected
+   e) python track.py --calib A,B,C --src "0.6,1.8;1.5,0.5;-0.2,2.4" --save
+                                                  # multi-position fit -> writes calib.json
+                                                  # (sources should be >= 60 deg apart seen
+                                                  #  from each node; keep sound CONTINUOUS)
+   f) python track.py --plot                      # live moving-source map
+      python track.py --static --plot --truth 0.6,1.8   # stationary source, averaged
+
+   Re-run step (e) after ANY reboot/re-flash of a node: the integer-sample offset between
+   the two I2S peripherals can change between boots.
+
 MODES
   python track.py --plot                              # live map, nodes A,B,C
   python track.py --plot --near-field                 # 2-pass spherical SRP (source < ~1 m)
@@ -15,36 +51,48 @@ MODES
   python track.py --sim --near-field                  # shows the far-field bias removed
   python track.py --check --src 0.6,1.8               # known point: per-node bearing vs expected + fix
   python track.py --calib A,B,C --src "0.6,1.8;1.5,0.5;-0.2,2.4" --save   # multi-position fit
-  python track.py --calib A --moving                  # moving-source bias fit (no ground truth)
+  python track.py --calib A --angle 90 --save         # single node, source at world 90 deg
   python track.py --self-test --src 0.6,1.8           # guided hardware bring-up with pass/fail
 
-  --record DIR      also write raw 3-channel WAV per node (NODE_<name>_<stamp>.wav + .seq)
+OPTIONS
+  --record DIR      also write raw 3-channel WAV per node (node_<name>_<stamp>.wav + .seq)
   --no-imm          fall back to simple constant-velocity Kalman (default is IMM)
   --ignore-calib    do not load calib.json
-  --temp DEGC       air temperature (default 25; speed of sound ~ 0.17%/°C)
+  --temp DEGC       air temperature (default 25; speed of sound ~ 0.17%/degC)
   --near-field      exact spherical-wave SRP steering (cost ~2x CPU; only useful < ~1 m)
+  --nodes A,B,C     which nodes to use (default all three)
+  --win S / --hop S analysis window / update period in seconds (default 2.0 / 2.0)
+  --secs S          capture length for --check / --calib / --self-test (default 4.0)
+  --keep N          number of updates averaged in --static (default 40)
 
 RECOMMENDED TEST SIGNALS
-  wiring/offsets : hand claps / finger snaps ~1 m from the array, at 0° and 90°
+  wiring/offsets : hand claps / finger snaps ~1 m from the array, at 0 and 90 deg
   bearing/geom   : pink noise or speech from a phone speaker
   moving source  : speech + music, walk the source along a known line
-  do NOT use a single pure tone for geometry checks (periodic → ambiguous lags)
+  do NOT use a single pure tone for geometry checks (periodic -> ambiguous lags)
   a pure tone is fine only to verify packets flow
 
-Fedora: sudo firewall-cmd --add-port=5006/tcp
-Needs : pip install numpy scipy matplotlib
+NOTES
+  - FMAX is 2500 Hz: with ~0.14-0.15 m mic spacing, spatial aliasing starts near c/(2d) ~ 1.2 kHz.
+    Broadband PHAT averaging tolerates some aliasing, but tonal sources will show grating lobes.
+    Raise FMAX only if your source is broadband and the bearing spread stays small.
+  - The mic triangle is thin in y (0.054-0.063 m): bearings near 0 and 180 deg (endfire of the
+    long axis) are less precise and the reported spread will grow there.
+  - The old "--calib --moving" bias fit was removed: a constant bearing bias does not change
+    the smoothness of a bearing track, so it cannot be estimated that way. Use known-position
+    captures (--calib ... --src ...) instead.
 """
 import argparse, atexit, json, math, os, socket, struct, threading, time, wave
 from collections import deque
 import numpy as np
-from scipy.signal import butter, sosfilt
+from scipy.signal import butter, sosfilt, sosfilt_zi
 
 FS, CHUNK = 16000, 256
 UDP_PORT, TCP_PORT = 4210, 5006
 MAGIC = b"\xDE\xAD\xBE\xEF"
 PKT = 4 + 1 + 4 + CHUNK * 3 * 2
 C = 343.0
-FMIN, FMAX = 300.0, 3500.0
+FMIN, FMAX = 300.0, 2500.0
 MIN_RMS = 120.0
 FRAME = 4096
 PAIRS = [(0, 1), (0, 2), (1, 2)]
@@ -68,8 +116,16 @@ CALIB_FILE = "calib.json"
 OFFSET_PLAUSIBLE = 2
 # ----------------------------------------------------------------------------------------
 SOS = butter(4, [FMIN, FMAX], btype="bandpass", fs=FS, output="sos")
+SOS_ZI = sosfilt_zi(SOS)          # (n_sections, 2) steady-state initial conditions
 
 RECORDERS = {}
+
+
+def bandpass(x):
+    """Band-pass all channels identically. The filter state is initialised to the steady state
+    for the first sample, so the window start does not produce a startup transient."""
+    zi = SOS_ZI[:, :, None] * x[0][None, None, :]
+    return sosfilt(SOS, x, axis=0, zi=zi)[0]
 
 
 def unit(deg):
@@ -318,7 +374,7 @@ class Srp:
 
 def bearing(x, cfg, srp, max_frames=None, r=None):
     """x: (n,3) raw window. r: source range for near-field steering (None -> plane wave)."""
-    y = sosfilt(SOS, x, axis=0)
+    y = bandpass(x)
     starts = list(range(0, len(y) - FRAME + 1, FRAME // 2))
     rms = np.array([np.sqrt(np.mean(y[s:s + FRAME] ** 2)) for s in starts])
     if len(rms) == 0 or rms.max() < MIN_RMS:
@@ -408,13 +464,19 @@ def robust_fix(obs, min_s=3.0):
 
 # ============================ tracking ==============================================
 class Track:
+    """Constant-velocity Kalman filter with a chi-square gate. After every step(), self.lik holds
+    the Gaussian measurement likelihood of the update (1.0 if no measurement, 1e-6 if the
+    measurement was gated out). IMM uses it to weight the models."""
     def __init__(self):
         self.x = None
+        self.P = None
         self.rej = 0
         self.q = SIGMA_A ** 2
+        self.lik = 1.0
 
     def step(self, z, R, dt):
         R = as_R(R)
+        self.lik = 1.0
         if self.x is None:
             if z is None:
                 return None
@@ -431,12 +493,15 @@ class Track:
             H = np.hstack([np.eye(2), np.zeros((2, 2))])
             S = H @ self.P @ H.T + R
             y = np.asarray(z) - H @ self.x
-            if y @ np.linalg.solve(S, y) <= GATE:
+            d2 = float(y @ np.linalg.solve(S, y))
+            if d2 <= GATE:
+                self.lik = math.exp(-0.5 * d2) / math.sqrt((2 * math.pi) ** 2 * np.linalg.det(S))
                 K = self.P @ H.T @ np.linalg.inv(S)
                 self.x = self.x + K @ y
                 self.P = (np.eye(4) - K @ H) @ self.P
                 self.rej = 0
             else:
+                self.lik = 1e-6
                 self.rej += 1
                 if self.rej >= 3:
                     self.x = None
@@ -445,38 +510,39 @@ class Track:
 
 
 class IMM:
-    """Interacting-multiple-model: model 0 = slow (q=0.01), model 1 = fast (q=1.0).
-    Handles standing still vs walking with no per-source tuning."""
+    """Interacting multiple model: model 0 = slow (q=0.01), model 1 = fast (q=1.0).
+    Standard IMM cycle: mix -> per-model Kalman step -> update model probabilities from the
+    measurement likelihoods -> output is the probability-weighted combination."""
     def __init__(self):
         self.mu = np.array([0.5, 0.5])
-        self.Pt = np.array([[0.95, 0.05], [0.05, 0.95]])
+        self.Pt = np.array([[0.95, 0.05], [0.05, 0.95]])   # Pt[i, j] = P(i -> j)
         self.models = [Track(), Track()]
         self.models[0].q = 0.1 ** 2
         self.models[1].q = 1.0 ** 2
 
     def step(self, z, R, dt):
         R = as_R(R)
-        c = self.Pt.T @ self.mu
+        c = self.Pt.T @ self.mu                             # predicted model probabilities
         if self.models[0].x is not None and self.models[1].x is not None:
-            w = (self.Pt * self.mu[:, None]) / np.maximum(c, 1e-9)
+            w = (self.Pt * self.mu[:, None]) / np.maximum(c, 1e-9)   # w[i, k] = P(i | k)
             xm = np.stack([m.x for m in self.models])
-            x0 = w.T @ xm
+            Pm = [m.P.copy() for m in self.models]
             for k, m in enumerate(self.models):
-                d = xm - x0[k]
-                m.x = x0[k].copy()
-                m.P = sum(w[k, j] * (m.P + np.outer(d[j], d[j])) for j in range(2))
-                m.P = 0.5 * (m.P + m.P.T)
-        out = None
-        lik = np.ones(2)
+                xk = w[:, k] @ xm
+                Pk = sum(w[j, k] * (Pm[j] + np.outer(xm[j] - xk, xm[j] - xk)) for j in range(2))
+                m.x, m.P = xk, 0.5 * (Pk + Pk.T)
+        outs, lik = [], np.ones(2)
         for k, m in enumerate(self.models):
-            outk = m.step(z, R, dt)
-            lik[k] = 1.0 if m.rej == 0 else 0.2
-            if outk is not None:
-                out = outk if out is None else 0.5 * (out + outk)
-        self.mu = lik * c
-        s = self.mu.sum()
-        self.mu = self.mu / s if s > 0 else np.array([0.5, 0.5])
-        return out
+            outs.append(m.step(z, R, dt))
+            lik[k] = m.lik
+        mu = lik * c
+        s = mu.sum()
+        mu = mu / s if s > 0 else np.array([0.5, 0.5])
+        self.mu = np.maximum(mu, 0.02)                      # keep both models alive
+        self.mu /= self.mu.sum()
+        if outs[0] is None or outs[1] is None:
+            return next((o for o in outs if o is not None), None)
+        return self.mu[0] * outs[0] + self.mu[1] * outs[1]
 
 
 # ============================ display: live map ======================================
@@ -559,7 +625,7 @@ class LiveSingle:
         title = "no signal" if e is None else f"{e['bearing']:.1f}° ±{e['spread']:.0f}° q={e['quality']:.2f}"
         ax.set_title(title, fontsize=10)
 
-        y = sosfilt(SOS, x, axis=0)
+        y = bandpass(x)
         n_spec = min(len(y), 2 * FRAME)
         ys = y[-n_spec:]
         f = np.fft.rfftfreq(n_spec, 1 / FS)
@@ -822,7 +888,7 @@ def levels(x):
 def calib_delays(x, cfg, known_local, max_frames=12):
     P = np.asarray(cfg["mics"], float)
     u = unit(known_local)
-    y = sosfilt(SOS, x, axis=0)
+    y = bandpass(x)
     starts = list(range(0, len(y) - FRAME + 1, FRAME // 2))
     rms = np.array([np.sqrt(np.mean(y[s:s + FRAME] ** 2)) for s in starts])
     if len(rms) == 0 or rms.max() < MIN_RMS:
@@ -876,23 +942,6 @@ def wiring_consensus(captures, cfg):
         return None
     common = set.intersection(*plausible_sets)
     return common.pop() if len(common) == 1 else None
-
-
-def moving_source_bias(name, windows, srp, cfg):
-    biases = np.arange(-30.0, 30.0, 0.5)
-    best = (None, np.inf)
-    for b in biases:
-        p = dict(cfg, bias_deg=b)
-        bs = np.array([(bearing(x, p, srp) or {}).get("bearing", np.nan) for x in windows])
-        if np.isnan(bs).sum() > 0.3 * len(bs):
-            continue
-        d2 = np.diff(bs, n=2); d2 = d2[np.isfinite(d2)]
-        if len(d2) == 0:
-            continue
-        score = float(np.mean(d2 ** 2))
-        if score < best[1]:
-            best = (b, score)
-    return best[0] if best[0] is not None else 0.0
 
 
 def capture(bufs, names, secs):
@@ -1037,49 +1086,15 @@ def multi_calib(name, captures, cfg, srp):
     return dict(cal=cal, bias_deg=bias)
 
 
-def calib_moving(name, x, args):
-    cfg = NODES[name]
-    srp = Srp(cfg["mics"])
-    W = int(args.win * FS)
-    n_sub = max(3, len(x) // W)
-    subs = [x[k * W:(k + 1) * W] for k in range(n_sub)]
-    print(f"\nMOVING-SOURCE calib node {name}: {n_sub} sub-windows")
-    rms = [np.sqrt(np.mean(sosfilt(SOS, s, axis=0) ** 2)) for s in subs]
-    loud = subs[int(np.argmax(rms))]
-    print("  levels on loudest sub-window:"); levels(loud)
-    print(f"  using existing cal = {cfg['cal']}")
-    bias = moving_source_bias(name, subs, srp, cfg)
-    print(f"  bias from smoothness: {bias:+.1f}°")
-    bs = np.round([(bearing(s, dict(cfg, bias_deg=bias), srp) or {}).get("bearing", np.nan)
-                   for s in subs], 1)
-    print(f"  bearings: {bs}")
-    return dict(bias_deg=round(float(bias), 1))
-
-
 def run_calib(args):
     names = [s.strip() for s in args.calib.split(",")]
-    if len(names) > 1 and not args.src and not args.moving:
-        raise SystemExit("calibrating several nodes needs --src X,Y (or --moving for bias-only)")
+    if len(names) > 1 and not args.src:
+        raise SystemExit("calibrating several nodes needs --src X,Y (or 'X1,Y1;X2,Y2;...')")
     positions = []
     if args.src:
         for tok in args.src.split(";"):
             positions.append(np.array([float(v) for v in tok.split(",")]))
     bufs = start_streams(names, args.bcast, args.secs, args.record)
-
-    if args.moving:
-        print("\nMOVING-SOURCE calibration: keep the source moving smoothly for the whole capture.")
-        data = capture(bufs, names, args.secs)
-        out = {}
-        for n in names:
-            if n in data:
-                r = calib_moving(n, data[n], args)
-                if r:
-                    out[n] = r
-        if out and args.save:
-            save_calib(out)
-        elif out:
-            print("\n  (add --save to write to calib.json)")
-        return
 
     if len(positions) > 1:
         captures_all = []
@@ -1329,7 +1344,7 @@ def run_sim(args):
 
 # ============================ main ==================================================
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description="Moving sound-source tracker (see the header of this file for usage)")
     ap.add_argument("--nodes", default="A,B,C")
     ap.add_argument("--hop", type=float, default=2.0)
     ap.add_argument("--win", type=float, default=2.0)
@@ -1340,7 +1355,6 @@ if __name__ == "__main__":
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--single", metavar="NODE", help="one node: bearing dial + spectrum + waveform")
     ap.add_argument("--calib", metavar="NODE[,NODE..]")
-    ap.add_argument("--moving", action="store_true", help="--calib with a moving source (bias only)")
     ap.add_argument("--save", action="store_true")
     ap.add_argument("--ignore-calib", action="store_true")
     ap.add_argument("--temp", type=float, default=25.0)
