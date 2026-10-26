@@ -18,6 +18,7 @@
 #include <freertos/task.h>
 #include <freertos/message_buffer.h>
 #include <string.h>
+#include <atomic>
 
 // ======================= EDIT PER NODE / PER NETWORK =======================
 #define NODE_ID 1                       // 1 = A, 2 = B, 3 = C
@@ -48,7 +49,7 @@ static int32_t raw1[CHUNK * 2];
 static Msg     rmsg;
 
 static MessageBufferHandle_t mbuf;
-static volatile bool streaming = false;
+static std::atomic<bool> streaming(false);  // written on core 0, read on core 1 — must be atomic
 WiFiUDP udp;
 
 static inline int16_t cvt(int32_t v) {

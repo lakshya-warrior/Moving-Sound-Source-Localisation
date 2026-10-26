@@ -382,12 +382,15 @@ def bearing(x, cfg, srp, max_frames=None, r=None):
     keep = rms > max(MIN_RMS, 0.3 * rms.max())
     if max_frames and keep.sum() > max_frames:
         keep &= rms >= np.sort(rms)[-max_frames]
+    if keep.sum() == 0:
+        return None
     E = srp._E_near(r)
     spec = sum(srp.frame(y[s:s + FRAME], cfg["cal"], E=E) for s, k in zip(starts, keep) if k) / keep.sum()
     b = int(np.argmax(spec))
     y0, y1, y2 = spec[(b - 1) % 360], spec[b], spec[(b + 1) % 360]
     den = y0 - 2 * y1 + y2
     off = 0.5 * (y0 - y2) / den if abs(den) > 1e-12 else 0.0
+    off = max(-0.5, min(0.5, off))   # clamp to one bin — avoids blow-up on flat SRP peaks
     base = float(np.median(spec))
     if y1 - base < 1e-9:
         return None
@@ -504,9 +507,15 @@ class Track:
                 self.lik = 1e-6
                 self.rej += 1
                 if self.rej >= 3:
+                    # Too many consecutive gate rejections — reset and re-initialise from z.
                     self.x = None
-                    return self.step(z, R, dt)
-        return self.x[:2].copy()
+                    self.P = None
+                    self.rej = 0
+                    if z is not None:
+                        R2 = as_R(R)
+                        self.x = np.array([z[0], z[1], 0.0, 0.0])
+                        self.P = np.diag([R2[0, 0], R2[1, 1], 0.5, 0.5])
+        return self.x[:2].copy() if self.x is not None else None
 
 
 class IMM:
@@ -1316,7 +1325,10 @@ def run_static(args):
 def synth(cfg, src, secs, rng, snr_db=20.0):
     n = int(FS * secs)
     s = rng.standard_normal(n)
-    mw = np.array(cfg["pos"]) + np.array(cfg["mics"])
+    # Rotate mic positions by heading_deg before adding to node origin, matching origin().
+    th = math.radians(cfg["heading_deg"])
+    Rot = np.array([[math.cos(th), -math.sin(th)], [math.sin(th), math.cos(th)]])
+    mw = np.array(cfg["pos"]) + (Rot @ np.asarray(cfg["mics"], float).T).T
     delay = np.linalg.norm(mw - np.array(src), axis=1) / C * FS + np.array(cfg["cal"], float)
     S, f = np.fft.rfft(s), np.fft.rfftfreq(n)
     x = np.stack([np.fft.irfft(S * np.exp(-2j * np.pi * f * d), n) for d in delay], axis=1)
