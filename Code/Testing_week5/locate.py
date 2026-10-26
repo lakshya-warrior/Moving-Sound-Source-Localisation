@@ -4,12 +4,12 @@ N nodes x 3 mics -> 2-D sound source position.
 (uv run reads the header above and installs the packages automatically)
 
 NODE  (one per ESP32; every flag below can be combined with --plot)
-  uv run locate.py node --name A --port /dev/cu.usbserial-110 --baud 2000000 --send 10.0.0.5:5005
+  uv run locate.py node --name A --port /dev/cu.usbserial-110 --baud 1000000 --send 10.0.0.5:5005
   uv run locate.py node --name A --port /dev/cu.usbserial-110 --plot   
   uv run locate.py node --name C --port /dev/cu.usbserial-110 --plot               # live 4-panel view
   uv run locate.py node --name A --port COM5 --plot --diag           # + print diagnostics
-  uv run locate.py node --name C --port /dev/cu.usbserial-110 --calib 90 --plot --diag  # calibration + wiring test
-  uv run locate.py node --name A --port COM5 --save rec              # save WAVs of every recording
+  uv run locate.py node --name A --port /dev/cu.usbserial-110 --calib 90 --plot --diag  # calibration + wiring test
+  uv run locate.py node --name A --port /dev/cu.usbserial-110 --save rec              # save WAVs of every recording
   uv run locate.py node --name A --replay rec_A_123_all.wav --plot --diag  # re-analyse, no hardware
 
   --save rec writes, per recording (raw, before calibration, 16-bit):
@@ -22,7 +22,7 @@ FUSE  (any number of nodes)
   uv run locate.py fuse --listen 5005 --nodes A,B --plot
   uv run locate.py fuse --listen 5005 --nodes A,B,C --plot --trail 20
 
-  uv run locate.py node --name A --port /dev/cu.usbserial-110 --baud 1000000 --send 10.224.191.233:5005 --plot
+  uv run locate.py node --name A --port /dev/cu.usbserial-110 --baud 1000000 --send 172.22.104.58:5005 --plot
 
 SIM   (no hardware: checks geometry / accuracy)
   uv run locate.py sim --src 1.0,1.5 --nodes A,B --plot
@@ -41,9 +41,9 @@ PAIRS = [(0, 1), (0, 2), (1, 2)]
 # ------------------------- EDIT THIS: your geometry -------------------------
 NODES = {
     "A": dict(pos=(0.0, 0.0), heading_deg=0.0,
-              mics=[(0.00, 0.00), (0.14, 0.00), (0.14, -0.054)], cal=[0, -1, -1]),
+              mics=[(0.00, 0.00), (0.14, 0.00), (0.14, -0.054)], cal=[0, 0, 0]),
     "B": dict(pos=(-1.80, 3.0), heading_deg=0.0,
-              mics=[(0.00, 0.00), (0.1545, 0.00), (0.1545, -0.063)], cal=[0, -1, 0]),
+              mics=[(0.00, 0.00), (0.1545, 0.00), (0.1545, -0.063)], cal=[0, 6, 5]),
     "C": dict(pos=(1.2, 3.00), heading_deg=0.0,
               mics=[(0.00, 0.00), (0.1545, 0.00), (0.1545, -0.063)], cal=[0, -1, 0]),
 }
