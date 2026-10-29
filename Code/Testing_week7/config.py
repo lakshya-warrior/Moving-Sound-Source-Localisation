@@ -19,7 +19,7 @@ import math
 # ------------------------------- audio / link --------------------------------------
 # These three MUST match mic_node.ino (the firmware reports them and the host checks).
 FS = 12000            # Hz.  12 kHz keeps the 300-4000 Hz analysis band and fits 921600 baud.
-BAUD = 921600         # 16 kHz needs 2000000 baud (CH340 / CP2102N) - see README "link budget".
+BAUD = 1000000         # 16 kHz needs 2000000 baud (CH340 / CP2102N) - see README "link budget".
 CHUNK = 256           # samples per channel per serial frame
 
 TEMP_C = 22.0         # air temperature; speed of sound changes 0.17 %/degC
