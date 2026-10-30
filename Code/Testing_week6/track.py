@@ -51,7 +51,7 @@ MODES
   python track.py --sim --near-field                  # shows the far-field bias removed
   python track.py --check --src 0.6,1.8               # known point: per-node bearing vs expected + fix
   python track.py --calib A,B,C --src "0.6,1.8;1.5,0.5;-0.2,2.4" --save   # multi-position fit
-  python track.py --calib A --angle 90 --save         # single node, source at world 90 deg
+  python track.py --calib B --angle 90 --save         # single node, source at world 90 deg
   python track.py --self-test --src 0.6,1.8           # guided hardware bring-up with pass/fail
 
 OPTIONS
@@ -105,12 +105,12 @@ ID2NAME = {1: "A", 2: "B", 3: "C"}
 
 # ----- EDIT: your layout (metres) -------------------------------------------------------
 NODES = {
-    "A": dict(pos=(0.0, 0.0), heading_deg=0.0,
+    "A": dict(pos=(-0.88, 0.0), heading_deg=0.0,
               mics=[(0.00, 0.00), (0.14, 0.00), (0.14, -0.054)], cal=[0, 0, 0]),
-    "B": dict(pos=(-1.80, 3.0), heading_deg=0.0,
-              mics=[(0.00, 0.00), (0.1545, 0.00), (0.1545, -0.063)], cal=[0, 6, 5]),
-    "C": dict(pos=(1.2, 3.00), heading_deg=0.0,
-              mics=[(0.00, 0.00), (0.1545, 0.00), (0.1545, -0.063)], cal=[0, -1, 0]),
+    "B": dict(pos=(0.0,0.0), heading_deg=0.0,
+              mics=[(0.00, 0.00), (0.1545, 0.00), (0.1545, -0.063)], cal=[0, -1, 0.25]),
+    "C": dict(pos=(-1.1945, 2.87), heading_deg=0.0,
+              mics=[(0.00, 0.00), (0.1545, 0.00), (0.1545, -0.063)], cal=[0, 0, 0]),
 }
 CALIB_FILE = "calib.json"
 OFFSET_PLAUSIBLE = 2
