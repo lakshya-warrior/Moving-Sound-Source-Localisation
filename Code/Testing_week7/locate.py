@@ -468,6 +468,12 @@ def run_fuse(a):
             with lock:
                 eng.add(m, t1)
 
+    expect = truth_bearings(nodes, names, a.truth) if a.truth else {}
+    errs = {n: [] for n in names}
+    seen = {n: None for n in names}
+    if a.truth:
+        print("  expected bearings to --truth " + "  ".join(f"{n}:{expect[n]:.1f}" for n in names))
+
     def step():
         last_print = -math.inf
         while not stop.wait(0.02):
@@ -475,10 +481,15 @@ def run_fuse(a):
             with lock:
                 eng.step(now)
                 snap = eng.snapshot(now)
+                for n in names:                       # every new bearing vs. the known source
+                    lv = eng.status[n].last_valid
+                    if a.truth and lv is not None and lv["t"] != seen[n]:
+                        seen[n] = lv["t"]
+                        errs[n].append(((lv["bearing"] - expect[n] + 180) % 360) - 180)
             shared["snap"] = snap
             if now - last_print >= a.print_every:
                 last_print = now
-                print_status(snap, a.truth)
+                print_status(snap, a.truth, expect)
             if csv:
                 tr, fx = snap["track"], snap["fix"]
                 if tr is not None or (fx is not None and fx["age"] < 0.05):
@@ -516,16 +527,57 @@ def run_fuse(a):
             print(f"track log written to {a.log}")
         if bad:
             print(f"rejected datagrams: {bad}")
+        if a.truth:
+            print_truth_summary(errs, expect, {n: nodes[n]["heading_deg"] for n in names})
 
 
-def print_status(snap, truth=None):
+def truth_bearings(nodes, names, truth):
+    """World bearing from each node's array centre to a known point."""
+    import fusion
+    out = {}
+    for n in names:
+        o = fusion.node_origin(nodes[n])
+        out[n] = math.degrees(math.atan2(truth[1] - o[1], truth[0] - o[0])) % 360
+    return out
+
+
+def print_truth_summary(errs, expect, headings):
+    """Per-node bearing error statistics for a static source at --truth, with a likely cause."""
+    wrap = lambda d: ((d + 180) % 360) - 180  # noqa: E731
+    print("\nbearing error per node (measured - expected), source at --truth:")
+    for n, e in errs.items():
+        if not e:
+            print(f"  {n}: no valid bearings")
+            continue
+        e = np.array(e)
+        med = float(np.median(e))
+        good = 100 * np.mean(np.abs(e) <= 5)
+        iqr = float(np.subtract(*np.percentile(e, [75, 25])))
+        print(f"  {n}: expected {expect[n]:6.1f} deg | {len(e):4d} bearings | median error {med:+6.1f} deg | "
+              f"within 5 deg: {good:3.0f} % | spread (IQR) {iqr:.1f} deg")
+        mirrored = (2 * headings[n] - expect[n]) % 360          # what a y-mirrored array would read
+        if abs(wrap(expect[n] + med - mirrored)) < 8 and abs(med) > 8:
+            print(f"     -> reads like a MIRRORED array (~{mirrored:.0f} deg): Mic3 is on the other side; "
+                  "flip the sign of the mics' y values or check wiring, then re-calibrate")
+        elif abs(med) > 150:
+            print("     -> about 180 deg off: board turned around? add 180 to heading_deg")
+        elif good < 60:
+            print("     -> unstable: reflections, speaker facing away from this node, or music with pauses/tones")
+        elif abs(med) > 4:
+            print(f"     -> steady offset: change heading_deg of {n} by {-med:+.1f}")
+        else:
+            print("     -> OK")
+
+
+def print_status(snap, truth=None, expect=None):
     tr = snap["track"]
     parts = []
     for n, st in snap["nodes"].items():
         if st["age"] is None:
             parts.append(f"{n}:--")
         elif st["meas_age"] is not None and st["meas_age"] < config.STALE_S:
-            parts.append(f"{n}:{st['bearing']:5.1f}±{st['sigma']:.0f}")
+            parts.append(f"{n}:{st['bearing']:5.1f}±{st['sigma']:.0f}" +
+                         (f"(err {((st['bearing'] - expect[n] + 180) % 360) - 180:+.0f})" if expect and n in expect else ""))
         else:
             parts.append(f"{n}:quiet")
     if tr is not None:

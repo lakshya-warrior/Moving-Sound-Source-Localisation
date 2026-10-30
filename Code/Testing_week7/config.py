@@ -19,7 +19,7 @@ import math
 # ------------------------------- audio / link --------------------------------------
 # These three MUST match mic_node.ino (the firmware reports them and the host checks).
 FS = 12000            # Hz.  12 kHz keeps the 300-4000 Hz analysis band and fits 921600 baud.
-BAUD = 921600         # 16 kHz needs 2000000 baud (CH340 / CP2102N) - see README "link budget".
+BAUD = 1000000         # 16 kHz needs 2000000 baud (CH340 / CP2102N) - see README "link budget".
 CHUNK = 256           # samples per channel per serial frame
 
 TEMP_C = 22.0         # air temperature; speed of sound changes 0.17 %/degC
@@ -35,8 +35,8 @@ C = speed_of_sound()
 # ------------------------------- DOA analysis --------------------------------------
 FRAME = 1024          # samples per FFT sub-frame (85 ms at 12 kHz)
 FRAME_HOP = 512       # sub-frame hop (50 % overlap)
-WINDOW_S = 0.30       # analysis window: cross-spectra of the sub-frames inside it are averaged
-UPDATE_S = 0.085      # a new bearing is produced this often (rounded to whole sub-frame hops)
+WINDOW_S = 0.60       # analysis window: cross-spectra of the sub-frames inside it are averaged
+UPDATE_S = 0.17      # a new bearing is produced this often (rounded to whole sub-frame hops)
 FMIN, FMAX = 300.0, 4000.0   # analysis band (Hz)
 MIN_RMS = 20.0        # sub-frames quieter than this (int16 rms after DC removal) are ignored.
                       # INMP441 self-noise is ~6 at GAIN_SHIFT 14; set ~2x your room's idle rms
@@ -48,7 +48,7 @@ SRP_GRID_DEG = 1.0    # SRP-PHAT search grid (parabolic refinement goes below th
 GCC_INTERP = 16       # GCC-PHAT up-sampling factor for sub-sample peaks
 WEIGHTING = "coherence"   # "coherence": PHAT x inter-mic coherence weight per frequency bin
                           # (ML-like; ignores incoherent noise bins); "phat": plain PHAT
-SIGMA_FLOOR_DEG = 1.5     # never report a bearing better than this
+SIGMA_FLOOR_DEG = 2.5     # never report a bearing better than this
 SIGMA_MAX_DEG = 25.0      # bearings worse than this are not sent as valid
 SRP_MIN_COHERENCE = 0.12  # SRP peak (normalised, 1 = perfect) below this -> reject
 SRP_MIN_PEAK_RATIO = 1.05 # main / best side lobe (>25 deg away) below this -> ambiguous
@@ -61,11 +61,11 @@ ROOM_MARGIN = 0.75    # fixes further than this outside ROOM are rejected
 
 # EDIT THIS: node origin (world), heading and mic positions in the node frame (metres).
 NODES = {
-    "A": dict(pos=(0.0, 0.0), heading_deg=0.0,
+    "A": dict(pos=(1.5, 1.95), heading_deg=0.0,
               mics=[(0.00, 0.00), (0.14, 0.00), (0.14, -0.054)], cal=[0.0, 0.0, 0.0]),
-    "B": dict(pos=(-1.80, 3.0), heading_deg=0.0,
+    "B": dict(pos=(2.1, 0.0), heading_deg=0.0,
               mics=[(0.00, 0.00), (0.1545, 0.00), (0.1545, -0.063)], cal=[0.0, 0.0, 0.0]),
-    "C": dict(pos=(1.2, 3.00), heading_deg=0.0,
+    "C": dict(pos=(0.0, 0.0), heading_deg=0.0,
               mics=[(0.00, 0.00), (0.1545, 0.00), (0.1545, -0.063)], cal=[0.0, 0.0, 0.0]),
 }
 CALIB_FILE = "calib.json"   # written by `locate.py node --calib`; overrides NODES[*]["cal"]
@@ -87,7 +87,7 @@ MAX_FIX_STD = 0.5           # m; snapshot fixes with a larger 1-sigma axis are r
 MIN_RANGE = 0.25            # m; fix closer than this to a node is unreliable (near field)
 CHI2_GATE = 9.0             # EKF bearing gate (normalised innovation squared, ~3 sigma)
 FIX_CHI2 = 6.6              # snapshot outlier test for >= 3 nodes (99 %, 1 dof)
-ACCEL_STD = 0.8             # m/s^2  constant-velocity process noise (white acceleration)
+ACCEL_STD = 0.4             # m/s^2  constant-velocity process noise (white acceleration)
 MANEUVER_GAIN = 6.0         # process noise multiplier while a manoeuvre is detected
 NIS_ALPHA = 0.3             # EMA factor of the manoeuvre detector
 INIT_VEL_STD = 0.8          # m/s   velocity uncertainty at track start
