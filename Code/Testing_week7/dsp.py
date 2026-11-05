@@ -470,12 +470,19 @@ def welch_cross(x, model, min_rms=config.MIN_RMS, hop=None):
 
 def calibrate(x, mics, known_deg, fs=config.FS, c=config.C, frac=True):
     """Known source direction (node-local deg) -> per-channel delays cal[k] in samples.
+    x is one recording, or a list of gap-free pieces of one.
     Uses the raw recording (cal = 0) and a wide lag search so offsets of several samples are found.
     Returns (cal list or None, report text, raw dict with the measured and predicted pair delays,
     which combine_calibrations() uses)."""
     m = ArrayModel(mics, fs=fs, c=c, cal=(0, 0, 0))
-    S, n = welch_cross(np.asarray(x, np.float64), m)
-    if S is None:
+    S, n = None, 0
+    for seg in (x if isinstance(x, (list, tuple)) else [x]):   # list = gap-free pieces
+        Sp, k = welch_cross(np.asarray(seg, np.float64), m)
+        if Sp is not None:
+            S, n = (Sp if S is None else S + Sp), n + k
+    if S is None or n < 10:
+        if S is not None:
+            return None, f"only {n} loud sub-frames (need >= 10): louder sound, or fix the USB link", None
         return None, "no loud sub-frames (too quiet? lower MIN_RMS or play louder)", None
     G, _ = m.phat(S)
     pred = m.tau_of(known_deg)

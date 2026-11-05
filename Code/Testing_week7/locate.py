@@ -210,12 +210,14 @@ def permutation_search(x, cfg, known):
 
 # ------------------------------------------------------------------ node mode
 def capture(q, proc, secs, stop):
-    """Collect secs of gap-free raw audio from the frame queue (calibration)."""
+    """Collect secs of raw audio from the frame queue (calibration) as a list of gap-free
+    segments.  A lost chunk only splits the recording: no audio is thrown away, and each
+    segment is analysed on its own, so a lossy USB link no longer makes calibration fail."""
     import protocol
     seqs = protocol.SeqTracker()
-    blocks = []
+    segs, cur = [], []
     need = int(secs * config.FS)
-    got = 0
+    got = lost = 0
     t_end = time.monotonic() + secs * 3 + 5
     while got < need and not stop.is_set() and time.monotonic() < t_end:
         try:
@@ -225,12 +227,20 @@ def capture(q, proc, secs, stop):
         d = seqs.check(f.seq)
         if d < 0:
             continue
-        if d > 0 and blocks:
-            print(f"  warning: {d} chunk(s) lost during capture - restarting capture")
-            blocks, got = [], 0
-        blocks.append(f.x)
+        if d > 0 and cur:
+            lost += d
+            segs.append(cur)
+            cur = []
+        cur.append(f.x)
         got += len(f.x)
-    return np.concatenate(blocks).astype(np.float64) if blocks else None
+    if cur:
+        segs.append(cur)
+    segs = [np.concatenate(c).astype(np.float64) for c in segs]
+    segs = [x for x in segs if len(x) >= config.FRAME]
+    if lost:
+        print(f"  note: {lost} chunk(s) lost during this capture ({lost * config.CHUNK / config.FS * 1000:.0f} ms); "
+              f"used {len(segs)} gap-free pieces. Many losses = USB link problem (run link-test).")
+    return segs or None
 
 
 def run_calibration(a, cfg, q, src, stop):
@@ -249,11 +259,12 @@ def run_calibration(a, cfg, q, src, stop):
                 pass
         while not q.empty():
             q.get_nowait()
-        x = capture(q, None, a.secs, stop)
-        if x is None:
+        segs = capture(q, None, a.secs, stop)
+        if segs is None:
             sys.exit("no audio captured (is the board streaming? try `link-test`)")
+        x = max(segs, key=len)                     # longest gap-free piece: for the checks below
         last_x = x
-        d, txt, raw = dsp.calibrate(x, cfg["mics"], ang, frac=not a.int_cal)
+        d, txt, raw = dsp.calibrate(segs, cfg["mics"], ang, frac=not a.int_cal)
         print("  " + txt.replace("\n", "\n  "))
         if raw is not None:
             results.append(raw)
