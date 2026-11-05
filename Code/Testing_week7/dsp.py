@@ -53,7 +53,7 @@ class ArrayModel:
 
     def __init__(self, mics, fs=config.FS, c=config.C, cal=(0, 0, 0), nfft=config.FRAME,
                  fmin=config.FMIN, fmax=config.FMAX, grid_deg=config.SRP_GRID_DEG,
-                 gcc_interp=config.GCC_INTERP):
+                 gcc_interp=config.GCC_INTERP, elevations_deg=config.SRP_ELEVATIONS_DEG):
         self.P = np.asarray(mics, float)
         if self.P.shape != (3, 2):
             raise ValueError("need exactly 3 mic positions (x, y)")
@@ -70,13 +70,19 @@ class ArrayModel:
         self.window = np.hanning(self.nfft).astype(np.float32)
         self.set_cal(cal)
 
-        # SRP steering table E[a, p, k] = exp(+j w_k tau_p(theta_a))
+        # SRP steering table E[e, a, p, k] = exp(+j w_k tau_p(theta_a, phi_e)).
+        # A source above or below the mic plane (elevation phi) shortens every in-plane delay by
+        # cos(phi).  Scanning only phi = 0 makes SRP pick a wrong azimuth for such a source (a
+        # speaker on a table, nodes on the floor), so it scans a few elevations and keeps, for each
+        # azimuth, the best one.  GCC's least-squares fit is already immune to this.
         self.grid_deg = float(grid_deg)
         self.grid = np.arange(0.0, 360.0, self.grid_deg)
+        self.elev = np.radians(np.asarray(elevations_deg, float))
         U = np.stack([np.cos(np.radians(self.grid)), np.sin(np.radians(self.grid))], axis=1)
-        self.tau_grid = -(U @ D.T) / self.c                                # (ngrid, 3)
-        E = np.exp(1j * self.tau_grid[:, :, None] * self.w[None, None, :])
-        self.E = E.reshape(len(self.grid), -1).astype(np.complex64)       # (ngrid, 3*nb)
+        self.tau_grid = -(U @ D.T) / self.c                                # (ngrid, 3), in-plane
+        tau = np.cos(self.elev)[:, None, None] * self.tau_grid[None]       # (nel, ngrid, 3)
+        E = np.exp(1j * tau[..., None] * self.w[None, None, None, :])
+        self.E = E.reshape(len(self.elev) * len(self.grid), -1).astype(np.complex64)
 
         # GCC lag tables: physical limit + 1 sample margin, step 1/interp sample
         self.lags = []
@@ -121,8 +127,10 @@ class ArrayModel:
 
     # ---------- SRP-PHAT ----------
     def srp(self, G, norm):
-        """Normalised SRP curve over the grid: 1 = all pairs perfectly coherent at that angle."""
-        return (self.E @ G.reshape(-1)).real / norm
+        """Normalised SRP curve over the azimuth grid (best elevation per azimuth):
+        1 = all pairs perfectly coherent at that angle."""
+        p = (self.E @ G.reshape(-1)).real / norm
+        return p.reshape(len(self.elev), len(self.grid)).max(axis=0)
 
     def srp_peak(self, curve, side_deg=25.0):
         n = len(curve)
@@ -463,7 +471,8 @@ def welch_cross(x, model, min_rms=config.MIN_RMS, hop=None):
 def calibrate(x, mics, known_deg, fs=config.FS, c=config.C, frac=True):
     """Known source direction (node-local deg) -> per-channel delays cal[k] in samples.
     Uses the raw recording (cal = 0) and a wide lag search so offsets of several samples are found.
-    Returns (cal list or None, report text, raw measured delays dict)."""
+    Returns (cal list or None, report text, raw dict with the measured and predicted pair delays,
+    which combine_calibrations() uses)."""
     m = ArrayModel(mics, fs=fs, c=c, cal=(0, 0, 0))
     S, n = welch_cross(np.asarray(x, np.float64), m)
     if S is None:
@@ -472,7 +481,7 @@ def calibrate(x, mics, known_deg, fs=config.FS, c=config.C, frac=True):
     pred = m.tau_of(known_deg)
     wide = 12.0 / fs
     meas = []
-    for p in (0, 1):                                    # pairs (0,1) and (0,2)
+    for p in range(3):                                  # pairs (0,1), (0,2), (1,2)
         L = int((m.maxlag[p] + wide) * fs * 32)
         lag = np.arange(-L, L + 1) / (32 * fs)
         cc = (np.exp(1j * lag[:, None] * m.w[None, :]) @ G[p]).real
@@ -484,17 +493,37 @@ def calibrate(x, mics, known_deg, fs=config.FS, c=config.C, frac=True):
     for p, k in ((0, 1), (1, 2)):
         lines.append(f"  ch0-ch{k}: predicted {pred[p]*fs:+6.2f} smp, measured {meas[p]*fs:+6.2f} smp"
                      f" -> channel {k} delay {d[k]:+.2f} smp")
-    return d, "\n".join(lines), dict(angle=known_deg, d=d, n=n)
+    return d, "\n".join(lines), dict(angle=known_deg, d=d, n=n, meas=[float(v * fs) for v in meas],
+                                      pred=[float(v * fs) for v in pred])
 
 
-def combine_calibrations(results):
-    """Several single-angle calibrations -> mean offsets and their spread.  A spread above
-    ~0.15 sample means the delays depend on the angle, i.e. the mic coordinates (not a timing
-    offset) are wrong - measure the geometry again rather than trusting the calibration."""
-    D = np.array([r["d"] for r in results], float)
-    mean = D.mean(axis=0)
+def combine_calibrations(results, frac=True):
+    """Several single-angle calibrations -> mean offsets, their spread and a report dict.
+
+    Averaging opposite angles (0/180, 90/270) cancels a misplaced or raised speaker to first
+    order.  An angle whose offsets disagree with the others by more than 0.5 sample (an echo
+    picked as the peak, speaker on the wrong mark) is dropped while >= 3 angles remain - one
+    such angle is what produced spreads of 2.5 samples.  A spread above ~0.2 sample after that
+    means the mic coordinates in config.py are probably wrong."""
+    rows = [r for r in results if r]
+    dropped = []
+    while len(rows) >= 3:
+        D = np.array([r["d"] for r in rows], float)
+        dev = []
+        for k in range(len(rows)):
+            others = np.median(np.delete(D, k, axis=0), axis=0)
+            dev.append(float(np.abs(D[k] - others).max()))
+        k = int(np.argmax(dev))
+        if dev[k] <= 0.5:
+            break
+        dropped.append(rows[k]["angle"])
+        rows = rows[:k] + rows[k + 1:]
+    D = np.array([r["d"] for r in rows], float)
+    cal = D.mean(axis=0)
     spread = D.std(axis=0) if len(D) > 1 else np.zeros(3)
-    return [float(round(v, 3)) for v in mean], spread
+    if not frac:
+        cal = np.round(cal)
+    return [float(round(v, 3)) for v in cal], spread, dict(dropped=dropped, angles=[r["angle"] for r in rows])
 
 
 def port_offset_scan(S_sum, model, ks=range(-4, 5)):

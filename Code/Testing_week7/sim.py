@@ -155,8 +155,9 @@ def mic_world(cfg):
 
 def render_node(cfg, traj, secs, sig, fs=config.FS, c=config.C, snr_db=20.0, noise_rms=8.0,
                 reverb_order=1, beta=0.5, offsets=(0, 0, 0), gains=(1, 1, 1), t0=0.0, rng=None,
-                room=None):
-    """3-channel int16-valued audio a node records; sample n is captured at time t0 + n/fs."""
+                room=None, height=0.0):
+    """3-channel int16-valued audio a node records; sample n is captured at time t0 + n/fs.
+    height = how far the source is above (or below) the plane of the microphones, in metres."""
     rng = rng or np.random.default_rng(0)
     room = room or config.ROOM
     n = int(secs * fs)
@@ -169,7 +170,7 @@ def render_node(cfg, traj, secs, sig, fs=config.FS, c=config.C, snr_db=20.0, noi
     for refl, f in _image_paths(traj, reverb_order, room):
         p = f(t)                                          # (n, 2)
         for k in range(3):
-            r = np.linalg.norm(p - M[k], axis=1)
+            r = np.sqrt(np.sum((p - M[k]) ** 2, axis=1) + height ** 2)
             pos = (t - r / c) * fs + pad - offsets[k]
             y[:, k] += gains[k] * amp * beta ** refl / np.maximum(r, 0.1) * _frac_delay(sig, pos)
     y += rng.standard_normal(y.shape) * noise_rms

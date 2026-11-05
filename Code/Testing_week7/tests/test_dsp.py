@@ -115,8 +115,12 @@ def test_multi_angle_calibration():
     for ang in (0, 90, 180, 270):
         _, _, r = dsp.calibrate(plane_wave(ang, delays=(0, 0, 1.0), seed=ang), MICS, ang)
         res.append(r)
-    cal, spread = dsp.combine_calibrations(res)
-    assert cal[2] == pytest.approx(1.0, abs=0.08) and spread.max() < 0.1
+    cal, spread, info = dsp.combine_calibrations(res)
+    assert cal[2] == pytest.approx(1.0, abs=0.08) and spread.max() < 0.1 and not info["dropped"]
+    # one angle measured badly (wrong peak): it is detected and left out
+    bad = dict(res[1], d=[0.0, res[1]["d"][1] + 2.5, res[1]["d"][2]])
+    cal, spread, info = dsp.combine_calibrations([res[0], bad, res[2], res[3]])
+    assert info["dropped"] == [90] and cal[2] == pytest.approx(1.0, abs=0.08)
 
 
 def test_port_offset_scan_finds_shift():
@@ -154,3 +158,19 @@ def test_circular_stats():
     assert abs(dsp.angdiff(m, 0)) < 1e-6 and s < 2
     assert dsp.angdiff(10, 350) == pytest.approx(20) and dsp.angdiff(350, 10) == pytest.approx(-20)
     assert math.isfinite(dsp.circ_mean_std([0, 180])[1])
+
+
+@pytest.mark.parametrize("method", ["gcc", "srp", "combined"])
+def test_source_above_mic_plane(method):
+    """Speaker 0.8 m higher than the mics, 1.3 m away (about 32 deg elevation): the in-plane bearing
+    must still be right.  Flat-only SRP was off by about 8 deg here."""
+    cfg = dict(pos=(0.0, 0.0), heading_deg=0.0, mics=MICS)
+    rng = np.random.default_rng(4)
+    errs = []
+    for ang in (20, 110, 200, 290):
+        src = sim.array_center(cfg) + 1.3 * dsp.unit(ang)
+        x = sim.render_node(cfg, sim.trajectory("static", point=tuple(src)), 2.0, sim.emission_signal("noise", 2.0, rng=rng),
+                            snr_db=25, reverb_order=0, rng=rng, height=0.8)
+        tb = float(sim.true_bearing(cfg, src))
+        errs += [abs(dsp.angdiff(e.bearing, tb)) for e in dsp.analyse_block(x, MICS, method=method) if e.valid]
+    assert len(errs) > 20 and np.median(errs) < 2.0, np.median(errs)

@@ -20,7 +20,7 @@ def _pct(a, q):
 
 
 def render_scene(names, traj, secs, signal="noise", snr_db=20.0, reverb_order=1, beta=0.5,
-                 hw_offsets=None, seed=0, start_jitter=0.3, nodes=None):
+                 hw_offsets=None, seed=0, start_jitter=0.3, nodes=None, height=0.0):
     """Audio for every node.  Each node starts recording at its own (unknown to fusion) time."""
     nodes = nodes or config.NODES
     rng = np.random.default_rng(seed)
@@ -30,7 +30,7 @@ def render_scene(names, traj, secs, signal="noise", snr_db=20.0, reverb_order=1,
         t0 = float(rng.uniform(0, start_jitter))
         off = (hw_offsets or {}).get(n, (0, 0, 0))
         x = sim.render_node(nodes[n], traj, secs, sig, snr_db=snr_db, reverb_order=reverb_order,
-                            beta=beta, offsets=off, t0=t0, rng=rng)
+                            beta=beta, offsets=off, t0=t0, rng=rng, height=height)
         out[n] = (x, t0)
     return out
 

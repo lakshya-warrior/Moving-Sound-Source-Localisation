@@ -45,6 +45,9 @@ MIN_RMS = 20.0        # sub-frames quieter than this (int16 rms after DC removal
 MIN_ACTIVE = 2        # sub-frames needed in a window to produce a bearing
 METHOD = "combined"   # "gcc" | "srp" | "combined"
 SRP_GRID_DEG = 1.0    # SRP-PHAT search grid (parabolic refinement goes below this)
+SRP_ELEVATIONS_DEG = tuple(range(0, 55, 5))   # SRP also searches these up/down tilts, so a
+                      # speaker higher or lower than the mics does not shift the bearing.
+                      # (0,) = old flat-only search
 GCC_INTERP = 16       # GCC-PHAT up-sampling factor for sub-sample peaks
 WEIGHTING = "coherence"   # "coherence": PHAT x inter-mic coherence weight per frequency bin
                           # (ML-like; ignores incoherent noise bins); "phat": plain PHAT

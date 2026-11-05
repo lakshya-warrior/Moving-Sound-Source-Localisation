@@ -42,7 +42,12 @@ def main():
     g.add_argument("--circle", help="cx,cy,r of the taped circle (m)")
     ap.add_argument("--skip", type=float, default=0.0, help="ignore the first N seconds of the log")
     ap.add_argument("--plot", action="store_true")
-    a = ap.parse_args()
+    # "--line -0.3,0,-0.3,-1.4" starts with '-', which older argparse reads as an option: glue it on
+    argv = sys.argv[1:]
+    for i in range(len(argv) - 1):
+        if argv[i] in ("--line", "--circle") and argv[i + 1][:1] == "-":
+            argv[i], argv[i + 1] = f"{argv[i]}={argv[i + 1]}", ""
+    a = ap.parse_args([s for s in argv if s != ""])
 
     rows = list(csv.DictReader(open(a.csv)))
     if not rows:

@@ -261,10 +261,13 @@ def run_calibration(a, cfg, q, src, stop):
             permutation_search(x, cfg, ang)
     if not results:
         sys.exit("calibration failed: no usable recordings")
-    cal, spread = dsp.combine_calibrations(results)
+    cal, spread, info = dsp.combine_calibrations(results, frac=not a.int_cal)
+    if info["dropped"]:
+        print(f"\n  ! angle(s) {info['dropped']} disagreed with the others by > 0.5 sample (echo or speaker "
+              f"misplaced) and were left out; using {info['angles']}")
     print(f"\nresult for node {a.name}: cal = {cal}" +
           (f"   (spread across angles {np.round(spread, 2).tolist()} smp)" if len(results) > 1 else ""))
-    if len(results) > 1 and spread.max() > 0.15:
+    if len(results) > 1 and spread.max() > 0.2:
         print("  ! the offsets depend on the angle -> mic coordinates in config.NODES are probably off; "
               "re-measure the array (the mean is still saved)")
     if len(results) == 1:
