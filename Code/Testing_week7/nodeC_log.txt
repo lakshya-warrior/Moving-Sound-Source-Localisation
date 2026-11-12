@@ -1,0 +1,629 @@
+node C: mics [(0.0, 0.0), (0.1545, 0.0), (0.1545, -0.063)]  cal [0.0, -0.484, 0.445]  method combined  fs 12000  window 0.6s  update 0.17s
+recording to test1_C_C_20261103_001241_all.wav
+[C 00:12:43] serial /dev/cu.usbserial-110 @ 1000000 open, streaming requested
+[C 00:12:43] board: INFO proto=2 fs=12000 baud=1000000 chunk=256 ch=3 jumper=1 gain_shift=14 frame=1562 streaming=0 dropped=0 i2s_err=0
+[C] bearing  265.5 deg world ( 265.5 local) ± 2.5  via srp  level  5902 ( +0 dB vs floor)
+  [diag C] levels rms  Mic1   5034  Mic2   5405  Mic3   5857   (MIN_RMS 20, noise floor 5449)
+  [diag C] link    0.4 frames/s  crc_err 0  bad_hdr 0  junk 0  gaps 0 (lost 0 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 0
+  [diag C]   ! frame rate 0.4/s < expected 46.9/s: link too slow -> lower FS or raise BAUD
+  [diag C] net   sent 18  send_err 0  clock offset NOT SYNCED (fuse not reachable?)
+  [diag C] SRP    265.5 deg  coherence 0.76  side lobe 0.57  sigma 2.5  ok True
+  [diag C] GCC    270.5 deg  |u| 0.49  fit resid 0.31 smp  sigma 13.7  ok False
+  [diag C]       M1-M2: lag -0.16 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.27 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +0.89 smp (limit ±2.19)
+  [diag C] out   265.5 deg ±2.5 via srp   snr 1 dB  active 8/8
+[C] bearing  265.4 deg world ( 265.4 local) ± 2.5  via srp  level  5626 ( +1 dB vs floor)
+[C] bearing  265.1 deg world ( 265.1 local) ± 2.5  via srp  level  7504 ( +4 dB vs floor)
+[C] bearing  264.1 deg world ( 264.1 local) ± 2.5  via srp  level  6480 ( +3 dB vs floor)
+[C] bearing  263.9 deg world ( 263.9 local) ± 2.5  via srp+gcc  level  5589 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4673  Mic2   5145  Mic3   5595   (MIN_RMS 20, noise floor 4692)
+  [diag C] link   46.9 frames/s  crc_err 0  bad_hdr 0  junk 0  gaps 0 (lost 0 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 39  send_err 0  clock offset NOT SYNCED (fuse not reachable?)
+  [diag C] SRP    263.4 deg  coherence 0.79  side lobe 0.55  sigma 2.5  ok True
+  [diag C] GCC    264.9 deg  |u| 0.63  fit resid 0.07 smp  sigma 2.5  ok True
+  [diag C]       M1-M2: lag -0.34 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.11 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.33 smp (limit ±2.19)
+  [diag C] out   263.4 deg ±2.5 via srp+gcc   snr 3 dB  active 13/13
+[C] bearing  263.8 deg world ( 263.8 local) ± 2.5  via srp+gcc  level  6507 ( +3 dB vs floor)
+[C] bearing  264.0 deg world ( 264.0 local) ± 2.5  via srp  level  6675 ( +3 dB vs floor)
+[C] bearing  264.1 deg world ( 264.1 local) ± 2.5  via srp  level  7376 ( +4 dB vs floor)
+[C] bearing  264.5 deg world ( 264.5 local) ± 2.5  via srp+gcc  level  6591 ( +3 dB vs floor)
+  [diag C] levels rms  Mic1   4920  Mic2   5312  Mic3   5789   (MIN_RMS 20, noise floor 4607)
+  [diag C] link   46.9 frames/s  crc_err 0  bad_hdr 0  junk 0  gaps 0 (lost 0 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 61  send_err 0  clock offset NOT SYNCED (fuse not reachable?)
+  [diag C] SRP    263.7 deg  coherence 0.78  side lobe 0.60  sigma 2.5  ok True
+  [diag C] GCC    265.2 deg  |u| 0.56  fit resid 0.17 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.35 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.06 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.12 smp (limit ±2.19)
+  [diag C] out   263.7 deg ±2.5 via srp   snr 3 dB  active 13/13
+[C] bearing  263.7 deg world ( 263.7 local) ± 2.5  via srp  level  6860 ( +3 dB vs floor)
+[C] bearing  264.2 deg world ( 264.2 local) ± 2.5  via srp  level  6998 ( +4 dB vs floor)
+[C] bearing  263.9 deg world ( 263.9 local) ± 2.5  via srp+gcc  level  7168 ( +4 dB vs floor)
+[C] bearing  263.1 deg world ( 263.1 local) ± 2.5  via srp+gcc  level  7568 ( +4 dB vs floor)
+  [diag C] levels rms  Mic1   5598  Mic2   6584  Mic3   6767   (MIN_RMS 20, noise floor 4817)
+  [diag C] link   46.9 frames/s  crc_err 0  bad_hdr 0  junk 0  gaps 0 (lost 0 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 82  send_err 0  clock offset NOT SYNCED (fuse not reachable?)
+  [diag C] SRP    263.1 deg  coherence 0.78  side lobe 0.57  sigma 2.5  ok True
+  [diag C] GCC    264.6 deg  |u| 0.63  fit resid 0.07 smp  sigma 2.5  ok True
+  [diag C]       M1-M2: lag -0.36 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.10 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.33 smp (limit ±2.19)
+  [diag C] out   263.1 deg ±2.5 via srp+gcc   snr 4 dB  active 13/13
+[C] bearing  262.9 deg world ( 262.9 local) ± 2.5  via srp  level  7033 ( +3 dB vs floor)
+[C] bearing  263.6 deg world ( 263.6 local) ± 2.5  via srp+gcc  level  6245 ( +2 dB vs floor)
+[C] bearing  263.0 deg world ( 263.0 local) ± 2.5  via srp  level  6445 ( +2 dB vs floor)
+[C] bearing  263.9 deg world ( 263.9 local) ± 2.5  via srp+gcc  level  6312 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4819  Mic2   5595  Mic3   5847   (MIN_RMS 20, noise floor 4751)
+  [diag C] link   46.9 frames/s  crc_err 0  bad_hdr 0  junk 0  gaps 0 (lost 0 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 104  send_err 0  clock offset NOT SYNCED (fuse not reachable?)
+  [diag C] SRP    263.9 deg  coherence 0.80  side lobe 0.61  sigma 2.5  ok True
+  [diag C] GCC    265.5 deg  |u| 0.60  fit resid 0.07 smp  sigma 2.5  ok True
+  [diag C]       M1-M2: lag -0.29 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.10 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.28 smp (limit ±2.19)
+  [diag C] out   263.9 deg ±2.5 via srp+gcc   snr 2 dB  active 13/13
+[C] bearing  264.5 deg world ( 264.5 local) ± 2.5  via srp  level  6592 ( +3 dB vs floor)
+[C] bearing  264.3 deg world ( 264.3 local) ± 2.5  via srp+gcc  level  6360 ( +3 dB vs floor)
+[C] bearing  264.5 deg world ( 264.5 local) ± 2.5  via srp  level  6467 ( +3 dB vs floor)
+[C] bearing  264.0 deg world ( 264.0 local) ± 2.5  via srp  level  6036 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4872  Mic2   5579  Mic3   5777   (MIN_RMS 20, noise floor 4534)
+  [diag C] link   46.9 frames/s  crc_err 0  bad_hdr 0  junk 0  gaps 0 (lost 0 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 126  send_err 0  clock offset NOT SYNCED (fuse not reachable?)
+  [diag C] SRP    264.0 deg  coherence 0.76  side lobe 0.59  sigma 2.5  ok True
+  [diag C] GCC    266.5 deg  |u| 0.49  fit resid 0.15 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.24 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +0.99 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +0.98 smp (limit ±2.19)
+  [diag C] out   264.0 deg ±2.5 via srp   snr 2 dB  active 13/13
+[C] bearing  263.9 deg world ( 263.9 local) ± 2.5  via srp  level  5602 ( +2 dB vs floor)
+[C 00:12:55] stream gaps: 1 in the last inf s (1 chunk(s) = 21 ms of audio missing, filled as invalid)
+[C] bearing  264.1 deg world ( 264.1 local) ± 2.5  via srp  level  5946 ( +2 dB vs floor)
+[C] bearing  263.9 deg world ( 263.9 local) ± 2.5  via srp  level  6060 ( +2 dB vs floor)
+[C] bearing  263.9 deg world ( 263.9 local) ± 2.5  via srp  level  5719 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4811  Mic2   5271  Mic3   5579   (MIN_RMS 20, noise floor 4659)
+  [diag C] link   46.4 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 146  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    263.9 deg  coherence 0.79  side lobe 0.60  sigma 2.5  ok True
+  [diag C] GCC    265.4 deg  |u| 0.58  fit resid 0.11 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.31 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.09 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.22 smp (limit ±2.19)
+  [diag C] out   263.9 deg ±2.5 via srp   snr 2 dB  active 13/13
+[C] bearing  264.4 deg world ( 264.4 local) ± 2.5  via srp  level  6210 ( +3 dB vs floor)
+[C] bearing  264.3 deg world ( 264.3 local) ± 2.5  via srp+gcc  level  6045 ( +2 dB vs floor)
+[C] bearing  263.4 deg world ( 263.4 local) ± 2.5  via srp  level  5955 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4819  Mic2   5385  Mic3   5605   (MIN_RMS 20, noise floor 4622)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 159  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    264.0 deg  coherence 0.78  side lobe 0.57  sigma 2.5  ok True
+  [diag C] GCC    265.3 deg  |u| 0.59  fit resid 0.09 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.31 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.08 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.24 smp (limit ±2.19)
+  [diag C] out   264.0 deg ±2.5 via srp   snr 3 dB  active 13/13
+[C] bearing  264.1 deg world ( 264.1 local) ± 2.5  via srp  level  6227 ( +3 dB vs floor)
+[C] bearing  263.9 deg world ( 263.9 local) ± 2.5  via srp+gcc  level  6192 ( +3 dB vs floor)
+[C] bearing  264.1 deg world ( 264.1 local) ± 2.5  via srp+gcc  level  6038 ( +3 dB vs floor)
+[C] bearing  264.2 deg world ( 264.2 local) ± 2.5  via srp+gcc  level  5834 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4513  Mic2   5302  Mic3   5476   (MIN_RMS 20, noise floor 4468)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 173  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    264.4 deg  coherence 0.78  side lobe 0.59  sigma 2.5  ok True
+  [diag C] GCC    266.1 deg  |u| 0.60  fit resid 0.12 smp  sigma 2.5  ok True
+  [diag C]       M1-M2: lag -0.29 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.17 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.25 smp (limit ±2.19)
+  [diag C] out   264.4 deg ±2.5 via srp+gcc   snr 3 dB  active 13/13
+  [diag C]   ! Mic3 (I2S1) looks offset by +1 extra samples (coherence 0.51 vs 0.42): re-run --calib
+[C] bearing  263.6 deg world ( 263.6 local) ± 2.5  via srp  level  6302 ( +3 dB vs floor)
+[C] bearing  265.0 deg world ( 265.0 local) ± 2.5  via srp  level  5675 ( +2 dB vs floor)
+[C] bearing  264.6 deg world ( 264.6 local) ± 2.5  via srp  level  6114 ( +2 dB vs floor)
+[C] bearing  264.7 deg world ( 264.7 local) ± 2.5  via srp  level  6125 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4885  Mic2   5707  Mic3   5783   (MIN_RMS 20, noise floor 4674)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 187  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    264.9 deg  coherence 0.80  side lobe 0.60  sigma 2.5  ok True
+  [diag C] GCC    268.6 deg  |u| 0.59  fit resid 0.08 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.12 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.26 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.25 smp (limit ±2.19)
+  [diag C] out   264.9 deg ±2.5 via srp   snr 3 dB  active 13/13
+[C] bearing  265.3 deg world ( 265.3 local) ± 2.5  via srp  level  6760 ( +3 dB vs floor)
+[C] bearing  264.6 deg world ( 264.6 local) ± 2.5  via srp  level  5895 ( +2 dB vs floor)
+[C] bearing  265.7 deg world ( 265.7 local) ± 2.5  via srp+gcc  level  6207 ( +3 dB vs floor)
+[C] bearing  265.2 deg world ( 265.2 local) ± 2.5  via srp  level  6148 ( +3 dB vs floor)
+  [diag C] levels rms  Mic1   4747  Mic2   5519  Mic3   5691   (MIN_RMS 20, noise floor 4525)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 201  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    265.3 deg  coherence 0.77  side lobe 0.56  sigma 2.5  ok True
+  [diag C] GCC    268.5 deg  |u| 0.64  fit resid 0.03 smp  sigma 2.5  ok True
+  [diag C]       M1-M2: lag -0.10 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.33 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.38 smp (limit ±2.19)
+  [diag C] out   265.3 deg ±2.5 via srp+gcc   snr 2 dB  active 13/13
+[C] bearing  264.8 deg world ( 264.8 local) ± 2.5  via srp+gcc  level  5991 ( +2 dB vs floor)
+[C] bearing  265.7 deg world ( 265.7 local) ± 2.5  via srp  level  5327 ( +2 dB vs floor)
+[C] bearing  265.5 deg world ( 265.5 local) ± 2.5  via srp  level  6507 ( +4 dB vs floor)
+[C] bearing  265.7 deg world ( 265.7 local) ± 2.5  via srp  level  5965 ( +3 dB vs floor)
+  [diag C] levels rms  Mic1   4444  Mic2   5299  Mic3   5280   (MIN_RMS 20, noise floor 4358)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 214  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    265.5 deg  coherence 0.75  side lobe 0.53  sigma 2.5  ok True
+  [diag C] GCC    270.2 deg  |u| 0.53  fit resid 0.19 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.10 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.28 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.05 smp (limit ±2.19)
+  [diag C] out   265.5 deg ±2.5 via srp   snr 2 dB  active 13/13
+[C] bearing  265.4 deg world ( 265.4 local) ± 2.5  via srp  level  5970 ( +3 dB vs floor)
+[C] bearing  264.2 deg world ( 264.2 local) ± 2.5  via srp  level  5943 ( +3 dB vs floor)
+[C] bearing  265.8 deg world ( 265.8 local) ± 2.5  via srp  level  5096 ( +2 dB vs floor)
+[C] bearing  266.0 deg world ( 266.0 local) ± 2.5  via srp  level  4343 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4012  Mic2   4623  Mic3   4629   (MIN_RMS 20, noise floor 3594)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 228  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    266.0 deg  coherence 0.77  side lobe 0.57  sigma 2.5  ok True
+  [diag C] GCC    269.6 deg  |u| 0.59  fit resid 0.23 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.16 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.40 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.16 smp (limit ±2.19)
+  [diag C] out   266.0 deg ±2.5 via srp   snr 2 dB  active 13/13
+[C] bearing  264.7 deg world ( 264.7 local) ± 2.5  via srp  level  4904 ( +3 dB vs floor)
+[C] bearing  264.2 deg world ( 264.2 local) ± 2.5  via srp  level  4681 ( +2 dB vs floor)
+[C] bearing  263.2 deg world ( 263.2 local) ± 2.5  via srp  level  4591 ( +2 dB vs floor)
+[C] bearing  263.1 deg world ( 263.1 local) ± 2.5  via srp  level  5153 ( +3 dB vs floor)
+  [diag C] levels rms  Mic1   3654  Mic2   4431  Mic3   3983   (MIN_RMS 20, noise floor 3509)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 242  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    263.5 deg  coherence 0.75  side lobe 0.54  sigma 2.5  ok True
+  [diag C] GCC    265.7 deg  |u| 0.52  fit resid 0.15 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.30 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.01 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.04 smp (limit ±2.19)
+  [diag C] out   263.5 deg ±2.5 via srp   snr 3 dB  active 13/13
+[C] bearing  264.2 deg world ( 264.2 local) ± 2.5  via srp  level  4857 ( +3 dB vs floor)
+[C] bearing  264.4 deg world ( 264.4 local) ± 2.5  via srp  level  5316 ( +3 dB vs floor)
+[C] bearing  264.8 deg world ( 264.8 local) ± 2.5  via srp  level  4919 ( +3 dB vs floor)
+[C] bearing  264.3 deg world ( 264.3 local) ± 2.5  via srp  level  4816 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4132  Mic2   4827  Mic3   4444   (MIN_RMS 20, noise floor 3674)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 256  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    263.9 deg  coherence 0.73  side lobe 0.54  sigma 2.5  ok True
+  [diag C] GCC    267.3 deg  |u| 0.48  fit resid 0.34 smp  sigma 3.7  ok False
+  [diag C]       M1-M2: lag -0.32 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.12 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +0.85 smp (limit ±2.19)
+  [diag C] out   263.9 deg ±2.5 via srp   snr 3 dB  active 13/13
+[C] bearing  264.0 deg world ( 264.0 local) ± 2.5  via srp  level  5333 ( +3 dB vs floor)
+[C] bearing  264.5 deg world ( 264.5 local) ± 2.5  via srp  level  4971 ( +2 dB vs floor)
+[C] bearing  264.3 deg world ( 264.3 local) ± 2.5  via srp  level  5049 ( +2 dB vs floor)
+[C] bearing  264.2 deg world ( 264.2 local) ± 2.5  via srp  level  5122 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4078  Mic2   4830  Mic3   4231   (MIN_RMS 20, noise floor 3848)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 269  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    264.2 deg  coherence 0.74  side lobe 0.54  sigma 2.5  ok True
+  [diag C] GCC    266.3 deg  |u| 0.57  fit resid 0.20 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.31 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.16 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.12 smp (limit ±2.19)
+  [diag C] out   264.2 deg ±2.5 via srp   snr 3 dB  active 13/13
+[C] bearing  264.9 deg world ( 264.9 local) ± 2.5  via srp  level  4945 ( +2 dB vs floor)
+[C] bearing  264.0 deg world ( 264.0 local) ± 2.5  via srp  level  5412 ( +3 dB vs floor)
+[C] bearing  264.6 deg world ( 264.6 local) ± 2.5  via srp  level  4963 ( +2 dB vs floor)
+[C] bearing  264.0 deg world ( 264.0 local) ± 2.5  via srp  level  5179 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4218  Mic2   4813  Mic3   4452   (MIN_RMS 20, noise floor 3999)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 283  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    264.0 deg  coherence 0.73  side lobe 0.53  sigma 2.5  ok True
+  [diag C] GCC    266.4 deg  |u| 0.60  fit resid 0.26 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.35 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.26 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.17 smp (limit ±2.19)
+  [diag C] out   264.0 deg ±2.5 via srp   snr 2 dB  active 13/13
+[C] bearing  263.8 deg world ( 263.8 local) ± 2.5  via srp  level  5060 ( +2 dB vs floor)
+[C] bearing  263.7 deg world ( 263.7 local) ± 2.5  via srp  level  4868 ( +2 dB vs floor)
+[C] bearing  264.7 deg world ( 264.7 local) ± 2.5  via srp+gcc  level  4740 ( +2 dB vs floor)
+[C] bearing  264.7 deg world ( 264.7 local) ± 2.5  via srp  level  4952 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4097  Mic2   4478  Mic3   4308   (MIN_RMS 20, noise floor 3856)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 297  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    264.7 deg  coherence 0.71  side lobe 0.52  sigma 2.5  ok True
+  [diag C] GCC    267.8 deg  |u| 0.47  fit resid 0.28 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.26 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.09 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +0.86 smp (limit ±2.19)
+  [diag C] out   264.7 deg ±2.5 via srp   snr 2 dB  active 13/13
+[C] bearing  265.8 deg world ( 265.8 local) ± 2.5  via srp  level  4948 ( +2 dB vs floor)
+[C] bearing  266.1 deg world ( 266.1 local) ± 2.5  via srp  level  5398 ( +3 dB vs floor)
+[C] bearing  266.7 deg world ( 266.7 local) ± 2.5  via srp+gcc  level  5127 ( +2 dB vs floor)
+[C] bearing  266.4 deg world ( 266.4 local) ± 2.5  via srp  level  4628 ( +1 dB vs floor)
+  [diag C] levels rms  Mic1   4130  Mic2   4669  Mic3   4415   (MIN_RMS 20, noise floor 3917)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 311  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    266.4 deg  coherence 0.71  side lobe 0.51  sigma 2.5  ok True
+  [diag C] GCC    269.6 deg  |u| 0.57  fit resid 0.25 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.17 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.37 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.10 smp (limit ±2.19)
+  [diag C] out   266.4 deg ±2.5 via srp   snr 1 dB  active 13/13
+[C] bearing  265.8 deg world ( 265.8 local) ± 2.5  via srp  level  4787 ( +2 dB vs floor)
+[C] bearing  267.1 deg world ( 267.1 local) ± 2.5  via srp  level  5110 ( +2 dB vs floor)
+[C] bearing  265.8 deg world ( 265.8 local) ± 2.5  via srp  level  5110 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   3900  Mic2   4565  Mic3   4368   (MIN_RMS 20, noise floor 4005)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 324  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    264.7 deg  coherence 0.73  side lobe 0.53  sigma 2.5  ok True
+  [diag C] GCC    268.0 deg  |u| 0.50  fit resid 0.16 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.19 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.09 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.00 smp (limit ±2.19)
+  [diag C] out   264.7 deg ±2.5 via srp   snr 1 dB  active 13/13
+[C] bearing  265.1 deg world ( 265.1 local) ± 2.5  via srp  level  4477 ( +1 dB vs floor)
+[C] bearing  265.4 deg world ( 265.4 local) ± 2.5  via srp  level  5264 ( +2 dB vs floor)
+[C] bearing  266.2 deg world ( 266.2 local) ± 2.5  via srp+gcc  level  4648 ( +2 dB vs floor)
+[C] bearing  264.5 deg world ( 264.5 local) ± 2.5  via srp  level  4905 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4230  Mic2   4855  Mic3   4745   (MIN_RMS 20, noise floor 3921)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 338  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    265.1 deg  coherence 0.72  side lobe 0.51  sigma 2.5  ok True
+  [diag C] GCC    266.8 deg  |u| 0.57  fit resid 0.19 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.28 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.18 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.13 smp (limit ±2.19)
+  [diag C] out   265.1 deg ±2.5 via srp   snr 3 dB  active 13/13
+[C] bearing  264.4 deg world ( 264.4 local) ± 2.5  via srp  level  5678 ( +3 dB vs floor)
+[C] bearing  265.2 deg world ( 265.2 local) ± 2.5  via srp  level  4934 ( +2 dB vs floor)
+[C] bearing  264.9 deg world ( 264.9 local) ± 2.5  via srp+gcc  level  5234 ( +2 dB vs floor)
+[C] bearing  264.3 deg world ( 264.3 local) ± 2.5  via srp  level  5021 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4152  Mic2   4629  Mic3   4490   (MIN_RMS 20, noise floor 4012)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 352  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    264.7 deg  coherence 0.72  side lobe 0.53  sigma 2.5  ok True
+  [diag C] GCC    267.0 deg  |u| 0.54  fit resid 0.18 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.26 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.15 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.08 smp (limit ±2.19)
+  [diag C] out   264.7 deg ±2.5 via srp   snr 1 dB  active 13/13
+[C] bearing  264.6 deg world ( 264.6 local) ± 6.6  via srp  level  4764 ( +2 dB vs floor)
+[C] bearing  264.8 deg world ( 264.8 local) ± 6.2  via srp  level  5143 ( +2 dB vs floor)
+[C] bearing  264.4 deg world ( 264.4 local) ± 2.5  via srp  level  5231 ( +2 dB vs floor)
+[C] bearing  264.6 deg world ( 264.6 local) ± 2.5  via srp  level  5597 ( +3 dB vs floor)
+  [diag C] levels rms  Mic1   4285  Mic2   4659  Mic3   4716   (MIN_RMS 20, noise floor 4106)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 366  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    263.9 deg  coherence 0.73  side lobe 0.52  sigma 2.5  ok True
+  [diag C] GCC    266.3 deg  |u| 0.61  fit resid 0.23 smp  sigma 2.5  ok True
+  [diag C]       M1-M2: lag -0.34 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.26 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.21 smp (limit ±2.19)
+  [diag C] out   263.9 deg ±2.5 via srp+gcc   snr 3 dB  active 13/13
+[C] bearing  263.7 deg world ( 263.7 local) ± 2.5  via srp+gcc  level  6002 ( +3 dB vs floor)
+[C] bearing  264.7 deg world ( 264.7 local) ± 2.5  via srp+gcc  level  5528 ( +3 dB vs floor)
+[C] bearing  262.9 deg world ( 262.9 local) ± 2.5  via srp  level  5269 ( +2 dB vs floor)
+[C] bearing  264.3 deg world ( 264.3 local) ± 2.5  via srp  level  4899 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4076  Mic2   4584  Mic3   4257   (MIN_RMS 20, noise floor 4031)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 379  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    264.6 deg  coherence 0.73  side lobe 0.53  sigma 2.5  ok True
+  [diag C] GCC    266.4 deg  |u| 0.60  fit resid 0.17 smp  sigma 2.5  ok True
+  [diag C]       M1-M2: lag -0.30 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.22 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.23 smp (limit ±2.19)
+  [diag C] out   264.6 deg ±2.5 via srp+gcc   snr 2 dB  active 13/13
+[C] bearing  264.4 deg world ( 264.4 local) ± 2.5  via srp  level  4771 ( +1 dB vs floor)
+[C] bearing  264.5 deg world ( 264.5 local) ± 2.5  via srp  level  5175 ( +2 dB vs floor)
+[C] bearing  265.1 deg world ( 265.1 local) ± 2.5  via srp+gcc  level  5147 ( +2 dB vs floor)
+[C] bearing  265.0 deg world ( 265.0 local) ± 2.5  via srp  level  5041 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4357  Mic2   4903  Mic3   4740   (MIN_RMS 20, noise floor 4208)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 393  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    265.1 deg  coherence 0.71  side lobe 0.50  sigma 2.5  ok True
+  [diag C] GCC    267.6 deg  |u| 0.53  fit resid 0.22 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.25 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.16 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.02 smp (limit ±2.19)
+  [diag C] out   265.1 deg ±2.5 via srp   snr 2 dB  active 13/13
+[C] bearing  266.0 deg world ( 266.0 local) ± 2.5  via srp  level  4953 ( +2 dB vs floor)
+[C] bearing  265.5 deg world ( 265.5 local) ± 2.5  via srp  level  4713 ( +1 dB vs floor)
+[C] bearing  264.3 deg world ( 264.3 local) ± 2.5  via srp  level  5172 ( +2 dB vs floor)
+[C] bearing  264.4 deg world ( 264.4 local) ± 2.5  via srp  level  5168 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4138  Mic2   4721  Mic3   4580   (MIN_RMS 20, noise floor 4058)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 407  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    264.7 deg  coherence 0.74  side lobe 0.52  sigma 2.5  ok True
+  [diag C] GCC    266.5 deg  |u| 0.63  fit resid 0.21 smp  sigma 2.5  ok True
+  [diag C]       M1-M2: lag -0.32 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.29 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.26 smp (limit ±2.19)
+  [diag C] out   264.7 deg ±2.5 via srp+gcc   snr 3 dB  active 13/13
+[C] bearing  265.1 deg world ( 265.1 local) ± 2.5  via srp+gcc  level  5549 ( +3 dB vs floor)
+[C] bearing  265.3 deg world ( 265.3 local) ± 2.5  via srp+gcc  level  5090 ( +2 dB vs floor)
+[C] bearing  264.9 deg world ( 264.9 local) ± 2.5  via srp  level  4762 ( +1 dB vs floor)
+[C] bearing  265.1 deg world ( 265.1 local) ± 2.5  via srp+gcc  level  4887 ( +3 dB vs floor)
+  [diag C] levels rms  Mic1   3795  Mic2   4401  Mic3   4196   (MIN_RMS 20, noise floor 3559)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 421  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    265.3 deg  coherence 0.73  side lobe 0.53  sigma 2.5  ok True
+  [diag C] GCC    268.0 deg  |u| 0.63  fit resid 0.23 smp  sigma 2.5  ok True
+  [diag C]       M1-M2: lag -0.25 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.39 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.24 smp (limit ±2.19)
+  [diag C] out   265.3 deg ±2.5 via srp+gcc   snr 2 dB  active 13/13
+[C] bearing  265.1 deg world ( 265.1 local) ± 2.5  via srp+gcc  level  4553 ( +2 dB vs floor)
+[C] bearing  264.7 deg world ( 264.7 local) ± 7.2  via srp  level  4694 ( +3 dB vs floor)
+[C] bearing  265.4 deg world ( 265.4 local) ± 2.5  via srp  level  4743 ( +3 dB vs floor)
+[C] bearing  265.3 deg world ( 265.3 local) ± 2.5  via srp+gcc  level  4612 ( +3 dB vs floor)
+  [diag C] levels rms  Mic1   3592  Mic2   4023  Mic3   4081   (MIN_RMS 20, noise floor 3288)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 434  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    265.3 deg  coherence 0.77  side lobe 0.57  sigma 2.5  ok True
+  [diag C] GCC    268.1 deg  |u| 0.64  fit resid 0.23 smp  sigma 2.5  ok True
+  [diag C]       M1-M2: lag -0.25 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.43 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.27 smp (limit ±2.19)
+  [diag C] out   265.3 deg ±2.5 via srp+gcc   snr 3 dB  active 13/13
+[C] bearing  264.5 deg world ( 264.5 local) ± 2.5  via srp  level  5292 ( +4 dB vs floor)
+[C] bearing  265.8 deg world ( 265.8 local) ± 2.5  via srp  level  6068 ( +5 dB vs floor)
+[C] bearing  265.1 deg world ( 265.1 local) ± 2.5  via srp  level  5561 ( +4 dB vs floor)
+[C] bearing  265.7 deg world ( 265.7 local) ± 2.5  via srp  level  6894 ( +6 dB vs floor)
+  [diag C] levels rms  Mic1   4838  Mic2   5347  Mic3   5663   (MIN_RMS 20, noise floor 3443)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 448  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    265.7 deg  coherence 0.77  side lobe 0.59  sigma 2.5  ok True
+  [diag C] GCC    268.2 deg  |u| 0.56  fit resid 0.21 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.22 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.26 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.11 smp (limit ±2.19)
+  [diag C] out   265.7 deg ±2.5 via srp   snr 6 dB  active 13/13
+[C] bearing  264.9 deg world ( 264.9 local) ± 2.5  via srp+gcc  level  6329 ( +5 dB vs floor)
+[C] bearing  265.0 deg world ( 265.0 local) ± 2.5  via srp  level  6377 ( +5 dB vs floor)
+[C] bearing  264.9 deg world ( 264.9 local) ± 2.5  via srp  level  6228 ( +5 dB vs floor)
+[C] bearing  264.0 deg world ( 264.0 local) ± 2.5  via srp  level  5748 ( +4 dB vs floor)
+  [diag C] levels rms  Mic1   4641  Mic2   5253  Mic3   5457   (MIN_RMS 20, noise floor 3606)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 462  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    264.0 deg  coherence 0.74  side lobe 0.51  sigma 2.5  ok True
+  [diag C] GCC    265.6 deg  |u| 0.59  fit resid 0.11 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.31 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.11 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.24 smp (limit ±2.19)
+  [diag C] out   264.0 deg ±2.5 via srp   snr 4 dB  active 13/13
+[C] bearing  266.0 deg world ( 266.0 local) ± 2.5  via srp  level  6629 ( +5 dB vs floor)
+[C] bearing  265.1 deg world ( 265.1 local) ± 2.5  via srp  level  6616 ( +5 dB vs floor)
+[C] bearing  265.3 deg world ( 265.3 local) ± 2.5  via srp  level  6243 ( +4 dB vs floor)
+[C] bearing  264.8 deg world ( 264.8 local) ± 2.5  via srp  level  6606 ( +5 dB vs floor)
+  [diag C] levels rms  Mic1   5110  Mic2   5752  Mic3   5930   (MIN_RMS 20, noise floor 3776)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 476  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    264.8 deg  coherence 0.76  side lobe 0.59  sigma 2.5  ok True
+  [diag C] GCC    266.9 deg  |u| 0.55  fit resid 0.14 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.24 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.14 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.13 smp (limit ±2.19)
+  [diag C] out   264.8 deg ±2.5 via srp   snr 5 dB  active 13/13
+[C] bearing  264.4 deg world ( 264.4 local) ± 2.5  via srp  level  5412 ( +3 dB vs floor)
+[C] bearing  264.3 deg world ( 264.3 local) ± 2.5  via srp+gcc  level  5629 ( +3 dB vs floor)
+[C] bearing  264.6 deg world ( 264.6 local) ± 2.5  via srp  level  5361 ( +3 dB vs floor)
+  [diag C] levels rms  Mic1   4425  Mic2   5152  Mic3   5244   (MIN_RMS 20, noise floor 3955)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 2
+  [diag C] net   sent 489  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    265.2 deg  coherence 0.77  side lobe 0.57  sigma 2.5  ok True
+  [diag C] GCC    267.5 deg  |u| 0.57  fit resid 0.16 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.23 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.21 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.16 smp (limit ±2.19)
+  [diag C] out   265.2 deg ±2.5 via srp   snr 4 dB  active 13/13
+[C] bearing  265.2 deg world ( 265.2 local) ± 2.5  via srp  level  5968 ( +4 dB vs floor)
+[C] bearing  265.6 deg world ( 265.6 local) ± 2.5  via srp  level  6237 ( +4 dB vs floor)
+[C] bearing  265.3 deg world ( 265.3 local) ± 2.5  via srp+gcc  level  6802 ( +4 dB vs floor)
+[C] bearing  265.4 deg world ( 265.4 local) ± 2.5  via srp  level  7186 ( +5 dB vs floor)
+  [diag C] levels rms  Mic1   5010  Mic2   5848  Mic3   5958   (MIN_RMS 20, noise floor 4141)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 3
+  [diag C] net   sent 503  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    266.3 deg  coherence 0.76  side lobe 0.58  sigma 2.5  ok True
+  [diag C] GCC    270.2 deg  |u| 0.51  fit resid 0.26 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.14 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.27 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +0.96 smp (limit ±2.19)
+  [diag C] out   266.3 deg ±2.5 via srp   snr 5 dB  active 13/13
+[C] bearing  265.7 deg world ( 265.7 local) ± 2.5  via srp  level  7235 ( +5 dB vs floor)
+[C] bearing  264.9 deg world ( 264.9 local) ± 2.5  via srp  level  7174 ( +5 dB vs floor)
+[C] bearing  264.5 deg world ( 264.5 local) ± 2.5  via srp+gcc  level  6210 ( +3 dB vs floor)
+[C] bearing  265.0 deg world ( 265.0 local) ± 2.5  via srp  level  6888 ( +4 dB vs floor)
+  [diag C] levels rms  Mic1   5023  Mic2   6374  Mic3   6253   (MIN_RMS 20, noise floor 4337)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 3
+  [diag C] net   sent 517  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    264.7 deg  coherence 0.74  side lobe 0.53  sigma 2.5  ok True
+  [diag C] GCC    266.3 deg  |u| 0.56  fit resid 0.13 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.27 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.11 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.15 smp (limit ±2.19)
+  [diag C] out   264.7 deg ±2.5 via srp   snr 4 dB  active 13/13
+[C] bearing  264.6 deg world ( 264.6 local) ± 2.5  via srp  level  6591 ( +4 dB vs floor)
+[C] bearing  264.8 deg world ( 264.8 local) ± 2.5  via srp  level  6569 ( +4 dB vs floor)
+[C] bearing  264.0 deg world ( 264.0 local) ± 2.5  via srp  level  6686 ( +4 dB vs floor)
+[C] bearing  264.6 deg world ( 264.6 local) ± 2.5  via srp  level  6686 ( +3 dB vs floor)
+  [diag C] levels rms  Mic1   4723  Mic2   6053  Mic3   5979   (MIN_RMS 20, noise floor 4542)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 3
+  [diag C] net   sent 531  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    264.0 deg  coherence 0.76  side lobe 0.55  sigma 2.5  ok True
+  [diag C] GCC    266.0 deg  |u| 0.62  fit resid 0.06 smp  sigma 2.5  ok True
+  [diag C]       M1-M2: lag -0.27 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.17 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.33 smp (limit ±2.19)
+  [diag C] out   264.0 deg ±2.5 via srp+gcc   snr 2 dB  active 13/13
+[C] bearing  264.8 deg world ( 264.8 local) ± 2.5  via srp+gcc  level  5894 ( +2 dB vs floor)
+[C] bearing  263.9 deg world ( 263.9 local) ± 2.5  via srp+gcc  level  7116 ( +4 dB vs floor)
+[C] bearing  263.0 deg world ( 263.0 local) ± 2.5  via srp+gcc  level  6610 ( +3 dB vs floor)
+[C] bearing  263.8 deg world ( 263.8 local) ± 2.5  via srp  level  6566 ( +3 dB vs floor)
+  [diag C] levels rms  Mic1   4779  Mic2   6130  Mic3   6062   (MIN_RMS 20, noise floor 4722)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 3
+  [diag C] net   sent 544  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    263.2 deg  coherence 0.78  side lobe 0.54  sigma 2.5  ok True
+  [diag C] GCC    264.7 deg  |u| 0.58  fit resid 0.07 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.33 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.01 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.22 smp (limit ±2.19)
+  [diag C] out   263.2 deg ±2.5 via srp   snr 3 dB  active 13/13
+[C] bearing  264.5 deg world ( 264.5 local) ± 2.5  via srp  level  6920 ( +3 dB vs floor)
+[C] bearing  264.9 deg world ( 264.9 local) ± 2.5  via srp  level  6216 ( +2 dB vs floor)
+[C] bearing  264.1 deg world ( 264.1 local) ± 2.5  via srp  level  5994 ( +2 dB vs floor)
+[C] bearing  264.0 deg world ( 264.0 local) ± 2.5  via srp  level  6216 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4851  Mic2   5712  Mic3   5816   (MIN_RMS 20, noise floor 4697)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 3
+  [diag C] net   sent 558  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    264.5 deg  coherence 0.76  side lobe 0.57  sigma 2.5  ok True
+  [diag C] GCC    266.8 deg  |u| 0.56  fit resid 0.11 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.24 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.13 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.17 smp (limit ±2.19)
+  [diag C] out   264.5 deg ±2.5 via srp   snr 3 dB  active 13/13
+[C] bearing  264.9 deg world ( 264.9 local) ± 2.5  via srp  level  6660 ( +3 dB vs floor)
+[C] bearing  264.3 deg world ( 264.3 local) ± 2.5  via srp  level  6598 ( +3 dB vs floor)
+[C] bearing  265.4 deg world ( 265.4 local) ± 2.5  via srp  level  6454 ( +2 dB vs floor)
+[C] bearing  264.8 deg world ( 264.8 local) ± 2.5  via srp  level  6554 ( +3 dB vs floor)
+  [diag C] levels rms  Mic1   4913  Mic2   5862  Mic3   5954   (MIN_RMS 20, noise floor 4908)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 3
+  [diag C] net   sent 572  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    264.2 deg  coherence 0.77  side lobe 0.58  sigma 2.5  ok True
+  [diag C] GCC    266.7 deg  |u| 0.53  fit resid 0.14 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.25 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.07 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.08 smp (limit ±2.19)
+  [diag C] out   264.2 deg ±2.5 via srp   snr 3 dB  active 13/13
+[C] bearing  265.4 deg world ( 265.4 local) ± 2.5  via srp  level  6623 ( +2 dB vs floor)
+[C] bearing  265.2 deg world ( 265.2 local) ± 2.5  via srp  level  6827 ( +3 dB vs floor)
+[C] bearing  265.4 deg world ( 265.4 local) ± 2.5  via srp  level  6827 ( +3 dB vs floor)
+[C] bearing  267.4 deg world ( 267.4 local) ± 6.1  via srp  level  7214 ( +3 dB vs floor)
+  [diag C] levels rms  Mic1   4978  Mic2   6153  Mic3   6237   (MIN_RMS 20, noise floor 4999)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 3
+  [diag C] net   sent 586  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    267.6 deg  coherence 0.73  side lobe 0.55  sigma 2.5  ok True
+  [diag C] GCC    273.7 deg  |u| 0.50  fit resid 0.42 smp  sigma 4.2  ok False
+  [diag C]       M1-M2: lag -0.07 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.51 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +0.84 smp (limit ±2.19)
+  [diag C] out   267.6 deg ±2.5 via srp   snr 3 dB  active 13/13
+[C] bearing  267.7 deg world ( 267.7 local) ± 2.5  via srp  level  7214 ( +4 dB vs floor)
+[C] bearing  265.4 deg world ( 265.4 local) ± 2.5  via srp  level  6498 ( +3 dB vs floor)
+[C] bearing  266.4 deg world ( 266.4 local) ± 2.5  via srp  level  6963 ( +3 dB vs floor)
+[C] bearing  266.7 deg world ( 266.7 local) ± 2.5  via srp+gcc  level  6963 ( +3 dB vs floor)
+  [diag C] levels rms  Mic1   4824  Mic2   5866  Mic3   6029   (MIN_RMS 20, noise floor 4842)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 3
+  [diag C] net   sent 599  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    266.7 deg  coherence 0.70  side lobe 0.51  sigma 2.5  ok True
+  [diag C] GCC    268.8 deg  |u| 0.62  fit resid 0.22 smp  sigma 2.5  ok True
+  [diag C]       M1-M2: lag -0.20 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.43 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.24 smp (limit ±2.19)
+  [diag C] out   266.7 deg ±2.5 via srp+gcc   snr 3 dB  active 13/13
+[C] bearing  265.4 deg world ( 265.4 local) ± 2.5  via srp  level  6089 ( +2 dB vs floor)
+[C] bearing  267.2 deg world ( 267.2 local) ± 2.5  via srp+gcc  level  6870 ( +3 dB vs floor)
+[C] bearing  265.9 deg world ( 265.9 local) ± 2.5  via srp  level  6596 ( +2 dB vs floor)
+[C] bearing  263.7 deg world ( 263.7 local) ± 2.5  via srp+gcc  level  6586 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   5305  Mic2   5957  Mic3   6223   (MIN_RMS 20, noise floor 4987)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 3
+  [diag C] net   sent 613  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    263.7 deg  coherence 0.75  side lobe 0.57  sigma 2.5  ok True
+  [diag C] GCC    265.4 deg  |u| 0.60  fit resid 0.16 smp  sigma 2.5  ok True
+  [diag C]       M1-M2: lag -0.35 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.15 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.23 smp (limit ±2.19)
+  [diag C] out   263.7 deg ±2.5 via srp+gcc   snr 2 dB  active 13/13
+[C] bearing  264.6 deg world ( 264.6 local) ± 2.5  via srp+gcc  level  5788 ( +1 dB vs floor)
+[C] bearing  264.3 deg world ( 264.3 local) ± 2.5  via srp+gcc  level  6109 ( +2 dB vs floor)
+[C] bearing  264.2 deg world ( 264.2 local) ± 2.5  via srp  level  5869 ( +2 dB vs floor)
+[C] bearing  264.2 deg world ( 264.2 local) ± 2.5  via srp  level  6098 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4671  Mic2   5293  Mic3   5582   (MIN_RMS 20, noise floor 4584)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 3
+  [diag C] net   sent 627  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    264.2 deg  coherence 0.75  side lobe 0.57  sigma 2.5  ok True
+  [diag C] GCC    266.9 deg  |u| 0.55  fit resid 0.23 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.29 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.19 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.08 smp (limit ±2.19)
+  [diag C] out   264.2 deg ±2.5 via srp   snr 2 dB  active 13/13
+[C] bearing  265.1 deg world ( 265.1 local) ± 2.5  via srp+gcc  level  5950 ( +3 dB vs floor)
+[C] bearing  265.2 deg world ( 265.2 local) ± 2.5  via srp  level  5431 ( +2 dB vs floor)
+[C] bearing  265.3 deg world ( 265.3 local) ± 2.5  via srp  level  5257 ( +2 dB vs floor)
+[C] bearing  265.1 deg world ( 265.1 local) ± 2.5  via srp  level  4535 ( +1 dB vs floor)
+  [diag C] levels rms  Mic1   4002  Mic2   4751  Mic3   4802   (MIN_RMS 20, noise floor 4084)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 3
+  [diag C] net   sent 641  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    265.1 deg  coherence 0.74  side lobe 0.57  sigma 2.5  ok True
+  [diag C] GCC    268.0 deg  |u| 0.55  fit resid 0.21 smp  sigma 2.5  ok False
+  [diag C]       M1-M2: lag -0.22 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.23 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.08 smp (limit ±2.19)
+  [diag C] out   265.1 deg ±2.5 via srp   snr 1 dB  active 13/13
+[C] bearing  264.9 deg world ( 264.9 local) ± 5.7  via srp  level  4409 ( +1 dB vs floor)
+[C] bearing  264.4 deg world ( 264.4 local) ± 2.5  via srp  level  4816 ( +2 dB vs floor)
+[C] bearing  264.9 deg world ( 264.9 local) ± 2.5  via srp  level  4360 ( +1 dB vs floor)
+  [diag C] levels rms  Mic1   3640  Mic2   4097  Mic3   3905   (MIN_RMS 20, noise floor 3681)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 3
+  [diag C] net   sent 654  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    262.5 deg  coherence 0.69  side lobe 0.56  sigma 2.5  ok True
+  [diag C] GCC    268.3 deg  |u| 0.31  fit resid 0.35 smp  sigma 13.8  ok False
+  [diag C]       M1-M2: lag -0.25 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +0.83 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +0.48 smp (limit ±2.19)
+  [diag C] out   262.5 deg ±2.5 via srp   snr 1 dB  active 13/13
+[C] bearing  264.0 deg world ( 264.0 local) ± 6.2  via srp  level  4352 ( +1 dB vs floor)
+[C] bearing  265.4 deg world ( 265.4 local) ±13.2  via srp  level  4770 ( +2 dB vs floor)
+[C] bearing  262.2 deg world ( 262.2 local) ± 7.3  via srp  level  5064 ( +3 dB vs floor)
+[C] bearing  263.0 deg world ( 263.0 local) ± 2.5  via srp  level  4995 ( +2 dB vs floor)
+  [diag C] levels rms  Mic1   4064  Mic2   4138  Mic3   4415   (MIN_RMS 20, noise floor 3817)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 3
+  [diag C] net   sent 668  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    264.5 deg  coherence 0.72  side lobe 0.53  sigma 2.5  ok True
+  [diag C] GCC    267.9 deg  |u| 0.58  fit resid 0.32 smp  sigma 3.5  ok False
+  [diag C]       M1-M2: lag -0.30 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +1.35 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.10 smp (limit ±2.19)
+  [diag C] out   264.5 deg ±2.5 via srp   snr 2 dB  active 13/13
+[C] bearing  264.6 deg world ( 264.6 local) ± 2.5  via srp  level  4765 ( +2 dB vs floor)
+[C] bearing  264.8 deg world ( 264.8 local) ± 2.5  via srp  level  5353 ( +3 dB vs floor)
+[C] bearing  262.9 deg world ( 262.9 local) ± 2.5  via srp+gcc  level  4545 ( +2 dB vs floor)
+[C] bearing  260.1 deg world ( 260.1 local) ±11.1  via srp  level  3440 (+13 dB vs floor)
+  [diag C] levels rms  Mic1   2545  Mic2   2620  Mic3   2729   (MIN_RMS 20, noise floor 616)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 3
+  [diag C] net   sent 682  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    308.8 deg  coherence 0.91  side lobe 0.59  sigma 5.7  ok True
+  [diag C] GCC    314.0 deg  |u| 0.92  fit resid 0.00 smp  sigma 13.5  ok True
+  [diag C]       M1-M2: lag +3.42 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +4.87 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +1.45 smp (limit ±2.19)
+  [diag C] out   308.8 deg ±5.7 via srp+gcc   snr 13 dB  active 13/13
+[C] bearing  308.9 deg world ( 308.9 local) ± 3.2  via srp+gcc  level  3593 (+15 dB vs floor)
+[C] bearing  311.0 deg world ( 311.0 local) ± 5.8  via srp+gcc  level  3593 (+15 dB vs floor)
+[C] bearing  201.1 deg world ( 201.1 local) ±12.7  via srp+gcc  level  2960 (+14 dB vs floor)
+[C] bearing  198.6 deg world ( 198.6 local) ±15.1  via srp+gcc  level  2601 (+12 dB vs floor)
+  [diag C] levels rms  Mic1   1082  Mic2   1405  Mic3   1307   (MIN_RMS 20, noise floor 641)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 3
+  [diag C] net   sent 696  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    199.7 deg  coherence 0.45  side lobe 0.30  sigma 31.1  ok False
+  [diag C] GCC    175.3 deg  |u| 0.78  fit resid 0.09 smp  sigma 2.9  ok False
+  [diag C]       M1-M2: lag -4.11 smp (limit ±5.38)
+  [diag C]       M1-M3: lag -4.36 smp (limit ±5.81)
+  [diag C]       M2-M3: lag -0.09 smp (limit ±2.19)
+  [diag C]   ! GCC and SRP disagree by -24 deg (reverb / tonal sound / calibration)
+  [diag C] out   INVALID: srp+gcc unreliable   snr 8 dB  active 13/13
+  [diag C]   ! Mic3 (I2S1) looks offset by -1 extra samples (coherence 0.60 vs 0.42): re-run --calib
+[C] no bearing (srp+gcc unreliable), rms 1677
+[C] bearing  209.4 deg world ( 209.4 local) ±10.0  via srp+gcc  level  2521 (+12 dB vs floor)
+[C] bearing  214.2 deg world ( 214.2 local) ± 2.5  via srp+gcc  level  1560 ( +8 dB vs floor)
+[C] bearing  252.9 deg world ( 252.9 local) ±13.4  via srp  level  1141 ( +6 dB vs floor)
+  [diag C] levels rms  Mic1    903  Mic2   1009  Mic3    952   (MIN_RMS 20, noise floor 466)
+  [diag C] link   46.9 frames/s  crc_err 1  bad_hdr 0  junk 1499  gaps 1 (lost 1 chunks)  board_dropped 0  host_drops 0  reopens 0  clip_chunks 3
+  [diag C] net   sent 709  send_err 0  clock offset +0.0000s ±0.1ms
+  [diag C] SRP    255.6 deg  coherence 0.70  side lobe 0.62  sigma 11.1  ok True
+  [diag C] GCC    253.7 deg  |u| 0.31  fit resid 0.04 smp  sigma 13.5  ok False
+  [diag C]       M1-M2: lag -0.50 smp (limit ±5.38)
+  [diag C]       M1-M3: lag +0.21 smp (limit ±5.81)
+  [diag C]       M2-M3: lag +0.63 smp (limit ±2.19)
+  [diag C] out   255.6 deg ±11.1 via srp   snr 6 dB  active 13/13
+  [diag C]   ! Mic3 (I2S1) looks offset by -3 extra samples (coherence 0.49 vs 0.28): re-run --calib
+[C] bearing  244.9 deg world ( 244.9 local) ±13.1  via srp  level   775 ( +4 dB vs floor)
+[C] no bearing (srp+gcc unreliable), rms 798

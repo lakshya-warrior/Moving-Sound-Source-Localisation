@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound source tracker</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f3f2ee; --surface: #fcfcfb; --surface-2: #f3f2ee; --border: #e2e0d9; --grid: #ebe9e3;
+  --text: #0b0b0b; --text-2: #52514e; --text-3: #85847e;
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100;
+  --series-5: #e87ba4; --series-6: #008300; --series-7: #6250d6; --series-8: #e34948;
+  --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
+  --shadow: 0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #111110; --surface: #1a1a19; --surface-2: #232321; --border: #30302d; --grid: #272725;
+    --text: #f0efec; --text-2: #c3c2b7; --text-3: #8f8e86;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
+    --series-5: #d55181; --series-6: #008300; --series-7: #9085e9; --series-8: #e66767;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #111110; --surface: #1a1a19; --surface-2: #232321; --border: #30302d; --grid: #272725;
+  --text: #f0efec; --text-2: #c3c2b7; --text-3: #8f8e86;
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
+  --series-5: #d55181; --series-6: #008300; --series-7: #9085e9; --series-8: #e66767;
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased; }
+.num { font-variant-numeric: tabular-nums; }
+header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 20px; border-bottom: 1px solid var(--border);
+  background: var(--surface); position: sticky; top: 0; z-index: 5; }
+header h1 { font-size: 17px; font-weight: 650; margin: 0; letter-spacing: -.01em; }
+header .sub { color: var(--text-3); font-size: 13px; }
+header .spacer { flex: 1; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  border: 1px solid var(--border); color: var(--text-2); background: var(--surface-2); white-space: nowrap; }
+.badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); display: inline-block; }
+.badge.good i { background: var(--good); } .badge.warning i { background: var(--warning); }
+.badge.serious i { background: var(--serious); } .badge.critical i { background: var(--critical); }
+button, a.btn { font: inherit; font-size: 13px; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 12px; cursor: pointer; text-decoration: none; }
+button:hover, a.btn:hover { background: var(--surface-2); }
+main { padding: 16px 20px 40px; max-width: 1500px; margin: 0 auto; display: grid; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 14px 16px; min-width: 0; }
+.card h2 { font-size: 13px; font-weight: 600; margin: 0 0 10px; color: var(--text-2); display: flex; align-items: baseline; gap: 8px; }
+.card h2 small { font-weight: 400; color: var(--text-3); font-size: 12px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.kpi { padding: 12px 16px; }
+.kpi .label { font-size: 12px; color: var(--text-3); }
+.kpi .value { font-size: 26px; font-weight: 650; letter-spacing: -.02em; line-height: 1.25; white-space: nowrap; }
+.kpi .value small { font-size: 14px; font-weight: 500; color: var(--text-2); letter-spacing: 0; }
+.kpi .note { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.state { display: inline-flex; align-items: center; gap: 8px; }
+.state .ico { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 13px; color: #fff; font-weight: 700; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 980px) { .cols { grid-template-columns: 1fr; } }
+canvas { display: block; width: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 12px; color: var(--text-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend svg { flex: none; }
+.swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.nodes { display: grid; gap: 12px; }
+.node .top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.node .top b { font-size: 15px; }
+.node .top .spacer { flex: 1; }
+.node .body { display: flex; gap: 14px; align-items: center; }
+.node .bearing { font-size: 24px; font-weight: 650; letter-spacing: -.02em; line-height: 1.15; white-space: nowrap; }
+.node .bearing small { font-size: 13px; color: var(--text-2); font-weight: 500; letter-spacing: 0; }
+.node .cap { font-size: 12px; color: var(--text-3); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; margin-top: 10px; }
+.stats div { min-width: 0; }
+.stats dt { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stats dd { margin: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+dl { margin: 0; }
+.warnline { margin-top: 8px; font-size: 12px; color: var(--text-2); display: flex; gap: 6px; align-items: baseline; }
+.warnline b { color: var(--critical); }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+.chart h2 { margin-bottom: 2px; }
+.chart .now { font-size: 20px; font-weight: 650; letter-spacing: -.01em; margin-bottom: 4px; }
+.chart .now small { font-size: 12px; color: var(--text-3); font-weight: 400; }
+.chart .legend { margin: 0 0 4px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px; align-items: start; }
+@media (max-width: 980px) { .two { grid-template-columns: 1fr; } }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { text-align: left; font-weight: 500; color: var(--text-3); font-size: 12px; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--grid); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.tablewrap { overflow-x: auto; }
+.events { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow: auto; font-size: 13px; }
+.events li { display: flex; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--grid); }
+.events li:last-child { border-bottom: 0; }
+.events time { color: var(--text-3); flex: none; width: 76px; text-align: right; }
+.empty { color: var(--text-3); font-size: 13px; }
+#tip { position: fixed; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.14); padding: 6px 10px; font-size: 12px; z-index: 20; display: none; white-space: nowrap; }
+#tip .t { color: var(--text-3); margin-bottom: 2px; }
+#tip .r { display: flex; align-items: center; gap: 6px; }
+#tip .r b { margin-left: auto; padding-left: 12px; font-weight: 600; }
+.hint { font-size: 12px; color: var(--text-3); margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Sound source tracker</h1>
+  <span class="badge" id="mode"><i></i><span>connecting</span></span>
+  <span class="sub num" id="clock"></span>
+  <span class="spacer"></span>
+  <a class="btn" href="/api/history.csv" download>Download CSV</a>
+  <button id="theme" title="Switch between light and dark">Theme</button>
+</header>
+
+<main>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="cols">
+    <div class="card">
+      <h2>Room map <small id="mapsub"></small></h2>
+      <canvas id="map"></canvas>
+      <div class="legend" id="maplegend"></div>
+    </div>
+    <div class="nodes" id="nodes"></div>
+  </section>
+
+  <section class="charts" id="charts"></section>
+
+  <section class="two">
+    <div class="card">
+      <h2>Events <small>newest first</small></h2>
+      <ul class="events" id="events"></ul>
+    </div>
+    <div class="card">
+      <h2>Calibration and settings <small>what this run is using</small></h2>
+      <div class="tablewrap"><table id="calib"></table></div>
+      <div class="hint" id="calhint"></div>
+      <div class="tablewrap" style="margin-top:12px"><table id="settings"></table></div>
+    </div>
+  </section>
+</main>
+<div id="tip"></div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const fmt = (v, d = 2, dash = "–") => (v === null || v === undefined || Number.isNaN(v)) ? dash : Number(v).toFixed(d);
+const sgn = (v, d = 2) => (v === null || v === undefined) ? "–" : (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(d);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const WINDOW_S = 60;
+
+let CFG = null, ST = null, rows = [], lastOk = 0, lastNowChange = 0, lastNow = null, hoverMap = null;
+const nodeColor = (n) => css(`--series-${(CFG.names.indexOf(n) % 8) + 1}`);
+const STATE = {
+  confirmed: { cls: "good", ico: "✓", label: "Confirmed" },
+  tentative: { cls: "warning", ico: "…", label: "Tentative" },
+  coasting: { cls: "serious", ico: "~", label: "Coasting" },
+  none: { cls: "critical", ico: "×", label: "No track" },
+};
+
+/* ---------------------------------------------------------------- canvas helpers */
+function fit(cv, hCss) {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth;
+  cv.style.height = hCss + "px";
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(hCss * dpr)) {
+    cv.width = Math.round(w * dpr); cv.height = Math.round(hCss * dpr);
+  }
+  const g = cv.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, hCss);
+  return [g, w, hCss];
+}
+function alpha(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+}
+const tip = $("#tip");
+function showTip(ev, html) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+
+/* ---------------------------------------------------------------- room map */
+let MAP = null;   // {x0, y0, s, h} world->pixel
+function mapGeom(w) {
+  const r = CFG.room, pad = 0.45;
+  let xs = [r.xmin, r.xmax], ys = [r.ymin, r.ymax];
+  for (const n of CFG.names) { xs.push(CFG.nodes[n].origin[0]); ys.push(CFG.nodes[n].origin[1]); }
+  const xmin = Math.min(...xs) - pad, xmax = Math.max(...xs) + pad, ymin = Math.min(...ys) - pad, ymax = Math.max(...ys) + pad;
+  const h = Math.max(260, Math.min(w * (ymax - ymin) / (xmax - xmin), 600));
+  const s = Math.min(w / (xmax - xmin), h / (ymax - ymin));
+  return { s, h, x0: (w - s * (xmax - xmin)) / 2 - s * xmin, y0: (h + s * (ymax - ymin)) / 2 + s * ymin, xmin, xmax, ymin, ymax };
+}
+const px = (x, y) => [MAP.x0 + MAP.s * x, MAP.y0 - MAP.s * y];
+
+function drawMap() {
+  const cv = $("#map");
+  MAP = mapGeom(cv.clientWidth);
+  const [g, w, h] = fit(cv, MAP.h);
+  const cText3 = css("--text-3"), cText = css("--text"), cGrid = css("--grid"), cBorder = css("--border"), cSurf = css("--surface"), cText2 = css("--text-2");
+  g.font = "11px system-ui, sans-serif"; g.lineJoin = "round"; g.lineCap = "round";
+
+  // grid every metre, labelled
+  g.lineWidth = 1; g.strokeStyle = cGrid; g.fillStyle = cText3;
+  for (let x = Math.ceil(MAP.xmin); x <= MAP.xmax; x++) {
+    const [X] = px(x, 0); g.beginPath(); g.moveTo(X, 0); g.lineTo(X, h); g.stroke();
+    g.textAlign = "center"; g.fillText(x + " m", X, h - 5);
+  }
+  for (let y = Math.ceil(MAP.ymin); y <= MAP.ymax; y++) {
+    const [, Y] = px(0, y); g.beginPath(); g.moveTo(0, Y); g.lineTo(w, Y); g.stroke();
+    g.textAlign = "left"; g.fillText(y + " m", 5, Y - 4);
+  }
+  // room outline
+  const r = CFG.room, [rx, ry] = px(r.xmin, r.ymax);
+  g.strokeStyle = cText3; g.setLineDash([6, 5]); g.lineWidth = 1.2;
+  g.strokeRect(rx, ry, MAP.s * (r.xmax - r.xmin), MAP.s * (r.ymax - r.ymin)); g.setLineDash([]);
+
+  const s = ST;
+  // bearing rays with a +-2 sigma wedge
+  if (s) for (const n of CFG.names) {
+    const st = s.nodes[n], nd = CFG.nodes[n];
+    if (!st || !st.fresh || st.bearing === null) continue;
+    const col = nodeColor(n), [ox, oy] = px(nd.origin[0], nd.origin[1]), L = 2 * Math.hypot(w, h);
+    const a = -st.bearing * Math.PI / 180, da = 2 * st.sigma * Math.PI / 180;
+    const fresh = Math.max(0.25, 1 - (st.meas_age || 0) / CFG.stale_s);
+    g.fillStyle = alpha(col, 0.10 * fresh);
+    g.beginPath(); g.moveTo(ox, oy); g.arc(ox, oy, L, a - da, a + da); g.closePath(); g.fill();
+    g.strokeStyle = alpha(col, 0.9 * fresh); g.lineWidth = 2;
+    g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + L * Math.cos(a), oy + L * Math.sin(a)); g.stroke();
+  }
+  // past snapshot fixes
+  if (s) { g.fillStyle = alpha(cText3, 0.35); for (const f of s.fixes) { const [X, Y] = px(f[1], f[2]); g.beginPath(); g.arc(X, Y, 1.6, 0, 7); g.fill(); } }
+  // truth
+  if (s && s.truth) {
+    const tr = rows.filter((q) => q.truth_x !== null && q.truth_x !== undefined && q.t > s.now - CFG.trail_s);
+    g.strokeStyle = cText3; g.lineWidth = 1.5; g.setLineDash([4, 4]); g.beginPath();
+    tr.forEach((q, i) => { const [X, Y] = px(q.truth_x, q.truth_y); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke(); g.setLineDash([]);
+    const [X, Y] = px(s.truth[0], s.truth[1]);
+    g.strokeStyle = cText2; g.lineWidth = 2; g.beginPath(); g.moveTo(X - 7, Y - 7); g.lineTo(X + 7, Y + 7); g.moveTo(X - 7, Y + 7); g.lineTo(X + 7, Y - 7); g.stroke();
+  }
+  // trail (fades with age)
+  if (s && s.trail.length > 1) {
+    g.lineWidth = 2.5;
+    for (let i = 1; i < s.trail.length; i++) {
+      const p = s.trail[i - 1], q = s.trail[i];
+      if (q[0] - p[0] > 1.0) continue;
+      const a = Math.max(0.06, 1 - (s.now - q[0]) / CFG.trail_s);
+      g.strokeStyle = alpha(cText, 0.75 * a);
+      const [X0, Y0] = px(p[1], p[2]), [X1, Y1] = px(q[1], q[2]);
+      g.beginPath(); g.moveTo(X0, Y0); g.lineTo(X1, Y1); g.stroke();
+    }
+  }
+  // nodes: mic triangle + marker + label
+  for (const n of CFG.names) {
+    const nd = CFG.nodes[n], col = nodeColor(n), [ox, oy] = px(nd.origin[0], nd.origin[1]);
+    const online = s && s.nodes[n] && s.nodes[n].age !== null && s.nodes[n].age < 2;
+    g.fillStyle = cSurf; g.strokeStyle = col; g.lineWidth = 2.5;
+    g.beginPath(); g.arc(ox, oy, 9, 0, 7); g.fill(); g.stroke();
+    if (online) { g.fillStyle = col; g.beginPath(); g.arc(ox, oy, 4.5, 0, 7); g.fill(); }
+    g.fillStyle = cText; g.font = "600 12px system-ui, sans-serif"; g.textAlign = "left";
+    g.fillText("Node " + n, ox + 14, oy + 4); g.font = "11px system-ui, sans-serif";
+  }
+  // latest snapshot fix (hollow diamond)
+  if (s && s.fix && s.fix.age < 1.0) {
+    const [X, Y] = px(s.fix.x, s.fix.y);
+    g.strokeStyle = cText2; g.lineWidth = 1.6; g.fillStyle = cSurf;
+    g.beginPath(); g.moveTo(X, Y - 7); g.lineTo(X + 7, Y); g.lineTo(X, Y + 7); g.lineTo(X - 7, Y); g.closePath(); g.fill(); g.stroke();
+  }
+  // track: 2-sigma ellipse, velocity arrow, position
+  if (s && s.track) {
+    const t = s.track, [X, Y] = px(t.x, t.y), e = t.ellipse, col = css("--" + STATE[t.state].cls);
+    g.save(); g.translate(X, Y); g.rotate(-e[2] * Math.PI / 180);
+    g.beginPath(); g.ellipse(0, 0, Math.max(e[0] * MAP.s, 1), Math.max(e[1] * MAP.s, 1), 0, 0, 7);
+    g.fillStyle = alpha(col, 0.13); g.fill();
+    g.strokeStyle = alpha(col, 0.9); g.lineWidth = 1.5; if (t.state !== "confirmed") g.setLineDash([4, 3]); g.stroke(); g.restore(); g.setLineDash([]);
+    if (t.speed > 0.05) {
+      const [VX, VY] = px(t.x + t.vx, t.y + t.vy), ang = Math.atan2(VY - Y, VX - X);
+      g.strokeStyle = cText; g.fillStyle = cText; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(X, Y); g.lineTo(VX, VY); g.stroke();
+      g.beginPath(); g.moveTo(VX, VY); g.lineTo(VX - 9 * Math.cos(ang - 0.4), VY - 9 * Math.sin(ang - 0.4));
+      g.lineTo(VX - 9 * Math.cos(ang + 0.4), VY - 9 * Math.sin(ang + 0.4)); g.closePath(); g.fill();
+    }
+    g.fillStyle = cText; g.strokeStyle = cSurf; g.lineWidth = 2.5;
+    g.beginPath(); g.arc(X, Y, 7, 0, 7); g.fill(); g.stroke();
+  }
+  // hover read-out
+  if (hoverMap) {
+    g.strokeStyle = alpha(cText3, 0.6); g.lineWidth = 1; g.setLineDash([3, 3]);
+    g.beginPath(); g.moveTo(hoverMap.X, 0); g.lineTo(hoverMap.X, h); g.moveTo(0, hoverMap.Y); g.lineTo(w, hoverMap.Y); g.stroke(); g.setLineDash([]);
+  }
+  $("#mapsub").textContent = s ? `fix: ${s.fix_reason}` + (s.fix && s.fix.age < 1 ? ` (${s.fix.used.join("+")})` : "") : "";
+}
+function mapLegend() {
+  const ink = "currentColor";
+  const items = CFG.names.map((n) => `<span><i class="swatch" style="background:${nodeColor(n)}"></i>Node ${n} and its bearing (±2σ wedge)</span>`);
+  items.push(`<span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="${ink}"/></svg>Track (ellipse = 2σ, arrow = 1 s of motion)</span>`);
+  items.push(`<span><svg width="14" height="14"><path d="M7 1 13 7 7 13 1 7Z" fill="none" stroke="${ink}" stroke-width="1.5"/></svg>Snapshot fix</span>`);
+  items.push(`<span><svg width="14" height="14"><path d="M2 2 12 12M2 12 12 2" stroke="${ink}" stroke-width="1.8"/></svg>True position (when known)</span>`);
+  $("#maplegend").innerHTML = items.join("");
+}
+$("#map").addEventListener("mousemove", (ev) => {
+  if (!MAP) return;
+  const r = ev.target.getBoundingClientRect(), X = ev.clientX - r.left, Y = ev.clientY - r.top;
+  const x = (X - MAP.x0) / MAP.s, y = (MAP.y0 - Y) / MAP.s;
+  hoverMap = { X, Y };
+  let html = `<div class="t">Room position</div><div class="r">x <b class="num">${sgn(x)} m</b></div><div class="r">y <b class="num">${sgn(y)} m</b></div>`;
+  for (const n of CFG.names) {
+    const o = CFG.nodes[n].origin, d = Math.hypot(x - o[0], y - o[1]);
+    const b = ((Math.atan2(y - o[1], x - o[0]) * 180 / Math.PI) + 360) % 360;
+    html += `<div class="r"><i class="swatch" style="background:${nodeColor(n)}"></i>from ${n} <b class="num">${d.toFixed(2)} m at ${b.toFixed(0)}°</b></div>`;
+  }
+  showTip(ev, html); drawMap();
+});
+$("#map").addEventListener("mouseleave", () => { hoverMap = null; hideTip(); drawMap(); });
+
+/* ---------------------------------------------------------------- KPI tiles */
+function drawKpis() {
+  const s = ST, t = s.track, st = STATE[t ? t.state : "none"];
+  const online = CFG.names.filter((n) => s.nodes[n] && s.nodes[n].age !== null && s.nodes[n].age < 2);
+  const fresh = CFG.names.filter((n) => s.nodes[n] && s.nodes[n].fresh);
+  const tiles = [
+    ["Track", `<span class="state"><span class="ico" style="background:var(--${st.cls})">${st.ico}</span>${st.label}</span>`,
+      t ? `${t.n} bearings used${t.maneuver ? " · manoeuvre" : ""} · last ${fmt(t.quiet * 1000, 0)} ms ago` : esc(s.fix_reason)],
+    ["Position", t ? `<span class="num">${sgn(t.x)}</span><small>, </small><span class="num">${sgn(t.y)}</span> <small>m</small>` : "–", "x, y in the room frame"],
+    ["Uncertainty", t ? `<span class="num">±${fmt(t.std * 100, 0)}</span> <small>cm</small>` : "–", "1σ of the worst direction"],
+    ["Speed", t ? `<span class="num">${fmt(t.speed)}</span> <small>m/s</small>` : "–", t && t.speed > 0.05 ? `heading ${fmt(t.heading, 0)}°` : "standing still"],
+    ["Nodes", `<span class="num">${fresh.length}</span><small> of ${CFG.names.length} hear the source</small>`,
+      `${online.length} online` + (online.length < CFG.names.length ? ` · offline: ${CFG.names.filter((n) => !online.includes(n)).join(", ")}` : "")],
+  ];
+  if (s.truth) tiles.push(["Error vs truth", s.err !== null ? `<span class="num">${fmt(s.err * 100, 1)}</span> <small>cm</small>` : "–",
+    `true position ${sgn(s.truth[0])}, ${sgn(s.truth[1])} m`]);
+  else tiles.push(["Snapshot fix", s.fix && s.fix.age < 1 ? `<span class="num">${sgn(s.fix.x)}</span><small>, </small><span class="num">${sgn(s.fix.y)}</span> <small>m</small>` : "–",
+    s.fix && s.fix.age < 1 ? `from ${s.fix.used.join("+")} · ±${fmt(s.fix.std * 100, 0)} cm` : esc(s.fix_reason)]);
+  $("#kpis").innerHTML = tiles.map(([l, v, n]) =>
+    `<div class="card kpi"><div class="label">${l}</div><div class="value">${v}</div><div class="note" title="${esc(n)}">${n}</div></div>`).join("");
+}
+
+/* ---------------------------------------------------------------- node cards */
+function compass(bearing, col, on) {
+  const a = -(bearing || 0), ink = "var(--text-3)";
+  return `<svg width="64" height="64" viewBox="-32 -32 64 64" role="img" aria-label="bearing ${on ? Math.round(bearing) + " degrees" : "unknown"}">
+    <circle r="27" fill="none" stroke="var(--border)" stroke-width="2"/>
+    <path d="M27 0h-5M-27 0h5M0 27v-5M0 -27v5" stroke="${ink}" stroke-width="1.5"/>
+    <text x="17" y="-5" font-size="8" fill="${ink}" text-anchor="middle">0°</text>
+    <text x="7" y="-16" font-size="8" fill="${ink}" text-anchor="middle">90°</text>
+    ${on ? `<g transform="rotate(${a})"><path d="M0 0H23" stroke="${col}" stroke-width="3" stroke-linecap="round"/><path d="M27 0l-8 -4.5v9z" fill="${col}"/></g>` : ""}
+    <circle r="3" fill="${on ? col : ink}"/></svg>`;
+}
+function drawNodes() {
+  const s = ST;
+  $("#nodes").innerHTML = CFG.names.map((n) => {
+    const st = s.nodes[n] || {}, info = st.info || {}, nd = CFG.nodes[n], col = nodeColor(n);
+    const online = st.age !== null && st.age !== undefined && st.age < 2;
+    const chip = !online ? ["critical", "Offline"] : st.fresh ? ["good", "Hearing source"] : ["warning", "Listening"];
+    const valid = st.n_msgs ? 100 * st.n_valid / st.n_msgs : null;
+    const sync = info.synced ? (info.sync_err !== null && info.sync_err !== undefined ? `±${fmt(info.sync_err * 1000, 1)} ms` : "ok") : (online ? "not synced" : "–");
+    const stats = [
+      ["Signal vs floor", info.snr_db !== null && info.snr_db !== undefined ? `${sgn(info.snr_db, 0)} dB` : "–"],
+      ["Level (rms)", fmt(info.rms, 0)],
+      ["Audio frames/s", fmt(info.fps, 1)],
+      ["Lost chunks", info.lost ?? "–"],
+      ["Clock sync", sync],
+      ["Messages/s", fmt(st.rate, 1)],
+      ["Valid bearings", valid === null ? "–" : `${fmt(valid, 0)} %`],
+      ["Used / gated", `${st.n_used ?? 0} / ${st.n_gated ?? 0}`],
+      ["Estimator", info.used || info.method || "–"],
+    ];
+    let warn = "";
+    if (st.warn) warn = `<div class="warnline"><b>!</b>${esc(st.warn)}</div>`;
+    else if (online && !st.fresh && info.reason) warn = `<div class="warnline">No bearing: ${esc(info.reason)}</div>`;
+    else if (!online) warn = `<div class="warnline">${st.age === null || st.age === undefined ? "Nothing received from this node yet" : `Last message ${fmt(st.age, 0)} s ago`}</div>`;
+    return `<div class="card node">
+      <div class="top"><i class="swatch" style="background:${col}"></i><b>Node ${n}</b>
+        <span class="cap num">at ${sgn(nd.origin[0])}, ${sgn(nd.origin[1])} m</span><span class="spacer"></span>
+        <span class="badge ${chip[0]}"><i></i>${chip[1]}</span></div>
+      <div class="body">${compass(st.bearing, col, !!st.fresh)}
+        <div><div class="bearing num">${st.fresh ? fmt(st.bearing, 1) + "°" : "–"} <small>${st.fresh ? "± " + fmt(st.sigma, 1) + "°" : ""}</small></div>
+        <div class="cap">bearing to the source, room frame</div></div></div>
+      <dl class="stats">${stats.map(([k, v]) => `<div><dt>${k}</dt><dd class="num">${v}</dd></div>`).join("")}</dl>${warn}</div>`;
+  }).join("");
+}
+
+/* ---------------------------------------------------------------- time-series charts */
+const CH = [];   // {def, canvas, nowEl, hover}
+function chartDefs() {
+  const ink = () => css("--text");
+  const per = (prefix) => CFG.names.map((n) => ({ key: prefix + n, name: "Node " + n, color: () => nodeColor(n) }));
+  const d = [
+    { id: "x", title: "Position x", unit: "m", dec: 2, series: [{ key: "x", name: "Track x", color: ink }], ref: "truth_x" },
+    { id: "y", title: "Position y", unit: "m", dec: 2, series: [{ key: "y", name: "Track y", color: ink }], ref: "truth_y" },
+    { id: "speed", title: "Speed", unit: "m/s", dec: 2, min0: true, series: [{ key: "speed", name: "Speed", color: ink }] },
+    { id: "std", title: "Position uncertainty (1σ)", unit: "cm", dec: 0, scale: 100, min0: true, series: [{ key: "std", name: "1σ", color: ink }] },
+    { id: "bearing", title: "Bearing by node", unit: "°", dec: 0, fixed: [0, 360], ticks: [0, 90, 180, 270, 360], wrap: true, series: per("bearing_") },
+    { id: "snr", title: "Signal above noise floor by node", unit: "dB", dec: 0, series: per("snr_") },
+  ];
+  d.splice(4, 0, { id: "err", title: "Error vs true position", unit: "cm", dec: 1, scale: 100, min0: true, onlyTruth: true, series: [{ key: "err", name: "Error", color: ink }] });
+  return d;
+}
+function buildCharts() {
+  const host = $("#charts"); host.innerHTML = ""; CH.length = 0;
+  for (const def of chartDefs()) {
+    const el = document.createElement("div"); el.className = "card chart"; el.dataset.id = def.id;
+    const multi = def.series.length > 1;
+    el.innerHTML = `<h2>${def.title} <small>last ${WINDOW_S} s</small></h2>` +
+      (multi ? `<div class="legend">${def.series.map((q) => `<span><i class="swatch" style="background:${q.color()}"></i>${q.name}</span>`).join("")}</div>`
+             : `<div class="now num">–</div>`) + `<canvas></canvas>`;
+    if (def.onlyTruth) el.style.display = "none";
+    host.appendChild(el);
+    const c = { def, el, canvas: el.querySelector("canvas"), nowEl: el.querySelector(".now"), hover: null };
+    c.canvas.addEventListener("mousemove", (ev) => { c.hover = ev; drawChart(c); });
+    c.canvas.addEventListener("mouseleave", () => { c.hover = null; hideTip(); drawChart(c); });
+    CH.push(c);
+  }
+}
+function niceTicks(lo, hi, n = 4) {
+  const span = hi - lo || 1, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((v) => v >= step0);
+  const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+function drawChart(c) {
+  const def = c.def, sc = def.scale || 1;
+  if (def.onlyTruth) { const show = !!(ST && ST.truth); c.el.style.display = show ? "" : "none"; if (!show) return; }
+  const [g, w, h] = fit(c.canvas, 150);
+  const tNow = ST ? ST.now : 0, t0 = tNow - WINDOW_S, data = rows.filter((r) => r.t >= t0);
+  const padL = 38, padR = 10, padT = 8, padB = 20, pw = w - padL - padR, ph = h - padT - padB;
+  const keys = def.series.map((q) => q.key).concat(def.ref ? [def.ref] : []);
+  let lo = Infinity, hi = -Infinity;
+  for (const r of data) for (const k of keys) { const v = r[k]; if (v !== null && v !== undefined) { lo = Math.min(lo, v * sc); hi = Math.max(hi, v * sc); } }
+  if (def.fixed) [lo, hi] = def.fixed;
+  else if (lo === Infinity) { lo = 0; hi = 1; }
+  else { if (def.min0) lo = 0; const m = Math.max((hi - lo) * 0.12, def.min0 ? hi * 0.1 : 0.05, 1e-3); hi += m; if (!def.min0) lo -= m; }
+  const X = (t) => padL + pw * (t - t0) / WINDOW_S, Y = (v) => padT + ph * (1 - (v - lo) / (hi - lo));
+  const cGrid = css("--grid"), cT3 = css("--text-3"), cBorder = css("--border");
+  g.font = "11px system-ui, sans-serif"; g.lineWidth = 1;
+  for (const v of (def.ticks || niceTicks(lo, hi))) {
+    g.strokeStyle = cGrid; g.beginPath(); g.moveTo(padL, Y(v)); g.lineTo(w - padR, Y(v)); g.stroke();
+    g.fillStyle = cT3; g.textAlign = "right"; g.fillText(String(v), padL - 6, Y(v) + 4);
+  }
+  g.strokeStyle = cBorder; g.beginPath(); g.moveTo(padL, padT + ph); g.lineTo(w - padR, padT + ph); g.stroke();
+  g.fillStyle = cT3;
+  for (let k = 0; k <= WINDOW_S; k += 15) { g.textAlign = k === 0 ? "right" : k === WINDOW_S ? "left" : "center"; g.fillText(k === 0 ? "now" : `−${k} s`, X(tNow - k), h - 5); }
+  g.save(); g.beginPath(); g.rect(padL, padT - 2, pw, ph + 4); g.clip();
+  const line = (key, color, dash) => {
+    g.strokeStyle = color; g.lineWidth = 2; g.lineJoin = "round"; g.setLineDash(dash || []); g.beginPath();
+    let prev = null;
+    for (const r of data) {
+      const v = r[key];
+      if (v === null || v === undefined) { prev = null; continue; }
+      const brk = !prev || r.t - prev.t > 1.0 || (def.wrap && Math.abs(v - prev.v) > 180);
+      if (brk) g.moveTo(X(r.t), Y(v * sc)); else g.lineTo(X(r.t), Y(v * sc));
+      prev = { t: r.t, v };
+    }
+    g.stroke(); g.setLineDash([]);
+  };
+  if (def.ref) line(def.ref, cT3, [4, 4]);
+  for (const q of def.series) line(q.key, q.color());
+  g.restore();
+  const last = data.length ? data[data.length - 1] : null;
+  if (c.nowEl) {
+    const v = last ? last[def.series[0].key] : null;
+    c.nowEl.innerHTML = (v === null || v === undefined) ? "–" : `${fmt(v * sc, def.dec)} <small>${def.unit}${def.ref && last[def.ref] !== null && last[def.ref] !== undefined ? ` · true ${fmt(last[def.ref] * sc, def.dec)} (dashed)` : ""}</small>`;
+  }
+  // hover: crosshair + tooltip with every series at the nearest sample
+  if (c.hover && data.length) {
+    const r = c.canvas.getBoundingClientRect(), mx = c.hover.clientX - r.left;
+    const t = t0 + WINDOW_S * (mx - padL) / pw;
+    let best = data[0]; for (const q of data) if (Math.abs(q.t - t) < Math.abs(best.t - t)) best = q;
+    const bx = X(best.t);
+    g.strokeStyle = cT3; g.lineWidth = 1; g.beginPath(); g.moveTo(bx, padT); g.lineTo(bx, padT + ph); g.stroke();
+    let html = `<div class="t">${fmt(tNow - best.t, 1)} s ago</div>`;
+    for (const q of def.series) {
+      const v = best[q.key];
+      if (v !== null && v !== undefined) { g.fillStyle = q.color(); g.strokeStyle = css("--surface"); g.lineWidth = 2; g.beginPath(); g.arc(bx, Y(v * sc), 4, 0, 7); g.fill(); g.stroke(); }
+      html += `<div class="r"><i class="swatch" style="background:${q.color()}"></i>${q.name}<b class="num">${v === null || v === undefined ? "–" : fmt(v * sc, def.dec) + " " + def.unit}</b></div>`;
+    }
+    if (def.ref && best[def.ref] !== null && best[def.ref] !== undefined) html += `<div class="r">True<b class="num">${fmt(best[def.ref] * sc, def.dec)} ${def.unit}</b></div>`;
+    showTip(c.hover, html);
+  }
+}
+
+/* ---------------------------------------------------------------- tables */
+function drawEvents() {
+  const ev = ST.events.slice().reverse();
+  $("#events").innerHTML = ev.length ? ev.map(([age, txt]) => `<li><time class="num">${fmt(age, 1)} s ago</time><span>${esc(txt)}</span></li>`).join("")
+    : `<li class="empty">Nothing yet. Track starts, deletions and re-initialisations appear here.</li>`;
+}
+function drawStatic() {
+  $("#title").textContent = CFG.title;
+  const rowsHtml = CFG.names.map((n) => {
+    const nd = CFG.nodes[n];
+    let age = "–";
+    if (nd.cal_date) { const d = (Date.now() - new Date(nd.cal_date.replace(" ", "T")).getTime()) / 86400000; age = d < 1 ? "today" : `${Math.floor(d)} d ago`; }
+    return `<tr><td><i class="swatch" style="background:${nodeColor(n)}"></i> <b>${n}</b></td>
+      <td class="num">${nd.cal.map((v) => sgn(v, 3)).join(" &nbsp; ")}</td>
+      <td class="num">${nd.cal_spread ? nd.cal_spread.slice(1).map((v) => fmt(v, 2)).join(" / ") : "–"}</td>
+      <td class="num">${nd.cal_date ? esc(nd.cal_date) + " (" + age + ")" : (CFG.mode === "simulation" ? "ideal (simulated)" : "not calibrated")}</td>
+      <td class="num">${sgn(nd.pos[0])}, ${sgn(nd.pos[1])} m · ${fmt(nd.heading, 0)}°</td></tr>`;
+  }).join("");
+  $("#calib").innerHTML = `<tr><th>Node</th><th>Channel delays Mic1 / Mic2 / Mic3 (samples)</th><th>Spread Mic2 / Mic3</th><th>Calibrated</th><th>Position · heading</th></tr>` + rowsHtml;
+  $("#calhint").textContent = CFG.mode === "simulation" ? "Simulation runs with ideal microphones, so the delays are zero."
+    : "A calibration is only valid for the boot it was measured on unless the board runs the week 8 firmware (same-frame I2S start).";
+  $("#settings").innerHTML = `<tr><th>Setting</th><th>Value</th></tr>` + CFG.settings.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${esc(v)}</td></tr>`).join("");
+  mapLegend();
+}
+function drawHeader() {
+  const el = $("#mode"), age = (performance.now() - lastOk) / 1000, idle = (performance.now() - lastNowChange) / 1000;
+  let cls = "good", txt = { live: "Live", simulation: "Simulation", offline: "Offline replay" }[CFG ? CFG.mode : "live"];
+  if (age > 2) { cls = "critical"; txt = "Disconnected from the fuse host"; }
+  else if (idle > 2) { cls = "warning"; txt += " · finished"; }
+  el.className = "badge " + cls; el.querySelector("span").textContent = txt;
+  if (ST) $("#clock").textContent = `t = ${fmt(ST.now, 1)} s · ${ST.late} late · ${ST.oosm} re-ordered`;
+}
+
+/* ---------------------------------------------------------------- data flow */
+function rowFromState(s) {
+  const t = s.track || {}, r = { t: s.now, x: t.x ?? null, y: t.y ?? null, speed: t.speed ?? null, std: t.std ?? null, err: s.err,
+    truth_x: s.truth ? s.truth[0] : null, truth_y: s.truth ? s.truth[1] : null };
+  for (const n of CFG.names) {
+    const st = s.nodes[n] || {};
+    r["bearing_" + n] = st.fresh ? st.bearing : null;
+    r["snr_" + n] = (st.age !== null && st.age !== undefined && st.age < 2 && st.info) ? (st.info.snr_db ?? null) : null;
+  }
+  return r;
+}
+function render() { drawHeader(); if (!ST) return; drawKpis(); drawMap(); drawNodes(); CH.forEach(drawChart); drawEvents(); }
+async function poll() {
+  try {
+    const s = await (await fetch("/api/state", { cache: "no-store" })).json();
+    lastOk = performance.now();
+    if (s.now !== undefined && s.now !== null) {
+      if (s.now !== lastNow) {
+        if (lastNow !== null && s.now < lastNow) rows = [];          // the host was restarted
+        lastNow = s.now; lastNowChange = performance.now();
+        rows.push(rowFromState(s));
+        const cut = s.now - WINDOW_S - 5; while (rows.length && rows[0].t < cut) rows.shift();
+      }
+      ST = s; render();
+    }
+  } catch (e) { drawHeader(); }
+  setTimeout(poll, 150);
+}
+async function boot() {
+  for (;;) {
+    try {
+      CFG = await (await fetch("/api/config", { cache: "no-store" })).json();
+      const ser = await (await fetch("/api/series", { cache: "no-store" })).json();
+      rows = ser.rows.map((r) => Object.fromEntries(ser.cols.map((c, i) => [c, r[i]])));
+      break;
+    } catch (e) { drawHeader(); await new Promise((r) => setTimeout(r, 1000)); }
+  }
+  drawStatic(); buildCharts(); poll();
+}
+$("#theme").addEventListener("click", () => {
+  const root = document.documentElement, dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  if (CFG) { drawStatic(); buildCharts(); render(); }
+});
+addEventListener("resize", () => { if (ST) { drawMap(); CH.forEach(drawChart); } });
+boot();
+</script>
+</body>
+</html>

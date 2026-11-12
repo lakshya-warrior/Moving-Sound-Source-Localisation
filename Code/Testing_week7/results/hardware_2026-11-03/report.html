@@ -1,0 +1,147 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Hardware Test Report</title>
+<style>
+  body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; color: #0F1B3D; }
+  h1 { font-family: Arial, sans-serif; font-size: 20pt; margin-bottom: 2pt; }
+  h2 { font-family: Arial, sans-serif; font-size: 14pt; color: #1F5BFF; margin-top: 16pt; }
+  h3 { font-family: Arial, sans-serif; font-size: 12pt; margin-top: 10pt; }
+  .sub { color: #6B7A99; font-size: 11pt; }
+  table { border-collapse: collapse; margin: 6pt 0 8pt 0; }
+  th { background: #0F1B3D; color: white; padding: 4pt 7pt; text-align: left; font-size: 10pt; }
+  td { border: 1px solid #DCE3F0; padding: 4pt 7pt; font-size: 10pt; }
+  .box { }
+  .good { color: #12A150; font-weight: bold; }
+  .warn { color: #B25E00; font-weight: bold; }
+  .cap { color: #6B7A99; font-size: 9.5pt; }
+  code { font-family: Courier New, monospace; font-size: 9.5pt; }
+</style>
+</head>
+<body>
+
+<h1>Hardware Test Report: Moving Sound Source Tracking</h1>
+<p class="sub">IoT Project 8 · Team Raspberry pie · tests run on 2–3 November 2026 · code: <code>Code/Testing_week7</code></p>
+
+<div class="box">
+<p><b>Summary.</b> Three ESP32 nodes (3 × INMP441 microphones each) were set up in a triangle about 2 m across and run together, with live fusion on one laptop. All numbers below are <b>real hardware measurements</b>, not simulation.</p>
+<ul>
+  <li><b>Static source at (0, −1):</b> all three nodes within ±5° (median errors <b>+3.2°, −4.4°, +0.8°</b>). Fused position error <b>2–9 cm</b>.</li>
+  <li><b>Static source at (−0.3, −1.3):</b> node errors +8°, −8°, +4°. Position error about <b>10–15 cm</b>.</li>
+  <li><b>Moving source along a 1.4 m line</b> (3 slow walks): median distance from the line <b>4–7 cm</b>. A confirmed track existed <b>99 %</b> of the time, and the track covered <b>100 %</b> of the line.</li>
+  <li>The large errors (30–100 cm) appear only during <b>fast moves</b> of the speaker and briefly while it stands still. They are explained in section 5.</li>
+  <li>A node recording, <b>replayed offline</b>, gives the same bearing as the live run (264.7° vs. 264.0° expected), so results are reproducible.</li>
+</ul>
+<p><b>Conclusion:</b> real-time tracking of a moving source works in this setup, within the tested conditions listed in section 6.</p>
+</div>
+
+<h2>1. Setup</h2>
+<p><b>Hardware:</b> 3 nodes (A, B, C), each an ESP32 with 3 INMP441 MEMS microphones in a small triangle (14–15.5 cm × 5–6 cm), streaming audio over USB to its own laptop. Each laptop computes bearings, about 6 per second. The laptop running node C also runs the fusion program: clock sync, triangulation, Kalman tracking and the live map.</p>
+<p><b>Sound source:</b> a speaker playing white noise, pointed at the ceiling, at roughly microphone height.</p>
+<p><b>Software settings used:</b> 12 kHz sampling, 1,000,000 baud, method <code>combined</code> (SRP-PHAT with a GCC-PHAT cross-check), analysis window 0.6 s, update every 0.17 s, tracker <code>ACCEL_STD = 0.4</code> m/s², <code>SIGMA_FLOOR_DEG = 2.5</code>.</p>
+
+<img src="figures/1_layout.png" width="420">
+<p class="cap">Figure 1. Node layout in room coordinates (metres). Squares are the array centres, from which bearings are measured. P1 and P2 are the static test points; the green bar is the taped line for the moving test.</p>
+
+<table>
+<tr><th>Node</th><th>pos (Mic1), m</th><th>array centre, m</th><th>heading</th><th>calibration offsets (samples)</th><th>spread across 4 angles</th><th>calibrated on</th></tr>
+<tr><td>A</td><td>(−0.88, −0.50)</td><td>(−0.79, −0.52)</td><td>0°</td><td>[0, −0.031, −0.320]</td><td>2.52 / 0.23</td><td>3 Nov 2026</td></tr>
+<tr><td>B</td><td>(0.00, −1.71)</td><td>(0.10, −1.73)</td><td>0°</td><td>[0, −0.953, −0.992]</td><td>0.17 / 0.24</td><td>29 Oct 2026</td></tr>
+<tr><td>C</td><td>(0.00, 0.00)</td><td>(0.10, −0.02)</td><td>0°</td><td>[0, −0.484, 0.445]</td><td>0.11 / 0.13</td><td>31 Oct 2026</td></tr>
+</table>
+
+<h2>2. Calibration</h2>
+<p>Each node was calibrated with white noise at 0°, 90°, 180° and 270° around its array centre, about 1 m away. For each mic pair the program compares the measured delay with the delay the geometry predicts. The difference is a timing offset in fractions of a sample, saved in <code>calib.json</code> and removed automatically afterwards. The spread across the four angles checks consistency: a small spread means a pure timing offset.</p>
+<p><b>Debugging found with this process.</b> With its earlier calibration, node A gave bearings that were steady but <b>about 75° wrong</b> (and sometimes about 25° wrong). The fusion program detected this: it reported <i>"inconsistent bearings"</i> and refused to output a position, instead of showing a wrong one. After recalibrating node A, its error at P1 dropped to <b>+3.2°</b>. A's new calibration still shows a large spread (2.52) on one offset, meaning one of the four angles disagreed. A was correct at both test points, so the impact is small, but the spread should be re-checked.</p>
+
+<h2>3. Static tests</h2>
+<p><b>Method:</b> the speaker stood still at a measured point while all three nodes and the fusion program ran (<code>fuse --truth x,y</code>). For every bearing, the program computes the error against the direction to the true point, and prints a per-node summary at the end.</p>
+
+<table>
+<tr><th>Test point</th><th>Node A error</th><th>Node B error</th><th>Node C error</th><th>Fused position error</th></tr>
+<tr><td>P1 (0, −1)</td><td class="good">+3.2° (87 % within 5°)</td><td class="good">−4.4° (92 % within 5°)</td><td class="good">+0.8° (98 % within 5°)</td><td class="good">2–9 cm (typically about 5 cm)</td></tr>
+<tr><td>P2 (−0.3, −1.3)</td><td>about +8° (range +5 to +10)</td><td>about −8° (range −7 to −8)</td><td>about +4° (range +1 to +7)</td><td>about 10–15 cm</td></tr>
+</table>
+<p class="cap">P1 values are the program's end-of-run summary (409, 413 and 477 bearings for A, B and C; spread (IQR) 2.5°, 0.6° and 1.0°). P2 values are read from the live status lines during the stationary part of that run; its end summary is not used because the speaker was moved before the run was stopped.</p>
+
+<img src="figures/2_static_bearing_error.png" width="560">
+<p class="cap">Figure 2. Median bearing error per node at the two static points. The green band is ±5°.</p>
+
+<p><b>Interpretation.</b></p>
+<ul>
+  <li>At P1, all nodes are within ±5° and the position is accurate to a few centimetres.</li>
+  <li>At P2, nodes A and C both point at about (−0.20, −1.23), about 10 cm from the intended spot. Two independent nodes agreeing like that suggests the speaker was really about 10 cm from the measured mark.</li>
+  <li>Node B reads too low at both points (−4.4° and −8°), which indicates a small physical rotation of the board. Setting B's <code>heading_deg</code> to about 5° should correct it (not yet applied in these tests).</li>
+</ul>
+
+<h3>Reproducibility check</h3>
+<p>Node C recorded 95.6 s of raw audio at P1 (<code>--save</code>), with 1 lost chunk of 21 ms that was detected and skipped. Replaying this recording offline through the same processing code gives a median bearing of <b>264.7°</b> (expected 264.0°), with 552 of 559 analysis windows valid. This matches the live run (C error +0.8°).</p>
+<img src="figures/6_nodeC_recording_replay.png" width="620">
+<p class="cap">Figure 3. Node C bearings from the recorded audio, replayed offline. The drop at the end is when the speaker was picked up.</p>
+
+<h2>4. Moving test</h2>
+<p><b>Method:</b> a straight line was taped from (−0.3, 0) to (−0.3, −1.4). The speaker started at (−0.3, 0) and was walked slowly down the line three times; between walks it was carried back quickly to the start. The fusion program logged the track to a CSV file (<code>fuse --log</code>, 182 s, 7278 rows). Accuracy is the distance of each tracked point from the taped line (<code>tools/path_error.py</code>), so no timing equipment is needed.</p>
+
+<table>
+<tr><th>Segment</th><th>Median distance from line</th><th>95 % of points within</th><th>Points within 10 cm</th><th>Walking speed</th></tr>
+<tr><td>Still at start (0–24 s)</td><td class="good">4.9 cm</td><td>8.0 cm</td><td>99 %</td><td>–</td></tr>
+<tr><td>Walk 1 (50–80 s)</td><td class="good">4.2 cm</td><td>12.7 cm</td><td>88 %</td><td>2.9 cm/s</td></tr>
+<tr><td>Walk 2 (103–133 s)</td><td class="good">5.0 cm</td><td>33.2 cm</td><td>78 %</td><td>4.1 cm/s</td></tr>
+<tr><td>Walk 3 (142–176 s)</td><td class="good">6.5 cm</td><td>34.2 cm</td><td>67 %</td><td>4.2 cm/s</td></tr>
+<tr><td><b>Whole run (182 s)</b></td><td><b>5.9 cm</b></td><td>54 cm</td><td>71 %</td><td>–</td></tr>
+</table>
+<p>A confirmed track existed 99 % of the time, and the tracked points covered 100 % of the length of the line.</p>
+
+<img src="figures/3_line_track_map.png" width="440">
+<p class="cap">Figure 4. Tracked positions. Coloured points are the walks (colour = time); grey points are the still and fast-move periods. The tracked points follow the taped line (grey bar) from y = 0 to y = −1.4.</p>
+
+<img src="figures/4_line_time_series.png" width="640">
+<p class="cap">Figure 5. Track over time. y follows each walk smoothly from 0 to −1.4 while x stays near −0.3. The tall spikes match fast moves of the speaker.</p>
+
+<img src="figures/5_line_error_cdf.png" width="500">
+<p class="cap">Figure 6. Error distribution during the three walks. Most points are within 10 cm (dashed line).</p>
+
+<h2>5. Why the large errors happen</h2>
+<ul>
+  <li><b>Fast moves</b> (around 47 s, 100 s and 138 s): the speaker moved about 1.4 m in a second or two, roughly 30 times faster than the walks. Each bearing averages 0.6 s of sound, so it lags and smears during a fast move. The tracker was tuned to be smooth (<code>ACCEL_STD = 0.4</code>), so after a sudden jump it first trails, then overshoots by up to about 0.6 m, and settles within 1–2 s. A shorter window (0.3 s) and <code>ACCEL_STD = 0.8–1.5</code> would make it follow faster, at the cost of more jitter.</li>
+  <li><b>Short glitches while still</b> (around 26 s and 36 s): node A briefly jumped to a different direction. This is most likely a strong reflection or the speaker being bumped. Raising <code>SRP_MIN_COHERENCE</code> to 0.25 rejects such low-confidence bearings.</li>
+  <li><b>Range and geometry:</b> errors grow when the source is more than about 2–2.5 m from the nodes (echoes dominate in a room), or when two rays cross at a small angle. This is why the nodes form a triangle around the test area.</li>
+</ul>
+
+<h2>6. Scope and limitations (what was <i>not</i> yet tested)</h2>
+<ul>
+  <li>Walking speed was only <b>3–4 cm/s</b>. A normal walk (0.3–1 m/s) still has to be tested.</li>
+  <li>Only <b>one straight path</b> inside the node triangle; no circle or turns yet.</li>
+  <li>Only <b>white noise</b> from a speaker pointed upwards. With music and a one-direction speaker, earlier tests were less reliable.</li>
+  <li>One room, three nodes, a test area within about 2 m of every node.</li>
+  <li>Node B's heading tilt (about 5°) is not yet corrected, and node A's calibration spread should be re-checked.</li>
+  <li>The P2 reference position may be off by about 10 cm (see section 3).</li>
+</ul>
+
+<h2>7. Next steps</h2>
+<ol>
+  <li>Set B's <code>heading_deg</code> to about 5° and re-check P1.</li>
+  <li>Repeat the line test at a normal pace (0.3–0.5 m/s), walking back at the same speed, with the faster settings.</li>
+  <li>Circle test (for example centre (−0.1, −0.8), radius 0.4 m) to show changes of direction.</li>
+  <li>Compare <code>--method gcc</code>, <code>srp</code> and <code>combined</code> on the same path.</li>
+  <li>Try speech or music to find where the system stops working.</li>
+</ol>
+
+<h2>8. Files in this folder and how to reproduce</h2>
+<table>
+<tr><th>File</th><th>Content</th></tr>
+<tr><td><code>report.pdf</code> / <code>report.html</code></td><td>This report</td></tr>
+<tr><td><code>line_test_track.csv</code></td><td>Raw track log of the moving test (time, state, x, y, velocity, uncertainty, snapshot fix)</td></tr>
+<tr><td><code>line_stats.json</code></td><td>Computed statistics of the moving test</td></tr>
+<tr><td><code>config_snapshot.txt</code></td><td>Node geometry, settings and calibration values used</td></tr>
+<tr><td><code>figures/*.png</code></td><td>All figures in this report</td></tr>
+</table>
+<p>Commands (run inside <code>Code/Testing_week7</code>):</p>
+<p><code>uv run locate.py fuse --nodes A,B,C --plot --truth 0.0,-1.0</code> (static test; Ctrl-C prints the per-node summary)<br>
+<code>uv run locate.py fuse --nodes A,B,C --plot --log line1.csv</code> (moving test log)<br>
+<code>uv run --with-requirements requirements.txt python tools/path_error.py line1.csv --line -0.3,0.0,-0.3,-1.4 --plot</code> (scoring)<br>
+<code>uv run locate.py node --name C --replay test1_C_C_20261103_001241_all.wav --plot</code> (offline replay of the recording)</p>
+
+</body>
+</html>
