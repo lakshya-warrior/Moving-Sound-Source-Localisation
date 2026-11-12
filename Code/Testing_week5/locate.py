@@ -5,7 +5,7 @@ N nodes x 3 mics -> 2-D sound source position.
 
 NODE  (one per ESP32; every flag below can be combined with --plot)
   uv run locate.py node --name A --port /dev/cu.usbserial-110 --baud 1000000 --send 10.0.0.5:5005
-  uv run locate.py node --name A --port /dev/cu.usbserial-110 --plot   
+  uv run locate.py node --name B --port /dev/cu.usbserial-110 --plot   
   uv run locate.py node --name C --port /dev/cu.usbserial-110 --plot               # live 4-panel view
   uv run locate.py node --name A --port COM5 --plot --diag           # + print diagnostics
   uv run locate.py node --name A --port /dev/cu.usbserial-110 --calib 90 --plot --diag  # calibration + wiring test
@@ -43,7 +43,7 @@ NODES = {
     "A": dict(pos=(0.0, 0.0), heading_deg=0.0,
               mics=[(0.00, 0.00), (0.14, 0.00), (0.14, -0.054)], cal=[0, 0, 0]),
     "B": dict(pos=(-1.80, 3.0), heading_deg=0.0,
-              mics=[(0.00, 0.00), (0.1545, 0.00), (0.1545, -0.063)], cal=[0, 6, 5]),
+              mics=[(0.00, 0.00), (0.1545, 0.00), (0.1545, -0.063)], cal=[0, 0, 0]),
     "C": dict(pos=(1.2, 3.00), heading_deg=0.0,
               mics=[(0.00, 0.00), (0.1545, 0.00), (0.1545, -0.063)], cal=[0, -1, 0]),
 }
