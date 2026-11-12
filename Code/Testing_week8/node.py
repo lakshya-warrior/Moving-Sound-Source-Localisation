@@ -43,9 +43,17 @@ def open_serial(port, baud, timeout=0.05):
     def _open(b):
         ser = serial.Serial()
         ser.port, ser.baudrate, ser.timeout, ser.write_timeout = port, b, timeout, 0.5
-        ser.dtr = False
+        # The ESP32 auto-reset circuit pulls EN low only while RTS is asserted and DTR is not.
+        # The OS asserts both on open; pyserial then applies DTR first and RTS second, so asking
+        # for both low passes through exactly that state and resets the board (seen on the lab's
+        # adapters).  Drop RTS first, then DTR: (1,1) -> (1,0) -> (0,0) never touches it.
+        ser.dtr = True
         ser.rts = False
         ser.open()
+        try:
+            ser.dtr = False
+        except (OSError, serial.SerialException):   # pseudo-terminals have no modem lines
+            pass
         return ser
 
     try:

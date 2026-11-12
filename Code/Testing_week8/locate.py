@@ -313,6 +313,7 @@ def run_calibration(a, cfg, q, src, stop):
                  known=angles[-1])
         viz.plt.ioff()
         viz.plt.show()
+    return cal
 
 
 def run_node(a):
@@ -333,8 +334,15 @@ def run_node(a):
     net = rec = None
     try:
         if a.calib is not None:
-            run_calibration(a, cfg, q, src, stop)
-            return
+            cal = run_calibration(a, cfg, q, src, stop)
+            if not a.run:
+                return
+            # keep going in the SAME process: the port is not re-opened, so the board cannot
+            # reboot between this calibration and the run that uses it
+            cfg = dict(cfg, cal=cal)
+            while not q.empty():
+                q.get_nowait()
+            print(f"\nnode {a.name}: running with the calibration just measured, cal {cal}")
         if a.send:
             net = node.NetClient(a.name, a.send, stop)
             net.start()
@@ -844,6 +852,8 @@ def main(argv=None):
     n.add_argument("--calib", metavar="DEG[,DEG..]", help="calibrate with a source at these node-local angles")
     n.add_argument("--secs", type=pos_float, default=5.0, help="seconds recorded per calibration angle")
     n.add_argument("--int-cal", action="store_true", help="round calibration offsets to whole samples")
+    n.add_argument("--run", action="store_true",
+                   help="with --calib: keep running as a node afterwards without re-opening the port")
     n.add_argument("--dry-run", action="store_true", help="calibrate but do not write calib.json")
     n.add_argument("--yes", action="store_true", help="single-angle calibration starts without Enter")
     n.add_argument("--no-calib", action="store_true", help="ignore calib.json")

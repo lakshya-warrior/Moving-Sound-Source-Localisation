@@ -59,16 +59,16 @@ GCC_MAX_RESID = 0.6       # GCC-LS fit residual (samples) above this -> GCC inco
 
 # ------------------------------- room / geometry -----------------------------------
 # Room rectangle (world metres) used for plot limits, sanity checks and the simulator walls.
-ROOM = dict(xmin=-2.3, xmax=4.8, ymin=-3.0, ymax=1.5)
+ROOM = dict(xmin=-4.3, xmax=4.8, ymin=-4.0, ymax=4.5)
 ROOM_MARGIN = 0.75    # fixes further than this outside ROOM are rejected
 
 # EDIT THIS: node origin (world), heading and mic positions in the node frame (metres).
 NODES = {
-    "A": dict(pos=(1.17, -2.066), heading_deg=0.0,
+    "A": dict(pos=(0.0, 0.0), heading_deg=0.0,
               mics=[(0.00, 0.00), (0.14, 0.00), (0.14, -0.054)], cal=[0.0, 0.0, 0.0]),
-    "B": dict(pos=(0.0, 0.0), heading_deg=0.0,
+    "B": dict(pos=(-0.3, 1.8), heading_deg=0.0,
               mics=[(0.00, 0.00), (0.1545, 0.00), (0.1545, -0.063)], cal=[0.0, 0.0, 0.0]),
-    "C": dict(pos=(2.125, 0.0), heading_deg=0.0,
+    "C": dict(pos=(1.8, 0.9), heading_deg=0.0,
               mics=[(0.00, 0.00), (0.1545, 0.00), (0.1545, -0.063)], cal=[0.0, 0.0, 0.0]),
 }
 CALIB_FILE = "calib.json"   # written by `locate.py node --calib`; overrides NODES[*]["cal"]
