@@ -31,13 +31,28 @@ def log(name, msg):
 # ------------------------------------------------------------------ acquisition
 def open_serial(port, baud, timeout=0.05):
     """pyserial open.  Pseudo-terminals (tools/fake_board.py) reject non-standard baud rates on
-    macOS (ENOTTY from IOSSIOSPEED); they ignore the rate anyway, so retry at 115200."""
+    macOS (ENOTTY from IOSSIOSPEED); they ignore the rate anyway, so retry at 115200.
+
+    DTR/RTS are held de-asserted so that opening the port does NOT reset the ESP32.  The I2S0/I2S1
+    sample alignment is fixed at boot and can differ by one sample from one boot to the next
+    (calib.json history: Mic3 offset flips between 0 and -1), so a reset between `--calib` and a
+    normal run silently invalidates the calibration.  Without the reset the calibration stays
+    valid for as long as the board keeps its power."""
     import serial
+
+    def _open(b):
+        ser = serial.Serial()
+        ser.port, ser.baudrate, ser.timeout, ser.write_timeout = port, b, timeout, 0.5
+        ser.dtr = False
+        ser.rts = False
+        ser.open()
+        return ser
+
     try:
-        return serial.Serial(port, baud, timeout=timeout, write_timeout=0.5)
+        return _open(baud)
     except (OSError, serial.SerialException) as e:
         if ("/dev/ttys" in port or "/dev/pts/" in port) and ("25" in str(e) or "ioctl" in str(e)):
-            return serial.Serial(port, 115200, timeout=timeout, write_timeout=0.5)
+            return _open(115200)
         raise
 
 
@@ -56,21 +71,28 @@ class SerialSource(threading.Thread):
         self.board_info = {}
         self.verbose_text = verbose_text
         self.last_frame = None
+        self.booted = False
 
     def command(self, c):
         self.cmds.put(c.encode() if isinstance(c, str) else c)
 
     def _open(self):
         ser = open_serial(self.port, self.baud)
-        # Most ESP32 boards reset when the port opens; give the boot banner time to pass.
-        t_end = time.monotonic() + 2.5
-        while time.monotonic() < t_end and not self.stop.is_set():
+        # The port is opened without a reset, but some USB-UART adapters reset the board anyway:
+        # wait for the boot banner if anything arrives, move on quickly if the line stays silent.
+        self.booted = False
+        t0 = time.monotonic()
+        got = False
+        while time.monotonic() < t0 + 2.5 and not self.stop.is_set():
             data = ser.read(4096)
             if data:
+                got = True
                 self.parser.feed(data)
                 self._lines()
-                if any(l.startswith("#READY") or l.startswith("#INFO") for l in list(self.parser.lines)[-3:]):
+                if self.booted:
                     break
+            elif not got and time.monotonic() > t0 + 0.6:
+                break
         ser.reset_input_buffer()
         self.parser.buf.clear()
         ser.write(b"I")
@@ -80,9 +102,17 @@ class SerialSource(threading.Thread):
     def _lines(self):
         while self.parser.lines:
             l = self.parser.lines.popleft()
+            if l.startswith("#READY"):
+                self.booted = True
             if l.startswith("#INFO"):
                 kv = dict(p.split("=", 1) for p in l.split()[1:] if "=" in p)
                 self.board_info = kv
+                if self.booted and kv.get("i2s_sync") != "1":
+                    self.booted = False
+                    log(self.name_, "WARNING: the board has just REBOOTED. This firmware fixes the Mic3 (I2S1) "
+                                    "alignment at boot and it can change by 1 sample between boots, which shifts "
+                                    "bearings by 10-25 deg. Check a source at a known angle, or re-run "
+                                    "--calib, before trusting this run.")
                 bad = []
                 if kv.get("fs") and int(kv["fs"]) != config.FS:
                     bad.append(f"board fs={kv['fs']} but config.FS={config.FS}")

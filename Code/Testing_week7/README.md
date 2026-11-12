@@ -240,8 +240,12 @@ uv run locate.py node --name A --port /dev/cu.usbserial-110 --calib 0,90,180,270
 - This writes `calib.json` (fractional delays). Use `--int-cal` to round, `--dry-run` to only look.
 - `--diag` adds the week-5 wiring test (all channel permutations, mirroring).
 - A spread above 0.15 samples across angles means the mic coordinates are wrong, not the timing.
-- **Re-calibrate after re-flashing or power-cycling a board.** The I2S0/I2S1 alignment can change
-  per boot. `--diag` warns ("Mic3 looks offset by k samples") when it does.
+- **Re-calibrate after re-flashing, power-cycling or resetting a board.** The I2S0/I2S1 alignment
+  is fixed at boot and changes by one sample between boots (the `calib.json` history shows Mic3
+  flipping between 0 and −1), which shifts bearings by 10–25°. The node now opens the serial port
+  without resetting the board, so a calibration stays valid while the board keeps its power, and
+  it prints a `WARNING: the board has just REBOOTED` line when a reset happened anyway.
+  `--diag` sometimes catches a wrong offset ("Mic3 looks offset by k samples") but not always.
 - `calib.json` must be on the laptop that runs that node (each node applies its own calibration).
 
 ### 3.6 Every session: start the system
