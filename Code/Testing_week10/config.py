@@ -20,9 +20,10 @@ import math
 # These three MUST match mic_node.ino (the firmware reports them and the host checks).
 FS = 12000            # Hz.  12 kHz keeps the 300-4000 Hz analysis band and fits 921600 baud.
 BAUD = 1000000         # 16 kHz needs 2000000 baud (CH340 / CP2102N) - see README "link budget".
-CHUNK = 128           # samples per channel per frame.  Week 10 (Wi-Fi): 128 so one frame (794 bytes)
-                      # fits in ONE Wi-Fi packet (max ~1470 bytes) - 256 would be split in two.
-                      # Must equal CHUNK in mic_node_wifi.ino.
+CHUNK = 384           # samples per channel per frame.  Week 10 Wi-Fi v2: samples are sent as 8-bit
+                      # mu-law, so 384 x 3 mics = 1178-byte frames still fit in ONE Wi-Fi packet
+                      # (max ~1470 bytes): 31 packets/s per board instead of 94 in v1, half the
+                      # bytes.  Must equal CHUNK in mic_node_wifi.ino.
 WIFI_PORT = 6100      # UDP port the ESP32 listens on for "HELLO <name>" from the laptop
 
 TEMP_C = 22.0         # air temperature; speed of sound changes 0.17 %/degC

@@ -48,7 +48,7 @@ def main():
     rng = np.random.default_rng(a.seed)
     sig = sim.emission_signal("noise", a.secs, rng=rng, t_start=start)
     if a.clap_every:
-        t = start + np.arange(len(sig)) / config.FS
+        t = -0.1 + np.arange(len(sig)) / config.FS          # sim.emission_signal: index 0 = scene time -0.1 s
         ph = np.mod(t, a.clap_every)
         sig = sig + np.where(ph < 0.004, 200.0 * np.sin(2 * np.pi * 1500 * ph) * np.exp(-ph / 0.001), 0.0)
     x = sim.render_node(cfg, traj, a.secs, sig, snr_db=a.snr, t0=start,
@@ -61,6 +61,7 @@ def main():
     wall0 = a.origin + start
     host, last_hello, streaming, announced = None, 0.0, False, False
     pend = []                                    # (send time, n, bytes)
+    last_send = 0.0
     lrng = np.random.default_rng(a.seed * 7 + ord(a.name))
     n_chunks, k, cnt = len(x) // config.CHUNK, 0, 0
     while k < n_chunks:
@@ -85,10 +86,11 @@ def main():
         due = wall0 + (k + 1) * config.CHUNK / config.FS
         if now >= due:
             if streaming and host and lrng.random() >= a.loss:
-                fr = protocol.encode_frame(k, x[k * config.CHUNK:(k + 1) * config.CHUNK])
+                fr = protocol.encode_frame(k, x[k * config.CHUNK:(k + 1) * config.CHUNK], mulaw=True)
                 cnt += 1
                 # Wi-Fi delivers one station's packets in order: jitter delays, never reorders
-                t_send = max(now + 0.002 + lrng.exponential(a.jitter_ms / 1000), pend[-1][0] if pend else 0.0)
+                t_send = max(due + 0.002 + lrng.exponential(a.jitter_ms / 1000), last_send)
+                last_send = t_send
                 heapq.heappush(pend, (t_send, cnt, fr))
             k += 1
             continue

@@ -19,9 +19,10 @@
  *   estimated continuously (protocol.SampleClock).  All three boards are mapped onto the SAME
  *   laptop clock, so no clock sync between laptops is needed any more.
  *
- * Wi-Fi budget: 12 kHz x 3 mics x 2 bytes = 72 kB/s per board (~0.6 Mbit/s); a frame of 128
- *   samples is 794 bytes, 94 packets/s.  Three boards ~1.8 Mbit/s: fine for any router or phone
- *   hotspot, if the boards are not too far from it.
+ * Wi-Fi budget (v2): samples go out as 8-bit G.711 mu-law (same bearing accuracy as 16-bit in our
+ *   simulator check), 384 samples per frame = 1178 bytes = ONE packet, 31 packets/s per board,
+ *   36 kB/s.  v1 (16-bit, 128 samples, 94 packets/s) overloaded a phone hotspot with 3 boards:
+ *   on Wi-Fi the cost is mostly per PACKET, so v2 sends 3x fewer packets and half the bytes.
  *
  * Board package: ESP32 Arduino core 2.0.x (legacy driver/i2s.h), as in earlier weeks.
  */
@@ -47,8 +48,8 @@
 
 #define SAMPLE_RATE 12000
 #define GAIN_SHIFT  14
-#define CHUNK       128       // must equal CHUNK in config.py (one frame = one Wi-Fi packet)
-#define QUEUE_CHUNKS 64       // 64 x 10.7 ms = 0.68 s of slack for Wi-Fi hiccups
+#define CHUNK       384       // must equal CHUNK in config.py (one frame = one Wi-Fi packet)
+#define QUEUE_CHUNKS 24       // 24 x 32 ms = 0.77 s of slack for Wi-Fi hiccups
 #define STALL_RESTART 6
 #define LISTEN_PORT 6100      // config.WIFI_PORT
 #define HELLO_TIMEOUT_MS 5000
@@ -61,10 +62,10 @@
 #define SL_SD  33
 
 #define CH          3
-#define PAYLOAD     (CHUNK * CH * 2)
+#define PAYLOAD     (CHUNK * CH)          // 1 byte per sample (mu-law)
 #define HDR_BYTES   24
 #define FRAME_BYTES (HDR_BYTES + PAYLOAD + 2)
-#define PROTO_VER   2
+#define PROTO_VER   3                     // 3 = mu-law payload (protocol.VERSION_MULAW)
 
 #define F_I2S_ERR 1
 #define F_DROPPED 2
@@ -100,6 +101,19 @@ static uint32_t lastHello = 0;
 static uint32_t sendFails = 0;
 static bool announced = false;          // "#READY" goes out once per boot, on the first HELLO
 static uint32_t lastWifiTry = 0;
+
+// G.711 mu-law: 16-bit sample -> 8 bits (protocol.mulaw_encode does the same in Python)
+static inline uint8_t mulaw(int16_t s) {
+  int32_t x = s;
+  uint8_t sign = 0;
+  if (x < 0) { x = -x; sign = 0x80; }
+  if (x > 32635) x = 32635;
+  x += 0x84;
+  int exp = 7;
+  for (int32_t mask = 0x4000; (x & mask) == 0 && exp > 0; mask >>= 1) exp--;
+  uint8_t mant = (uint8_t)((x >> (exp + 3)) & 0x0F);
+  return (uint8_t)~(sign | (exp << 4) | mant);
+}
 
 static inline int16_t cvt(int32_t v, bool *clip) {
   int32_t s = v >> GAIN_SHIFT;
@@ -283,7 +297,7 @@ static void send_chunk(const Chunk &c) {
   memcpy(p + 12, &c.seq, 4);
   memcpy(p + 16, &drop, 4);
   memcpy(p + 20, &c.t_us, 4);
-  memcpy(p + HDR_BYTES, c.d, PAYLOAD);
+  for (int i = 0; i < CHUNK * CH; i++) p[HDR_BYTES + i] = mulaw(c.d[i]);
   uint16_t crc = crc16(p + 4, HDR_BYTES - 4 + PAYLOAD);
   memcpy(p + HDR_BYTES + PAYLOAD, &crc, 2);
   udp.beginPacket(host, hostPort);

@@ -7,7 +7,7 @@ Week 10: does the Wi-Fi link work?  Run this FIRST, on the one laptop, with the 
   uv run wifi_check.py --nodes A,B,C --clap          # + time-sync test: clap near the nodes
 
 It reports per board:
-  packets/s     should be 12000/128 = 93.75
+  packets/s     should be 12000/384 = 31.25 (v2: mu-law, 384 samples per packet)
   loss          chunks missing (seq gaps): want < 1 %
   delay jitter  how much later than the fastest packet a packet arrives (ms): p95 want < 50 ms
                 (the DSP does not care; only the clock estimate and real-time latency do)

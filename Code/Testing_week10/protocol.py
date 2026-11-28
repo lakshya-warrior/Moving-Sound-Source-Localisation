@@ -33,7 +33,8 @@ import numpy as np
 import config
 
 MAGIC = b"\xDE\xAD\xBE\xEF"
-VERSION = 2
+VERSION = 2               # 16-bit samples (USB firmware)
+VERSION_MULAW = 3         # week 10 Wi-Fi v2: 8-bit G.711 mu-law samples, same header
 HDR = struct.Struct("<BBHHHIII")          # version .. t_us (20 bytes after the magic)
 HDR_LEN = 4 + HDR.size                    # 24
 F_I2S_ERR, F_DROPPED, F_CLIP, F_PATTERN = 1, 2, 4, 8
@@ -44,15 +45,40 @@ def crc16(data):
     return binascii.crc_hqx(data, 0)       # CRC-16/XMODEM, same as the firmware
 
 
-def frame_len(n, ch=3):
-    return HDR_LEN + n * ch * 2 + 2
+def frame_len(n, ch=3, ver=VERSION):
+    return HDR_LEN + n * ch * (1 if ver == VERSION_MULAW else 2) + 2
 
 
-def encode_frame(seq, samples, fs=config.FS, flags=0, dropped=0, t_us=0):
+# ---- G.711 mu-law (week 10): 8 bits per sample, same bearing accuracy as 16-bit in our tests ----
+_MU_BIAS, _MU_CLIP = 0x84, 32635
+
+
+def mulaw_encode(x):
+    x = np.clip(np.asarray(x, np.int32), -32768, 32767)
+    sign = (x < 0).astype(np.int32)
+    m = np.minimum(np.abs(x), _MU_CLIP) + _MU_BIAS
+    exp = np.clip(np.floor(np.log2(m)).astype(np.int32) - 7, 0, 7)
+    mant = (m >> (exp + 3)) & 0x0F
+    return ((~((sign << 7) | (exp << 4) | mant)) & 0xFF).astype(np.uint8)
+
+
+def _mulaw_table():
+    u = (~np.arange(256, dtype=np.int32)) & 0xFF
+    sign, exp, mant = u & 0x80, (u >> 4) & 7, u & 0x0F
+    m = (((mant << 3) + _MU_BIAS) << exp) - _MU_BIAS
+    return np.where(sign, -m, m).astype(np.float32)
+
+
+MULAW_DECODE = _mulaw_table()
+
+
+def encode_frame(seq, samples, fs=config.FS, flags=0, dropped=0, t_us=0, mulaw=False):
     """samples (n, ch) int16 -> bytes. Used by tests and the simulator."""
     samples = np.asarray(samples, dtype="<i2")
     n, ch = samples.shape
-    body = HDR.pack(VERSION, ch, n, fs, flags, seq & 0xFFFFFFFF, dropped, t_us & 0xFFFFFFFF) + samples.tobytes()
+    payload = mulaw_encode(samples).tobytes() if mulaw else samples.tobytes()
+    body = HDR.pack(VERSION_MULAW if mulaw else VERSION, ch, n, fs, flags, seq & 0xFFFFFFFF, dropped,
+                    t_us & 0xFFFFFFFF) + payload
     return MAGIC + body + struct.pack("<H", crc16(body))
 
 
@@ -115,11 +141,11 @@ class FrameParser:
             if len(buf) < HDR_LEN:
                 break
             ver, ch, n, fs, flags, seq, dropped, t_us = HDR.unpack_from(buf, 4)
-            if ver != VERSION or ch != self.channels or not (1 <= n <= MAX_N) or not (4000 <= fs <= 96000):
+            if ver not in (VERSION, VERSION_MULAW) or ch != self.channels or not (1 <= n <= MAX_N) or not (4000 <= fs <= 96000):
                 self.stats["bad_hdr"] += 1
                 del buf[:1]                                # false magic: resync one byte later
                 continue
-            L = frame_len(n, ch)
+            L = frame_len(n, ch, ver)
             if len(buf) < L:
                 break
             body = bytes(buf[4:L - 2])
@@ -130,8 +156,11 @@ class FrameParser:
                 continue
             if self.fs_expected and fs != self.fs_expected:
                 self.stats["fs_mismatch"] += 1
-            x = np.frombuffer(body, dtype="<i2", offset=HDR.size, count=n * ch).reshape(n, ch)
-            out.append(Frame(seq, fs, flags, dropped, t_us, x.astype(np.float32), t_host))
+            if ver == VERSION_MULAW:
+                x = MULAW_DECODE[np.frombuffer(body, dtype=np.uint8, offset=HDR.size, count=n * ch)].reshape(n, ch)
+            else:
+                x = np.frombuffer(body, dtype="<i2", offset=HDR.size, count=n * ch).reshape(n, ch).astype(np.float32)
+            out.append(Frame(seq, fs, flags, dropped, t_us, x, t_host))
             self.stats["frames"] += 1
             del buf[:L]
         return out
