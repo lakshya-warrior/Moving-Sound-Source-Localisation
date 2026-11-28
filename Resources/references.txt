@@ -1,0 +1,145 @@
+REFERENCES - ESW project: acoustic source localisation with 3-microphone ESP32 nodes
+================================================================================
+Format: [n] Author(s), title, venue, year.  Link (where we have a stable one).
+         Used for: what in our code / report depends on it.
+
+Note on sources: these are the standard published sources behind the methods we implemented.
+They were selected from the textbook literature, not from a web search; DOIs/links are given only
+where we are confident they are correct.  Check a link before quoting it in a formal document.
+
+
+1. DIRECTION OF ARRIVAL (DOA) ALGORITHMS
+---------------------------------------
+[1] C. H. Knapp and G. C. Carter, "The generalized correlation method for estimation of time
+    delay," IEEE Transactions on Acoustics, Speech, and Signal Processing, vol. 24, no. 4,
+    pp. 320-327, 1976.  https://doi.org/10.1109/TASSP.1976.1162830
+    Used for: GCC-PHAT (phase transform weighting) in dsp.py: ArrayModel.phat, gcc_curves,
+    gcc_lags; the per-pair delays and the least-squares direction fit.
+
+[2] J. H. DiBiase, "A High-Accuracy, Low-Latency Technique for Talker Localization in
+    Reverberant Environments Using Microphone Arrays," PhD thesis, Brown University, 2000.
+    Used for: SRP-PHAT (steered response power) in dsp.py: ArrayModel.srp, srp_peak; why SRP is
+    more robust than independent pair delays in reverberant rooms.
+
+[3] J. H. DiBiase, H. F. Silverman and M. S. Brandstein, "Robust localization in reverberant
+    rooms," in M. Brandstein and D. Ward (eds.), Microphone Arrays: Signal Processing Techniques
+    and Applications, Springer, 2001, pp. 157-180.
+    Used for: combining SRP with PHAT weighting; comparison of GCC and SRP.
+
+[4] M. Brandstein and D. Ward (eds.), Microphone Arrays: Signal Processing Techniques and
+    Applications, Springer, 2001.
+    Used for: array geometry, far-field (plane-wave) model, spatial aliasing and mic spacing
+    discussion in the report (Q&A "why do the mics need spacing").
+
+[5] J. Benesty, J. Chen and Y. Huang, Microphone Array Signal Processing, Springer, 2008.
+    Used for: coherence-based (ML-like) frequency weighting (dsp.StreamingDOA._weights) and
+    the relation between time-delay precision and angular error.
+
+[6] H. L. Van Trees, Optimum Array Processing (Detection, Estimation, and Modulation Theory,
+    Part IV), Wiley, 2002.
+    Used for: spatial aliasing limit d < lambda/2 and the 1/d scaling of angular error.
+
+
+2. TRACKING AND FUSION
+----------------------
+[7] R. E. Kalman, "A new approach to linear filtering and prediction problems," Journal of Basic
+    Engineering, vol. 82, no. 1, pp. 35-45, 1960.  https://doi.org/10.1115/1.3662552
+    Used for: the Kalman filter tracker in fusion.py (Tracker).
+
+[8] Y. Bar-Shalom, X. R. Li and T. Kirubarajan, Estimation with Applications to Tracking and
+    Navigation, Wiley, 2001.
+    Used for: constant-velocity motion model with white-acceleration process noise, extended
+    (bearing-only) measurement update, chi-square innovation gating (CHI2_GATE), manoeuvre
+    detection from the normalised innovation, out-of-sequence measurement handling (OOSM_S).
+
+[9] Weighted least-squares intersection of bearing lines (triangulation), as in [8], ch. on
+    bearings-only localisation.
+    Used for: fusion._solve / triangulate (snapshot fix, outlier rejection with 3+ nodes).
+
+
+3. SIMULATION
+-------------
+[10] J. B. Allen and D. A. Berkley, "Image method for efficiently simulating small-room
+     acoustics," Journal of the Acoustical Society of America, vol. 65, no. 4, pp. 943-950,
+     1979.  https://doi.org/10.1121/1.382599
+     Used for: wall reflections (image sources) in sim.py, used by `locate.py sim` and the
+     benchmark.
+
+[11] T. I. Laakso, V. Valimaki, M. Karjalainen and U. K. Laine, "Splitting the unit delay:
+     tools for fractional delay filter design," IEEE Signal Processing Magazine, vol. 13, no. 1,
+     pp. 30-60, 1996.
+     Used for: windowed-sinc fractional delays in sim.py (sub-sample arrival times).
+
+
+4. TIME SYNCHRONISATION AND LINKS
+---------------------------------
+[12] D. L. Mills, "Internet time synchronization: the Network Time Protocol," IEEE Transactions
+     on Communications, vol. 39, no. 10, pp. 1482-1493, 1991.
+     Used for: the NTP-style ping/pong clock offset estimate (protocol.ClockSync: minimum
+     round-trip sample wins, error bounded by rtt/2).
+
+[13] CRC-16/XMODEM (CCITT polynomial 0x1021, initial value 0).  Python implementation:
+     binascii.crc_hqx, https://docs.python.org/3/library/binascii.html
+     Used for: the serial frame checksum (protocol.py, mic_node.ino).
+
+
+5. SECURITY (week 9)
+--------------------
+[14] H. Krawczyk, M. Bellare and R. Canetti, "HMAC: Keyed-Hashing for Message Authentication,"
+     RFC 2104, IETF, 1997.  https://www.rfc-editor.org/rfc/rfc2104
+     Used for: signing every UDP message (security.sign / unwrap).
+
+[15] NIST, "Secure Hash Standard (SHS)," FIPS PUB 180-4, 2015.
+     https://doi.org/10.6028/NIST.FIPS.180-4
+     Used for: SHA-256 inside HMAC.
+
+[16] OWASP Secure Headers Project.  https://owasp.org/www-project-secure-headers/
+     Used for: the HTTP security headers of the dashboard (Content-Security-Policy,
+     X-Frame-Options, X-Content-Type-Options, Referrer-Policy).
+
+[17] Python documentation: hmac (compare_digest for constant-time comparison) and secrets
+     (key and token generation).  https://docs.python.org/3/library/hmac.html ,
+     https://docs.python.org/3/library/secrets.html
+     Used for: security.py.
+
+
+6. HARDWARE
+-----------
+[18] TDK InvenSense, INMP441 Omnidirectional Microphone with Bottom Port and I2S Digital Output,
+     product datasheet.  https://invensense.tdk.com/products/digital/inmp441/
+     Used for: I2S format (24-bit in 32-bit slots, left/right channel select), wiring, self-noise.
+
+[19] Espressif Systems, ESP32 Technical Reference Manual (I2S chapter).
+     https://www.espressif.com/sites/default/files/documentation/esp32_technical_reference_manual_en.pdf
+     Used for: running I2S0 as master and I2S1 as slave on one clock (sample-locked Mic3), GPIO
+     matrix routing without jumpers (NODE_HAS_JUMPER 0).
+
+[20] Espressif Systems, ESP-IDF Programming Guide, I2S driver (legacy driver/i2s.h, v4.4).
+     https://docs.espressif.com/projects/esp-idf/en/v4.4/esp32/api-reference/peripherals/i2s.html
+     Used for: i2s_driver_install / i2s_start / i2s_stop in mic_node.ino.
+
+
+7. SOFTWARE LIBRARIES
+---------------------
+[21] C. R. Harris et al., "Array programming with NumPy," Nature, vol. 585, pp. 357-362, 2020.
+     https://doi.org/10.1038/s41586-020-2649-2
+     Used for: all signal processing on the laptops.
+
+[22] J. D. Hunter, "Matplotlib: A 2D graphics environment," Computing in Science & Engineering,
+     vol. 9, no. 3, pp. 90-95, 2007.  https://doi.org/10.1109/MCSE.2007.55
+     Used for: plots (viz.py) and the figures in the accuracy reports (accuracy.py).
+
+[23] pySerial documentation.  https://pyserial.readthedocs.io/
+     Used for: the USB serial link and the DTR/RTS handling that avoids resetting the ESP32.
+
+[24] Python standard library http.server.  https://docs.python.org/3/library/http.server.html
+     Used for: the web dashboard (web.py); the page itself uses no external libraries.
+
+
+8. AI USAGE (transparency, as required by Resources/README.md)
+--------------------------------------------------------------
+[25] Claude (Anthropic), used through Claude Code during weeks 7-9 for: reviewing the week 7 code
+     and finding the per-boot I2S channel offset; writing the week 8/9 dashboard, the accuracy
+     test (accuracy.py), the security module and their tests; analysing test results
+     (error-cause fits); drafting documentation and this reference list.  All results were
+     checked by running the tests, the simulator and the hardware experiments.

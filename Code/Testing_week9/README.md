@@ -1,105 +1,85 @@
-# Week 9: PCB solder test
+# Week 9: full dashboard, algorithm pages, web accuracy test, report, security
 
-One sketch, `solder_test/solder_test.ino`. Flash it on the ESP32 that sits on the PCB, open the
-Serial Monitor, and it tells you which mics work and which joints are bad. Nothing to configure and
-no Python needed. It works with one mic soldered, and again later with two or three.
+Same localisation system as week 8 (week 8 is unchanged). New this week:
 
-Pins are the same as every earlier week:
+- **A cleaner website** with an olive / off-white light theme and a dark theme (toggle top right).
+- **Nodes page:** click a node to see its live SRP-PHAT power by direction, the GCC-PHAT
+  correlation of each mic pair, its bearing per algorithm, mic levels and the calibration it uses.
+- **Algorithms page:** GCC-PHAT, SRP-PHAT, Combined and the Kalman tracker side by side, each with
+  its own fix, map and statistics, plus a page per algorithm.
+- **Test page:** the accuracy test from `accuracy.py`, run from the browser (Go / Arrived / Redo /
+  Skip / Finish), with a map showing where to stand.
+- **Results page:** every saved test: true vs calculated positions, per-point table (untick a
+  point to leave it out), error per point, error distribution, range vs distance with the
+  boundary per direction, bearing error per node, and the likely cause of the error per node.
+- **Report page:** one printable document with everything (system, setup, accuracy, range, error
+  causes, algorithms, security, Q&A, limitations, references). Print → Save as PDF.
+- **Security:** signed node → fuse messages, replay and flood protection, a dashboard access
+  token, browser security headers. See [SECURITY.md](SECURITY.md).
 
-| Mic  | SCK | WS | SD | Slot  |
-|------|-----|----|----|-------|
-| Mic1 | 14  | 25 | 32 | right |
-| Mic2 | 14  | 25 | 32 | left  |
-| Mic3 | 26  | 27 | 33 | right |
+The PCB solder test from earlier this week is in [SOLDER_TEST.md](SOLDER_TEST.md) and `solder_test/`.
 
-## Step 0: before you plug in USB (multimeter, 1 minute)
+## Run it
 
-1. Continuity mode, board unpowered. Probe **3V3 to GND**. It must NOT beep. If it beeps there is
-   a short on the power rails: do not plug it in, find the bridge first.
-2. Probe mic **VDD pad to ESP32 3V3 pin** and mic **GND pad to ESP32 GND pin**. Both must beep.
+All laptops: pull, then work in `Testing_week9`. Copy your `config.py` (positions, `mics`) and
+your `calib.json` from week 8 if you changed them there after this folder was made.
 
-The sketch cannot check power for you, so do not skip this.
+**Once:** create the shared key on one laptop and copy `secret.key` to every laptop's
+`Testing_week9` (USB / AirDrop):
 
-## Step 1: flash
-
-1. Open `Testing_week9/solder_test/solder_test.ino` in the Arduino IDE.
-2. Tools > Board: the same ESP32 board you use for `mic_node.ino` (ESP32 core 2.0.x).
-3. Tools > Port: the board's port. Click Upload.
-
-## Step 2: read the report
-
-1. Open Tools > Serial Monitor and set the baud rate to **115200**.
-2. Keep the room quiet for 3 seconds. If nothing appears, press the **EN** button on the ESP32.
-
-You get three blocks:
-
-```
----- 1. PIN TEST (no clocks running) ----
-  ok     clock link 14->26 and 25->27 is present.
-         -> in mic_node.ino use  #define NODE_HAS_JUMPER 1
-  ok     no shorts to GND/3V3 and no bridges between the 6 signal pins.
-
----- 2. MIC TEST (clocks running, keep the room quiet for 3 s) ----
-  empty  Mic1  (SD=32, right slot)  no mic is driving this slot
-  LIVE   Mic2  (SD=32, left slot)  working mic, quiet level 888
-  empty  Mic3  (SD=33, right slot)  no mic is driving this slot
-
----- RESULT ----
-  Working mics found: Mic2
-  No faults found. If the list above is exactly the mics you have soldered: PASS.
+```bash
+uv run locate.py keygen
 ```
 
-**Pass** means: no line starts with `FAIL`, and "Working mics found" lists exactly the mics you
-have soldered so far. With one mic soldered you expect one `LIVE` and two `empty`.
+**Fuse laptop:**
 
-## Step 3: tap test
-
-After the report the monitor keeps printing a level bar per mic, four times a second:
-
-```
-Mic1 empty        | Mic2 [###.............]     965 tap me  | Mic3 empty
-Mic1 empty        | Mic2 [###########.....]   64652 heard   | Mic3 empty
->>> TAP TEST PASSED: every working mic has picked up sound. <<<
+```bash
+uv run locate.py fuse --nodes A,B,C --web
 ```
 
-Tap the mic lightly or clap next to it. The bar must jump and `tap me` must change to `heard`.
-This proves the mic is really picking up sound, not just sending noise. With more than one mic,
-tap each one and check that the right name reacts the most; that tells you they are not swapped.
+Open http://localhost:8000. Other laptops and phones use the `?token=` link it prints.
 
-Send `r` in the Serial Monitor (or press EN) to run everything again after you fix a joint.
+**Each node laptop** (speaker at 90°, 1.5–2 m, for the first 5 s):
 
-## What the messages mean
+```bash
+uv run locate.py node --name A --port /dev/cu.usbserial-110 --calib 90 --int-cal --secs 5 --run --send <fuse-IP>:5005
+```
 
-| You see | What to do |
-|---|---|
-| Nothing at all in the monitor | Baud not 115200, wrong port, or the ESP32 is not powered / not seated. |
-| Your soldered mic shows `empty` | The mic is not driving the line. Reflow its 6 joints: VDD, GND, SCK, WS, SD, L/R. Most often VDD, GND or SD. |
-| Mic shows up under the **other** name on the same SD line (Mic1 instead of Mic2) | L/R pin is tied to the wrong level. |
-| `FAIL a mic on SD=33 answers in the LEFT slot` | Same thing for Mic3: its L/R pin is at the wrong level. |
-| `FAIL ... data line stuck at 0` | SD shorted to GND or bridged to the pad next to it. |
-| `FAIL ... data line stuck at 1` | SD shorted to 3V3 / VDD. |
-| `FAIL ... the line reads a constant value` | No mic on that SD line is sending audio and the line is not floating cleanly either. Reflow SD first, then VDD and GND. |
-| `FAIL ... full-scale garbage` | SD bridged to SCK or WS, or two mics on one SD line with the same L/R level. |
-| `FAIL X is shorted to GND / 3V3` | That clock pin has a solder bridge to a power pad. |
-| `FAIL X and Y are connected together` | Solder bridge between those two signal pins. |
-| `FAIL only one clock link is connected` | One of the 14->26 / 25->27 links is open. Resolder it. |
-| `FAIL I2S1 gets no clock` | Pins 26/27 are not getting the clock, so Mic3 cannot work. Check those two pins. |
-| `note no link 14->26 / 25->27` | Not a fault unless your PCB is meant to have those links. Use `NODE_HAS_JUMPER 0` in `mic_node.ino`. |
-| `note SD ... reads as tied to ...` | Only a hint. Trust the MIC TEST lines below it. |
-| `LIVE` but never `heard` | Mic is alive electrically but deaf: sound hole blocked by flux/solder, or mic mounted upside down. |
+Both sides print `network: signed with HMAC-SHA256, key id xxxxxxxx`; the ids must match.
 
-## Step 4: when it passes
+**No hardware:**
 
-1. Note the `NODE_HAS_JUMPER` value the report printed.
-2. Flash `Testing_week8/mic_node/mic_node.ino` with that value.
-3. Check the fast link from `Testing_week8`:
-   ```bash
-   uv run locate.py link-test --port /dev/cu.usbserial-XXXX
-   ```
-4. Repeat steps 1 to 3 of this page each time you solder another mic.
+```bash
+uv run locate.py sim --traj circle --center 1.2,0.9 --size 0.5 --speed 0.25 --secs 300 --web
+```
 
-## Limits
+## Messages (protocol v3)
 
-- It tests the six signal pins and the mics, not the power rails (Step 0 does that).
-- It was checked on the laptop against a simulated board with ten fault cases, not yet on the
-  real PCB. If a result looks wrong on real hardware, copy the full Serial Monitor text.
+Nodes and the fuse laptop must both run week 9 (`MSG_VERSION = 3`).
+
+- `meas` (about 6 per second): as week 8, plus `alg` = the GCC-PHAT and SRP-PHAT result separately
+  (`[bearing, sigma, ok, quality]`, node-local degrees).
+- `diag` (2 per second): the SRP curve (360 values), the three GCC curves, measured and expected
+  pair delays, mic levels and the node's calibration. Used only by the dashboard.
+
+## Accuracy tests and results
+
+- Saved tests live in `runs/` (the two tests from 15 Nov are already there).
+- The terminal version still works: `uv run accuracy.py ...` (it writes into the current folder;
+  move the folder into `runs/` to see it on the website).
+- Error-cause analysis (`accuracy.cause_analysis`) fits each node's bearing errors with three
+  models: rotation (same error everywhere), position (grows close to the node) and calibration
+  (changes sign with direction).
+
+## Tests
+
+```bash
+uv run --with pytest python -m pytest -q
+```
+
+```bash
+uv run python tools/integration_test.py --secs 15 --traj static
+```
+
+82 unit tests (7 new in `tests/test_security.py`). The integration test passes unsigned and
+with a key (`ESW_KEY=<hex> uv run python tools/integration_test.py ...`).

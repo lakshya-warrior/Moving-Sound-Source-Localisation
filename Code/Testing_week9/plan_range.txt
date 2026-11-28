@@ -1,0 +1,31 @@
+# Range test: points OUTSIDE the node triangle, going further out in four directions.
+# Numbers are tile corners (30 cm tiles), for nodes with Mic1 at tiles A(0,0), B(3,7), C(7,3).
+# Delete the lines that do not fit in your room (a wall or furniture in the way).
+#
+#   uv run accuracy.py --plan plan_range.txt
+
+# reference point inside the triangle
+point centre  4  3
+
+# out through the side between B and C
+point BC1     6  6
+point BC2     8  8
+point BC3    10 10
+point BC4    12 12
+
+# out through the side between A and C
+point AC1     5 -1
+point AC2     6 -3
+point AC3     7 -5
+point AC4     8 -7
+
+# out through the side between A and B
+point AB1    -1  5
+point AB2    -3  6
+point AB3    -5  7
+point AB4    -7  8
+
+# straight out behind node A
+point A1     -2 -2
+point A2     -4 -4
+point A3     -6 -6
