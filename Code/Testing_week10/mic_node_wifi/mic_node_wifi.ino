@@ -49,7 +49,11 @@
 #define SAMPLE_RATE 12000
 #define GAIN_SHIFT  14
 #define CHUNK       384       // must equal CHUNK in config.py (one frame = one Wi-Fi packet)
-#define QUEUE_CHUNKS 24       // 24 x 32 ms = 0.77 s of slack for Wi-Fi hiccups
+#define QUEUE_CHUNKS 24       // 24 x 32 ms = 0.77 s of slack for Wi-Fi hiccups (28 KB: chunks are
+                              // stored already mu-law encoded, 1 byte per sample)
+#define DMA_BUF_LEN  128      // I2S DMA buffers stay small and independent of CHUNK: 12 x 128 frames
+#define DMA_BUF_COUNT 12      // = 12 KB per port.  (v2 first used 16 x 384 = 48 KB per port, which
+                              // with Wi-Fi running left no DMA memory: "Error malloc dma buffer")
 #define STALL_RESTART 6
 #define LISTEN_PORT 6100      // config.WIFI_PORT
 #define HELLO_TIMEOUT_MS 5000
@@ -76,7 +80,7 @@ struct Chunk {
   uint32_t seq;
   uint32_t t_us;
   uint16_t flags;
-  int16_t  d[CHUNK * CH];
+  uint8_t  d[CHUNK * CH];              // mu-law
 };
 
 static int32_t raw0[CHUNK * 2];
@@ -113,6 +117,11 @@ static inline uint8_t mulaw(int16_t s) {
   for (int32_t mask = 0x4000; (x & mask) == 0 && exp > 0; mask >>= 1) exp--;
   uint8_t mant = (uint8_t)((x >> (exp + 3)) & 0x0F);
   return (uint8_t)~(sign | (exp << 4) | mant);
+}
+
+// stop with a clear message instead of a reboot loop
+static void halt(const char *msg) {
+  for (;;) { Serial.println(msg); delay(2000); }
 }
 
 static inline int16_t cvt(int32_t v, bool *clip) {
@@ -176,7 +185,7 @@ static void reader_task(void *) {
         b = cvt(raw0[2 * i],     &clip);   // Mic2
         c = cvt(raw1[2 * i + 1], &clip);   // Mic3
       }
-      rchunk.d[3 * i] = a; rchunk.d[3 * i + 1] = b; rchunk.d[3 * i + 2] = c;
+      rchunk.d[3 * i] = mulaw(a); rchunk.d[3 * i + 1] = mulaw(b); rchunk.d[3 * i + 2] = mulaw(c);
       s[0] += a; sq[0] += (float)a * a; pk[0] = fmaxf(pk[0], fabsf((float)a));
       s[1] += b; sq[1] += (float)b * b; pk[1] = fmaxf(pk[1], fabsf((float)b));
       s[2] += c; sq[2] += (float)c * c; pk[2] = fmaxf(pk[2], fabsf((float)c));
@@ -210,8 +219,8 @@ static i2s_config_t make_cfg(bool master) {
   c.channel_format = I2S_CHANNEL_FMT_RIGHT_LEFT;
   c.communication_format = I2S_COMM_FORMAT_STAND_I2S;
   c.intr_alloc_flags = ESP_INTR_FLAG_LEVEL1;
-  c.dma_buf_count = 16;
-  c.dma_buf_len = CHUNK;
+  c.dma_buf_count = DMA_BUF_COUNT;
+  c.dma_buf_len = DMA_BUF_LEN;
   return c;
 }
 
@@ -245,8 +254,7 @@ void setup() {
   Serial.begin(115200);
   crc_init();
   q = xQueueCreate(QUEUE_CHUNKS, sizeof(Chunk));
-  wifi_connect();
-  udp.begin(LISTEN_PORT);
+  if (q == NULL) halt("#ERROR not enough memory for the chunk queue (lower QUEUE_CHUNKS)");
 
   i2s_config_t sc = make_cfg(false);
   i2s_config_t mc = make_cfg(true);
@@ -257,7 +265,8 @@ void setup() {
   mp.mck_io_num = I2S_PIN_NO_CHANGE; mp.bck_io_num = MA_SCK; mp.ws_io_num = MA_WS;
   mp.data_out_num = I2S_PIN_NO_CHANGE; mp.data_in_num = MA_SD;
 
-  i2s_driver_install(I2S_NUM_1, &sc, 0, NULL);
+  // I2S first, Wi-Fi after: the DMA buffers need internal DMA-capable RAM, which Wi-Fi also uses
+  if (i2s_driver_install(I2S_NUM_1, &sc, 0, NULL) != ESP_OK) halt("#ERROR I2S1 (Mic3) driver install failed: out of DMA memory");
   i2s_set_pin(I2S_NUM_1, &sp);
 #if !NODE_HAS_JUMPER
   esp_rom_gpio_pad_select_gpio(SL_SCK);
@@ -269,7 +278,7 @@ void setup() {
   esp_rom_gpio_connect_in_signal(SL_SCK, I2S1I_BCK_IN_IDX, false);
   esp_rom_gpio_connect_in_signal(SL_WS,  I2S1I_WS_IN_IDX,  false);
 #endif
-  i2s_driver_install(I2S_NUM_0, &mc, 0, NULL);
+  if (i2s_driver_install(I2S_NUM_0, &mc, 0, NULL) != ESP_OK) halt("#ERROR I2S0 (Mic1/Mic2) driver install failed: out of DMA memory");
   i2s_set_pin(I2S_NUM_0, &mp);
   // same-frame start (week 8): slave armed with no clock running, master started last
   i2s_stop(I2S_NUM_0);
@@ -281,6 +290,9 @@ void setup() {
   // core 1: the Wi-Fi stack lives on core 0; the reader blocks in i2s_read most of the time, so
   // loop() (also core 1, lower priority) still gets to send
   xTaskCreatePinnedToCore(reader_task, "i2s_rd", 4096, NULL, 10, NULL, 1);
+  wifi_connect();
+  udp.begin(LISTEN_PORT);
+  Serial.printf("free heap after start-up: %u bytes\n", (unsigned)ESP.getFreeHeap());
   Serial.println("#READY (waiting for HELLO from the laptop)");
 }
 
@@ -297,7 +309,7 @@ static void send_chunk(const Chunk &c) {
   memcpy(p + 12, &c.seq, 4);
   memcpy(p + 16, &drop, 4);
   memcpy(p + 20, &c.t_us, 4);
-  for (int i = 0; i < CHUNK * CH; i++) p[HDR_BYTES + i] = mulaw(c.d[i]);
+  memcpy(p + HDR_BYTES, c.d, PAYLOAD);
   uint16_t crc = crc16(p + 4, HDR_BYTES - 4 + PAYLOAD);
   memcpy(p + HDR_BYTES + PAYLOAD, &crc, 2);
   udp.beginPacket(host, hostPort);

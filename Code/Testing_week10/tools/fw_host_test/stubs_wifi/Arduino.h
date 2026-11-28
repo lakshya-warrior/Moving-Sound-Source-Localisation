@@ -20,3 +20,7 @@ extern HardwareSerial Serial;
 void delay(uint32_t);
 uint32_t millis();
 void esp_restart();
+
+struct EspClass { uint32_t getFreeHeap() { return 0; } };
+static EspClass ESP;
+#define ESP_OK 0
