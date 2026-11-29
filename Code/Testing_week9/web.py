@@ -16,6 +16,7 @@ Standard library only (http.server).  Pages (dashboard/index.html + app.js + app
   GET  /api/runs              saved accuracy tests (runs/ folder)
   GET  /api/run/<id>          one test: every point, bearing errors, error-cause analysis
   GET  /api/report            everything above, aggregated for the report page
+  GET  /api/layouts           node-layout study (layouts.py simulate): maps and table
   GET  /runs/<id>/<file>      a test's report.html / figures
   GET  /api/test              state of the guided test
   POST /api/test/<action>     start | go | arrived | redo | skip | finish | cancel
@@ -373,6 +374,12 @@ class Dashboard:
                         if r is None:
                             return self._err(404, "no such run")
                         self._send(_json(r), "application/json")
+                    elif path == "/api/layouts":
+                        f = os.path.join(HERE, "layouts", "layouts.json")
+                        if not os.path.isfile(f):
+                            return self._err(404, "no layout study yet: run  uv run layouts.py simulate")
+                        with open(f, "rb") as fh:
+                            self._send(fh.read(), "application/json")
                     elif path == "/api/report":
                         self._send(_json(dash.report_view()), "application/json")
                     elif path == "/api/test":

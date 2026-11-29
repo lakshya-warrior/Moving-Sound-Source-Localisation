@@ -1,0 +1,989 @@
+[B 22:08:04] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 60230)
+[C 22:08:04] Wi-Fi: looking for board C (HELLO to 255.255.255.255:6100, listening on UDP 49283)
+[C 22:08:04] Wi-Fi: board C found at 10.125.57.114
+[C 22:08:04] Wi-Fi: streaming
+[B 22:08:04] Wi-Fi: board B found at 10.125.57.206
+[B 22:08:04] Wi-Fi: streaming
+[A 22:08:05] Wi-Fi: board A found at 10.125.57.50
+[A 22:08:05] Wi-Fi: streaming
+  A: 11 frames  B: 78 frames  C: 167 frames
+  A: 19 frames  B: 171 frames  C: 299 frames
+[A 22:08:14] Wi-Fi: cannot send HELLO ([Errno 65] No route to host); is this laptop on the network?
+[A 22:08:16] Wi-Fi: no frames for 3 s (board off, out of range, or rebooted); still saying HELLO
+  A: 19 frames (waiting)  B: 255 frames  C: 431 frames
+[A 22:08:19] Wi-Fi: board A found at 10.125.57.50
+[A 22:08:19] Wi-Fi: streaming
+  A: 35 frames  B: 325 frames  C: 630 frames
+  A: 44 frames  B: 403 frames  C: 834 frames
+[A 22:08:31] Wi-Fi: no frames for 3 s (board off, out of range, or rebooted); still saying HELLO
+[A 22:08:32] Wi-Fi: board A found at 10.125.57.50
+[A 22:08:32] Wi-Fi: streaming
+
+LINK
+  A:   1.7 packets/s  loss 98.2 %  delay jitter median 1964 ms p95 2870 ms max  2956 ms  clock offset spread 1206.0 ms  drift  +nan ppm  levels [546.0, 0.0, 506.0]  info: rssi ? dBm
+  B:  15.8 packets/s  loss 83.1 %  delay jitter median 1641 ms p95 2405 ms max  3033 ms  clock offset spread 851.9 ms  drift +20861 ppm  levels [695.0, 645.0, 655.0]  info: rssi ? dBm
+  C:  37.0 packets/s  loss 60.6 %  delay jitter median  798 ms p95 1409 ms max  1746 ms  clock offset spread 580.6 ms  drift -1139 ppm  levels [712.0, 641.0, 611.0]  info: rssi ? dBm
+
+Verdict: check the boards marked above
+ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes A,B,C
+[A 22:09:17] Wi-Fi: looking for board A (HELLO to 255.255.255.255:6100, listening on UDP 60164)
+[B 22:09:17] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 62678)
+listening for A, B, C for 30 s
+[C 22:09:17] Wi-Fi: looking for board C (HELLO to 255.255.255.255:6100, listening on UDP 64291)
+[C 22:09:17] Wi-Fi: board C found at 10.125.57.114
+[C 22:09:17] Wi-Fi: streaming
+[A 22:09:17] Wi-Fi: board A found at 10.125.57.50
+[B 22:09:17] Wi-Fi: board B found at 10.125.57.206
+[A 22:09:17] Wi-Fi: streaming
+[B 22:09:17] Wi-Fi: streaming
+  A: 36 frames  B: 62 frames  C: 406 frames
+  A: 67 frames  B: 216 frames  C: 664 frames
+  A: 91 frames  B: 375 frames  C: 793 frames
+  A: 109 frames  B: 530 frames  C: 886 frames
+[A 22:09:41] Wi-Fi: cannot send HELLO ([Errno 65] No route to host); is this laptop on the network?
+  A: 117 frames  B: 600 frames  C: 1038 frames
+[A 22:09:45] Wi-Fi: no frames for 3 s (board off, out of range, or rebooted); still saying HELLO
+[A 22:09:47] Wi-Fi: board A found at 10.125.57.50
+[A 22:09:47] Wi-Fi: streaming
+
+LINK
+  A:   4.4 packets/s  loss 95.4 %  delay jitter median 2402 ms p95 3065 ms max  3336 ms  clock offset spread 1649.2 ms  drift  +nan ppm  levels [1117.0, 0.0, 984.0]  info: rssi ? dBm
+  B:  24.2 packets/s  loss 74.2 %  delay jitter median  996 ms p95 1936 ms max  2732 ms  clock offset spread 525.1 ms  drift -5640 ppm  levels [998.0, 957.0, 968.0]  info: rssi ? dBm
+  C:  42.6 packets/s  loss 54.6 %  delay jitter median  592 ms p95 1601 ms max  2101 ms  clock offset spread 418.0 ms  drift +24549 ppm  levels [959.0, 865.0, 809.0]  info: rssi ? dBm
+
+Verdict: check the boards marked above
+ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes A,B,C
+[A 22:18:28] Wi-Fi: looking for board A (HELLO to 255.255.255.255:6100, listening on UDP 60538)
+[C 22:18:28] Wi-Fi: looking for board C (HELLO to 255.255.255.255:6100, listening on UDP 63429)
+listening for A, B, C for 30 s
+[B 22:18:28] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 51442)
+[A 22:18:28] Wi-Fi: board A found at 10.125.57.50
+[A 22:18:28] board: READY
+[A 22:18:28] Wi-Fi: streaming
+[A 22:18:28] board: INFO proto=2 fs=12000 chunk=128 ch=3 jumper=1 gain_shift=14 frame=794 i2s_sync=1 link=wifi node=A rssi=-62 streaming=0 dropped=0 i2s_err=0 send_fail=0
+[B 22:18:33] Wi-Fi: board B found at 10.125.57.206
+[B 22:18:33] Wi-Fi: streaming
+  A: 239 frames  B: 13 frames  C: 0 frames (waiting)
+  A: 266 frames  B: 99 frames  C: 0 frames (waiting)
+[C 22:18:39] Wi-Fi: board C found at 10.125.57.114
+[C 22:18:39] Wi-Fi: streaming
+  A: 401 frames  B: 595 frames  C: 34 frames
+  A: 476 frames  B: 1060 frames  C: 72 frames
+  A: 536 frames  B: 1517 frames  C: 95 frames
+
+LINK
+  A:  22.3 packets/s  loss 76.2 %  delay jitter median  716 ms p95 4230 ms max  5322 ms  clock offset spread 307.6 ms  drift +79923 ppm  levels [702.0, 743.0, 668.0]  info: rssi -62 dBm
+  B:  72.6 packets/s  loss 22.6 %  delay jitter median   17 ms p95  886 ms max  2843 ms  clock offset spread 879.1 ms  drift -37668 ppm  levels [559.0, 570.0, 571.0]  info: rssi ? dBm
+  C:   9.2 packets/s  loss 90.2 %  delay jitter median 2141 ms p95 5414 ms max  6018 ms  clock offset spread  0.0 ms  drift  +nan ppm  levels [581.0, 573.0, 556.0]  info: rssi ? dBm
+
+Verdict: check the boards marked above
+ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes A,B,C
+[B 22:19:14] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 52250)
+listening for A, B, C for 30 s
+[C 22:19:14] Wi-Fi: looking for board C (HELLO to 255.255.255.255:6100, listening on UDP 51366)
+[A 22:19:14] Wi-Fi: looking for board A (HELLO to 255.255.255.255:6100, listening on UDP 57448)
+[B 22:19:16] Wi-Fi: board B found at 10.125.57.206
+[B 22:19:16] Wi-Fi: streaming
+[C 22:19:16] Wi-Fi: board C found at 10.125.57.114
+[C 22:19:16] Wi-Fi: streaming
+[A 22:19:16] Wi-Fi: board A found at 10.125.57.50
+[A 22:19:16] Wi-Fi: streaming
+  A: 21 frames  B: 269 frames  C: 3 frames
+  A: 70 frames  B: 720 frames  C: 10 frames
+  A: 125 frames  B: 1190 frames  C: 20 frames
+  A: 170 frames  B: 1642 frames  C: 44 frames
+  A: 201 frames  B: 1853 frames  C: 69 frames
+[A 22:19:40] Wi-Fi: no frames for 3 s (board off, out of range, or rebooted); still saying HELLO
+[C 22:19:44] Wi-Fi: no frames for 3 s (board off, out of range, or rebooted); still saying HELLO
+
+LINK
+  A:  10.7 packets/s  loss 88.6 %  delay jitter median 2769 ms p95 3519 ms max  3736 ms  clock offset spread 1251.1 ms  drift  +nan ppm  levels [532.0, 582.0, 522.0]  info: rssi ? dBm
+  B:  75.6 packets/s  loss 19.3 %  delay jitter median   28 ms p95 1043 ms max  1565 ms  clock offset spread  0.2 ms  drift +21522 ppm  levels [604.0, 584.0, 576.0]  info: rssi ? dBm
+  C:   3.8 packets/s  loss 95.9 %  delay jitter median 5105 ms p95 10968 ms max 11933 ms  clock offset spread 4081.7 ms  drift  +nan ppm  levels [472.0, 449.0, 436.0]  info: rssi ? dBm
+
+Verdict: check the boards marked above
+ashwin@Ashwins-MacBook-Air Testing_week10 % uv run locate.py fuse --nodes A,B,C --web
+Installed 12 packages in 41ms
+^CTraceback (most recent call last):
+  File "/Users/ashwin/Library/Mobile Documents/com~apple~CloudDocs/Sem 3/ESW/esw-m26-37_raspberry_pie/Code/Testing_week10/locate.py", line 48, in <module>
+    import numpy as np
+  File "/Users/ashwin/.cache/uv/environments-v2/locate-9a7bed08a2d1d14d/lib/python3.14/site-packages/numpy/__init__.py", line 109, in <module>
+    from numpy.__config__ import show_config
+  File "/Users/ashwin/.cache/uv/environments-v2/locate-9a7bed08a2d1d14d/lib/python3.14/site-packages/numpy/__config__.py", line 4, in <module>
+    from numpy._core._multiarray_umath import (
+    ...<3 lines>...
+    )
+  File "/Users/ashwin/.cache/uv/environments-v2/locate-9a7bed08a2d1d14d/lib/python3.14/site-packages/numpy/_core/__init__.py", line 24, in <module>
+    from . import multiarray
+  File "/Users/ashwin/.cache/uv/environments-v2/locate-9a7bed08a2d1d14d/lib/python3.14/site-packages/numpy/_core/multiarray.py", line 11, in <module>
+    from . import _multiarray_umath, overrides
+KeyboardInterrupt
+ashwin@Ashwins-MacBook-Air Testing_week10 % cd ../Testing_week9
+ashwin@Ashwins-MacBook-Air Testing_week9 % uv run locate.py fuse --nodes A,B,C --web
+fuse: listening on UDP 5005 for nodes ['A', 'B', 'C']  (ctrl-c to stop)
+fuse: network UNSIGNED (no secret.key) - anyone on the network can send fake bearings
+dashboard: http://localhost:8000   (this laptop, no token needed)
+           http://10.125.57.254:8000/?token=YtqdgJc5q4E3   (other laptops / phones: use this link)
+  A: array centre (+0.09, -0.03) m, heading 0 deg
+  B: array centre (+0.99, +2.07) m, heading 0 deg
+  C: array centre (+2.19, +0.87) m, heading 0 deg
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+[fuse] no track (no data)   | A:--  B:--  C:--
+^C
+stopping ...
+ashwin@Ashwins-MacBook-Air Testing_week9 % git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   ../Testing_week10/README.md
+        modified:   ../Testing_week10/config.py
+        modified:   ../Testing_week10/mic_node_wifi/mic_node_wifi.ino
+        modified:   ../Testing_week10/mic_node_wifi/wifi_config.h
+        modified:   ../Testing_week10/protocol.py
+        modified:   ../Testing_week10/tools/fake_wifi_board.py
+        modified:   ../Testing_week10/wifi_check.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        ../Testing_week10/TEST_RESULTS.md
+        TEST_RESULTS.md
+
+no changes added to commit (use "git add" and/or "git commit -a")
+ashwin@Ashwins-MacBook-Air Testing_week9 % cd ../..
+ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % git add .
+ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % git commit -m "wifi second try"
+[main 6715f9b] wifi second try
+ 9 files changed, 521 insertions(+), 41 deletions(-)
+ create mode 100644 Code/Testing_week10/TEST_RESULTS.md
+ create mode 100644 Code/Testing_week9/TEST_RESULTS.md
+ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % git push
+Enumerating objects: 28, done.
+Counting objects: 100% (28/28), done.
+Delta compression using up to 10 threads
+Compressing objects: 100% (15/15), done.
+Writing objects: 100% (15/15), 9.25 KiB | 9.25 MiB/s, done.
+Total 15 (delta 12), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (12/12), completed with 12 local objects.
+To https://github.com/ESW-M26/esw-m26-37_raspberry_pie.git
+   9d12a16..6715f9b  main -> main
+ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % uv run wifi_check.py --nodes B           
+error: Failed to spawn: `wifi_check.py`
+  Caused by: No such file or directory (os error 2)
+ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % cd Code/Testing_week10
+ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes B
+listening for B for 30 s
+[B 22:41:47] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 57682)
+  B: 0 frames (waiting)
+  B: 0 frames (waiting)
+  B: 0 frames (waiting)
+  B: 0 frames (waiting)
+  B: 0 frames (waiting)
+
+LINK
+  B: NO DATA (0 frames). Board on? Same Wi-Fi? NODE_NAME "B" in wifi_config.h?
+
+Verdict: check the boards marked above
+ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes A,C
+listening for A, C for 30 s
+[C 22:44:42] Wi-Fi: looking for board C (HELLO to 255.255.255.255:6100, listening on UDP 54983)
+[A 22:44:42] Wi-Fi: looking for board A (HELLO to 255.255.255.255:6100, listening on UDP 61356)
+[A 22:44:42] Wi-Fi: board A found at 10.125.57.50
+[A 22:44:42] board: READY
+[A 22:44:42] Wi-Fi: streaming
+[A 22:44:42] CONFIG MISMATCH: board protocol 3 != 2 (re-flash mic_node.ino)
+[A 22:44:42] board: INFO proto=3 fs=12000 chunk=384 ch=3 jumper=1 gain_shift=14 frame=1178 i2s_sync=1 link=wifi node=A rssi=-63 streaming=0 dropped=0 i2s_err=0 send_fail=0
+[C 22:44:43] Wi-Fi: board C found at 10.125.57.114
+[C 22:44:43] board: READY
+[C 22:44:43] Wi-Fi: streaming
+[C 22:44:43] CONFIG MISMATCH: board protocol 3 != 2 (re-flash mic_node.ino)
+[C 22:44:43] board: INFO proto=3 fs=12000 chunk=384 ch=3 jumper=1 gain_shift=14 frame=1178 i2s_sync=1 link=wifi node=C rssi=-63 streaming=0 dropped=0 i2s_err=0 send_fail=0
+  A: 137 frames  C: 136 frames
+  A: 208 frames  C: 284 frames
+  A: 348 frames  C: 381 frames
+  A: 480 frames  C: 481 frames
+  A: 615 frames  C: 582 frames
+
+LINK
+  A:  24.9 packets/s  loss 20.4 %  delay jitter median   12 ms p95  101 ms max   260 ms  clock offset spread  1.8 ms  drift   -41 ppm  levels [649.0, 769.0, 623.0]  info: rssi -63 dBm
+  C:  24.7 packets/s  loss 21.0 %  delay jitter median   11 ms p95   92 ms max   248 ms  clock offset spread  2.0 ms  drift    +4 ppm  levels [634.0, 627.0, 612.0]  info: rssi -63 dBm
+
+Verdict: check the boards marked above
+ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes A,C,B
+listening for A, C, B for 30 s
+[B 22:45:39] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 54039)
+[C 22:45:39] Wi-Fi: looking for board C (HELLO to 255.255.255.255:6100, listening on UDP 51696)
+[A 22:45:39] Wi-Fi: looking for board A (HELLO to 255.255.255.255:6100, listening on UDP 61892)
+[B 22:45:39] Wi-Fi: board B found at 10.125.57.206
+[B 22:45:39] board: READY
+[B 22:45:39] Wi-Fi: streaming
+[B 22:45:39] CONFIG MISMATCH: board protocol 3 != 2 (re-flash mic_node.ino)
+[B 22:45:39] board: INFO proto=3 fs=12000 chunk=384 ch=3 jumper=1 gain_shift=14 frame=1178 i2s_sync=1 link=wifi node=B rssi=-64 streaming=0 dropped=0 i2s_err=0 send_fail=0
+  A: 0 frames (waiting)  C: 0 frames (waiting)  B: 155 frames
+  A: 0 frames (waiting)  C: 0 frames (waiting)  B: 303 frames
+  A: 0 frames (waiting)  C: 0 frames (waiting)  B: 450 frames
+  A: 0 frames (waiting)  C: 0 frames (waiting)  B: 607 frames
+  A: 0 frames (waiting)  C: 0 frames (waiting)  B: 763 frames
+^C
+LINK
+  A: NO DATA (0 frames). Board on? Same Wi-Fi? NODE_NAME "A" in wifi_config.h?
+  C: NO DATA (0 frames). Board on? Same Wi-Fi? NODE_NAME "C" in wifi_config.h?
+  B:  30.3 packets/s  loss  2.9 %  delay jitter median   10 ms p95  333 ms max   566 ms  clock offset spread  1.9 ms  drift   +94 ppm  levels [940.0, 955.0, 893.0]  info: rssi -64 dBm
+
+Verdict: check the boards marked above
+ashwin@Ashwins-MacBook-Air Testing_week10 % git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   mic_node_wifi/mic_node_wifi.ino
+        modified:   tools/fw_host_test/stubs_wifi/Arduino.h
+
+no changes added to commit (use "git add" and/or "git commit -a")
+ashwin@Ashwins-MacBook-Air Testing_week10 % cd ../.. 
+ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % git add .
+ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % git commit -m "Again"
+[main 49acb9f] Again
+ 2 files changed, 26 insertions(+), 10 deletions(-)
+ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % git push
+Enumerating objects: 19, done.
+Counting objects: 100% (19/19), done.
+Delta compression using up to 10 threads
+Compressing objects: 100% (10/10), done.
+Writing objects: 100% (10/10), 1.66 KiB | 1.66 MiB/s, done.
+Total 10 (delta 7), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (7/7), completed with 7 local objects.
+To https://github.com/ESW-M26/esw-m26-37_raspberry_pie.git
+   6715f9b..49acb9f  main -> main
+ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % uv run wifi_check.py --nodes B    
+error: Failed to spawn: `wifi_check.py`
+  Caused by: No such file or directory (os error 2)
+ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % cd Code/Testing_week10
+ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes B
+listening for B for 30 s
+[B 22:47:42] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 53391)
+[B 22:47:43] Wi-Fi: board B found at 10.125.57.206
+[B 22:47:44] board: READY
+[B 22:47:44] Wi-Fi: streaming
+[B 22:47:44] CONFIG MISMATCH: board protocol 3 != 2 (re-flash mic_node.ino)
+[B 22:47:44] board: INFO proto=3 fs=12000 chunk=384 ch=3 jumper=1 gain_shift=14 frame=1178 i2s_sync=1 link=wifi node=B rssi=-66 streaming=0 dropped=0 i2s_err=0 send_fail=0
+  B: 14 frames
+  B: 24 frames
+  B: 34 frames
+  B: 46 frames
+  B: 54 frames
+
+LINK
+  B:   3.4 packets/s  loss 89.1 %  delay jitter median 7483 ms p95 11004 ms max 11272 ms  clock offset spread 5258.6 ms  drift  +nan ppm  levels [790.0, 798.0, 756.0]  info: rssi -66 dBm
+
+Verdict: check the boards marked above
+ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes B
+listening for B for 30 s
+[B 22:48:25] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 50923)
+  B: 0 frames (waiting)
+  B: 0 frames (waiting)
+  B: 0 frames (waiting)
+  B: 0 frames (waiting)
+  B: 0 frames (waiting)
+
+LINK
+  B: NO DATA (0 frames). Board on? Same Wi-Fi? NODE_NAME "B" in wifi_config.h?
+
+Verdict: check the boards marked above
+ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes B
+listening for B for 30 s
+[B 22:49:03] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 53472)
+  B: 0 frames (waiting)
+^C
+LINK
+  B: NO DATA (0 frames). Board on? Same Wi-Fi? NODE_NAME "B" in wifi_config.h?
+
+Verdict: check the boards marked above
+ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes A,B,C
+[A 22:49:18] Wi-Fi: looking for board A (HELLO to 255.255.255.255:6100, listening on UDP 58903)
+[B 22:49:18] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 63946)
+listening for A, B, C for 30 s
+[C 22:49:18] Wi-Fi: looking for board C (HELLO to 255.255.255.255:6100, listening on UDP 54797)
+[C 22:49:18] Wi-Fi: board C found at 10.125.57.114
+[C 22:49:19] board: READY
+[A 22:49:19] Wi-Fi: board A found at 10.125.57.50
+[C 22:49:20] Wi-Fi: streaming
+[C 22:49:20] CONFIG MISMATCH: board protocol 3 != 2 (re-flash mic_node.ino)
+[C 22:49:20] board: INFO proto=3 fs=12000 chunk=384 ch=3 jumper=1 gain_shift=14 frame=1178 i2s_sync=1 link=wifi node=C rssi=-63 streaming=0 dropped=0 i2s_err=0 send_fail=0
+  A: 0 frames (waiting)  B: 0 frames (waiting)  C: 48 frames
+[C 22:49:27] Wi-Fi: no frames for 3 s (board off, out of range, or rebooted); still saying HELLO
+  A: 0 frames (waiting)  B: 0 frames (waiting)  C: 57 frames (waiting)
+[C 22:49:28] Wi-Fi: board C found at 10.125.57.114
+[C 22:49:28] Wi-Fi: streaming
+[A 22:49:32] Wi-Fi: streaming
+[A 22:49:32] board: READY
+  A: 4 frames  B: 0 frames (waiting)  C: 63 frames
+[B 22:49:34] Wi-Fi: board B found at 10.125.57.206
+[B 22:49:34] Wi-Fi: streaming
+[A 22:49:35] Wi-Fi: no frames for 3 s (board off, out of range, or rebooted); still saying HELLO
+[A 22:49:38] Wi-Fi: board A found at 10.125.57.50
+[A 22:49:38] Wi-Fi: streaming
+  A: 9 frames  B: 18 frames  C: 72 frames
+[C 22:49:39] Wi-Fi: no frames for 3 s (board off, out of range, or rebooted); still saying HELLO
+[C 22:49:40] Wi-Fi: board C found at 10.125.57.114
+[C 22:49:40] Wi-Fi: streaming
+[A 22:49:41] Wi-Fi: no frames for 3 s (board off, out of range, or rebooted); still saying HELLO
+[A 22:49:42] Wi-Fi: board A found at 10.125.57.50
+[A 22:49:42] Wi-Fi: streaming
+  A: 99 frames  B: 32 frames  C: 87 frames
+^C
+LINK
+  A:   7.7 packets/s  loss 75.4 %  delay jitter median  671 ms p95 2853 ms max  3013 ms  clock offset spread 1043.6 ms  drift  +nan ppm  levels [894.0, 1019.0, 857.0]  info: rssi ? dBm
+  B:   2.0 packets/s  loss 93.6 %  delay jitter median 2633 ms p95 7710 ms max  8581 ms  clock offset spread 2297.0 ms  drift  +nan ppm  levels [1208.0, 1212.0, 1168.0]  info: rssi ? dBm
+  C:   5.4 packets/s  loss 82.7 %  delay jitter median 2144 ms p95 11874 ms max 12296 ms  clock offset spread 1306.3 ms  drift  +nan ppm  levels [904.0, 858.0, 766.0]  info: rssi -63 dBm
+
+Verdict: check the boards marked above
+ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes A,B,C
+listening for A, B, C for 30 s
+[A 22:50:25] Wi-Fi: looking for board A (HELLO to 255.255.255.255:6100, listening on UDP 57795)
+[C 22:50:25] Wi-Fi: looking for board C (HELLO to 255.255.255.255:6100, listening on UDP 53136)
+[B 22:50:25] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 61275)
+[C 22:50:25] Wi-Fi: board C found at 10.125.57.114
+[C 22:50:25] Wi-Fi: streaming
+[B 22:50:26] Wi-Fi: board B found at 10.125.57.206
+[B 22:50:26] Wi-Fi: streaming
+[A 22:50:26] Wi-Fi: board A found at 10.125.57.50
+[A 22:50:26] Wi-Fi: streaming
+[C 22:50:28] Wi-Fi: no frames for 3 s (board off, out of range, or rebooted); still saying HELLO
+  A: 23 frames  B: 23 frames  C: 1 frames (waiting)
+  A: 42 frames  B: 33 frames  C: 1 frames (waiting)
+[C 22:50:35] Wi-Fi: board C found at 10.125.57.114
+[C 22:50:35] Wi-Fi: streaming
+[C 22:50:38] Wi-Fi: no frames for 3 s (board off, out of range, or rebooted); still saying HELLO
+  A: 73 frames  B: 61 frames  C: 2 frames (waiting)
+[C 22:50:41] Wi-Fi: board C found at 10.125.57.114
+[C 22:50:41] Wi-Fi: streaming
+[C 22:50:44] Wi-Fi: no frames for 3 s (board off, out of range, or rebooted); still saying HELLO
+  A: 76 frames  B: 99 frames  C: 4 frames (waiting)
+[A 22:50:46] Wi-Fi: no frames for 3 s (board off, out of range, or rebooted); still saying HELLO
+[A 22:50:47] Wi-Fi: board A found at 10.125.57.50
+[A 22:50:47] Wi-Fi: streaming
+[C 22:50:47] Wi-Fi: board C found at 10.125.57.114
+[C 22:50:47] Wi-Fi: streaming
+  A: 80 frames  B: 119 frames  C: 5 frames
+[A 22:50:50] Wi-Fi: no frames for 3 s (board off, out of range, or rebooted); still saying HELLO
+[C 22:50:50] Wi-Fi: no frames for 3 s (board off, out of range, or rebooted); still saying HELLO
+[A 22:50:54] Wi-Fi: board A found at 10.125.57.50
+[A 22:50:54] Wi-Fi: streaming
+
+LINK
+  A:   5.5 packets/s  loss 82.3 %  delay jitter median 4655 ms p95 7550 ms max 13363 ms  clock offset spread 3009.0 ms  drift  +nan ppm  levels [678.0, 714.0, 630.0]  info: rssi ? dBm
+  B:   5.9 packets/s  loss 81.0 %  delay jitter median 4373 ms p95 7625 ms max  8542 ms  clock offset spread 2107.8 ms  drift  +nan ppm  levels [845.0, 812.0, 829.0]  info: rssi ? dBm
+  C: NO DATA (5 frames). Board on? Same Wi-Fi? NODE_NAME "C" in wifi_config.h?
+
+Verdict: check the boards marked above
+ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes A,B,C
+[A 22:52:29] Wi-Fi: looking for board A (HELLO to 255.255.255.255:6100, listening on UDP 53746)
+[B 22:52:29] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 61096)
+listening for A, B, C for 30 s
+[C 22:52:29] Wi-Fi: looking for board C (HELLO to 255.255.255.255:6100, listening on UDP 54658)
+[C 22:52:31] Wi-Fi: board C found at 10.125.57.114
+[C 22:52:31] Wi-Fi: streaming
+[A 22:52:32] Wi-Fi: board A found at 10.125.57.50
+[A 22:52:32] Wi-Fi: streaming
+[B 22:52:32] Wi-Fi: board B found at 10.125.57.206
+[B 22:52:32] Wi-Fi: streaming
+  A: 1 frames  B: 1 frames  C: 2 frames
+[C 22:52:34] Wi-Fi: no frames for 3 s (board off, out of range, or rebooted); still saying HELLO
+[C 22:52:34] Wi-Fi: board C found at 10.125.57.114
+[C 22:52:34] Wi-Fi: streaming
+[A 22:52:35] Wi-Fi: no frames for 3 s (board off, out of range, or rebooted); still saying HELLO
+[B 22:52:37] Wi-Fi: no frames for 3 s (board off, out of range, or rebooted); still saying HELLO
+  A: 1 frames (waiting)  B: 2 frames (waiting)  C: 9 frames
+[A 22:52:40] Wi-Fi: board A found at 10.125.57.50
+[A 22:52:40] Wi-Fi: streaming
+[C 22:52:41] Wi-Fi: no frames for 3 s (board off, out of range, or rebooted); still saying HELLO
+[C 22:52:42] Wi-Fi: board C found at 10.125.57.114
+[C 22:52:42] Wi-Fi: streaming
+[B 22:52:43] Wi-Fi: board B found at 10.125.57.206
+[B 22:52:43] Wi-Fi: streaming
+  A: 68 frames  B: 37 frames  C: 54 frames
+  A: 111 frames  B: 114 frames  C: 187 frames
+  A: 163 frames  B: 142 frames  C: 315 frames
+
+LINK
+  A:   7.8 packets/s  loss 75.0 %  delay jitter median 1998 ms p95 11355 ms max 12358 ms  clock offset spread 2795.8 ms  drift  +nan ppm  levels [772.0, 833.0, 745.0]  info: rssi ? dBm
+  B:   7.1 packets/s  loss 77.2 %  delay jitter median 2779 ms p95 11491 ms max 12401 ms  clock offset spread 2857.2 ms  drift  +nan ppm  levels [652.0, 719.0, 680.0]  info: rssi ? dBm
+  C:  14.4 packets/s  loss 53.8 %  delay jitter median  812 ms p95 7062 ms max 12632 ms  clock offset spread 1955.3 ms  drift -64239 ppm  levels [680.0, 622.0, 588.0]  info: rssi ? dBm
+
+Verdict: check the boards marked above

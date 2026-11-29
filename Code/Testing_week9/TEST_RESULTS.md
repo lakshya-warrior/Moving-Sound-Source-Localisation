@@ -200,11 +200,38 @@ injected (0, −1, −1) offset.
 | Fake boards: link | 30.8–30.9 packets/s, 1.0–1.6 % loss (1 % injected), clock offset spread ≤ 0.4 ms |
 | Fake boards: clap time sync | B −0.7 ms, C −1.8 ms after A on every clap; true sound-path differences −0.76 and −1.74 ms (sync error < 0.1 ms) |
 | Fake boards: full one-laptop pipeline | bearings −0.3°, +1.0°, −0.7° off; position (1.22, 0.91) for truth (1.20, 0.90), 2 cm |
-| v2 on hardware | **not yet tested** |
+| v2 on hardware | see the next table: failed on the phone hotspot |
+
+### v2 on hardware: phone hotspot "JeswinJphone", 28 Nov, 22:41–22:51
+
+The first v2 build ran out of DMA memory and reboot-looped ("Error malloc dma buffer"); fixed by
+small DMA buffers (12 × 128) and a mu-law queue (about 61 KB for audio instead of about 160 KB).
+After that the boards started cleanly (i2s_err=0, send_fail=0, dropped=0 at start). Signal −63 to
+−66 dBm.
+
+| Time | Boards | Packets/s (want 31.25), loss, delay median / p95 / max |
+|---|---|---|
+| 22:41 | B | no data |
+| 22:44 | A + C | A 24.9, 20 %, 12 / 101 / 260 ms; C 24.7, 21 %, 11 / 92 / 248 ms (clock spread 1.8 / 2.0 ms) |
+| 22:45 | A + B + C | only B answered: 30.3, 2.9 %, 10 / 333 / 566 ms |
+| 22:47 | B | 3.4, 89 %, 7483 / 11004 / 11272 ms |
+| 22:48, 22:49 | B | no data (twice) |
+| 22:49 | A + B + C | A 7.7, 75 %; B 2.0, 94 %; C 5.4, 83 %; delays 0.7–12 s |
+| 22:50 | A + B + C | A 5.5, 82 %; B 5.9, 81 %; C no data; delays 4–13 s |
+
+Board A's Mic2 read normally in every v2 run (769, 1019, 714).
+
+**Conclusion.** v2 improved the best case: two boards at 20 % loss with about 10 ms delay, and
+one board at 3 % loss. But within minutes the same hotspot collapsed, even for a single board
+sending only 36 kB/s (89 % loss, 7–11 s delays). So the bottleneck is the phone hotspot's
+handling of continuous device-to-device traffic, not the amount of data. Raw-audio streaming
+through a phone hotspot is **not reliable enough** for the system. The evaluated system uses USB.
+Untested alternatives are a dedicated Wi-Fi router, or GCC-PHAT on each ESP32 sending only
+bearings (about 6 small messages/s).
 
 ## 7. Open items
 
-- Run Wi-Fi v2 on hardware: one board alone, then all three; record the results here.
+- Wi-Fi: only worth retrying with a dedicated router (not a phone hotspot), or with on-board GCC-PHAT.
 - Fix board A's intermittent Mic2.
 - Node B: direction-dependent bearing error of ±5–6° in both accuracy tests. Re-measure B's mic
   spacing and calibrate with `--int-cal`.

@@ -68,11 +68,11 @@ ROOM_MARGIN = 0.75    # fixes further than this outside ROOM are rejected
 
 # EDIT THIS: node origin (world), heading and mic positions in the node frame (metres).
 NODES = {
-    "A": dict(pos=(0.0, 0.0), heading_deg=0.0,
+    "A": dict(pos=(-0.1365, 0.0), heading_deg=0.0,
               mics=[(0.00, 0.00), (0.1365, 0.00), (0.1365, -0.081)], cal=[0.0, 0.0, 0.0]),
-    "B": dict(pos=(0.9, 2.1), heading_deg=0.0,
+    "B": dict(pos=(-1.2, 2.2365), heading_deg=90.0,
               mics=[(0.00, 0.00), (0.1365, 0.00), (0.1365, -0.081)], cal=[0.0, 0.0, 0.0]),
-    "C": dict(pos=(2.1, 0.9), heading_deg=0.0,
+    "C": dict(pos=(1.2, 1.5), heading_deg=90.0,
               mics=[(0.00, 0.00), (0.1365, 0.00), (0.1365, -0.081)], cal=[0.0, 0.0, 0.0]),
 }
 CALIB_FILE = "calib.json"   # written by `locate.py node --calib`; overrides NODES[*]["cal"]

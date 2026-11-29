@@ -7,3 +7,5 @@ rec_*.json
 *.csv
 secret.key
 runs/*/samples.csv
+# record_session.py tables are data we want in git (the WAVs stay out: too big, keep them on a drive)
+!sessions/**/*.csv

@@ -53,6 +53,48 @@ Both sides print `network: signed with HMAC-SHA256, key id xxxxxxxx`; the ids mu
 uv run locate.py sim --traj circle --center 1.2,0.9 --size 0.5 --speed 0.25 --secs 300 --web
 ```
 
+## Recording sessions and offline studies (record_session.py, study.py)
+
+**Record** (fuse laptop, with fuse `--web` running; every node started with `--save rec`):
+
+```bash
+uv run record_session.py --label baseline
+```
+
+It first prints where each node goes (Mic1 hole position in metres and tile corners, direction,
+height), then guides you through the speaker positions like the Test page. It saves
+`sessions/<date>_<label>/` with `session.json` (everything), `nodes.csv` (node positions, heights
+and the calibration each node used), `steps.csv` (speaker positions and recording times),
+`samples.csv` and the HTML report. Options: `--plan range`, `--node-z A=0,B=0,C=0.5`,
+`--source-z 0.5`, `--notes "..."`.
+
+Then copy every node laptop's `rec_<node>_..._all.wav` and `_all.json` to the fuse laptop and attach them:
+
+```bash
+uv run record_session.py --attach sessions/<folder> rec_A_..._all.wav rec_B_..._all.wav rec_C_..._all.wav
+```
+
+**Study** the recordings later (no hardware needed):
+
+```bash
+uv run study.py sessions/<folder>
+```
+
+```bash
+uv run study.py sessions/<flat> sessions/<raised>
+```
+
+Results go to `sessions/<folder>/study/study.md` (+ CSV, PNG):
+
+1. **3 vs 2 nodes:** the same audio located with all nodes and with each pair.
+2. **Scalability:** measured CPU per node, network per node, and simulated accuracy with 2–6 nodes.
+3. **Two speakers:** recordings of two points added together, then a two-peak SRP search per node
+   and a two-position solve.
+4. **Heights:** compares sessions recorded with different `--node-z` / `--source-z`, plus a
+   simulation of height offsets.
+
+The WAVs are not committed to git (about 4 MB per node per minute); keep them on a shared drive.
+
 ## Messages (protocol v3)
 
 Nodes and the fuse laptop must both run week 9 (`MSG_VERSION = 3`).

@@ -8,6 +8,7 @@
   --alg-gcc: #c98500; --alg-srp: #6250d6; --alg-combined: #008300; --alg-tracker: #22251a;
   --good: #2f8f2f; --warning: #c98500; --serious: #d0662f; --critical: #c43b3b;
   --shadow: 0 1px 2px rgba(40, 44, 20, .06), 0 2px 8px rgba(40, 44, 20, .05);
+  --heat-lo: #f1f2e2; --heat-mid: #a3b05c; --heat-hi: #2c370c; --heat-none: #c9c8bd;
   --radius: 12px;
   color-scheme: light;
 }
@@ -19,6 +20,7 @@
     --node-1: #3987e5; --node-2: #d95926; --node-3: #199e70; --node-4: #c98500; --node-5: #d55181; --node-6: #9085e9;
     --alg-gcc: #e0a020; --alg-srp: #9085e9; --alg-combined: #3fae3f; --alg-tracker: #ecebdc;
     --good: #4fb34f; --warning: #e0a020; --serious: #e5804f; --critical: #e66767;
+    --heat-lo: #232719; --heat-mid: #6d7d32; --heat-hi: #dfe8a6; --heat-none: #55554d;
     --shadow: none; color-scheme: dark;
   }
 }
@@ -29,6 +31,7 @@
   --node-1: #3987e5; --node-2: #d95926; --node-3: #199e70; --node-4: #c98500; --node-5: #d55181; --node-6: #9085e9;
   --alg-gcc: #e0a020; --alg-srp: #9085e9; --alg-combined: #3fae3f; --alg-tracker: #ecebdc;
   --good: #4fb34f; --warning: #e0a020; --serious: #e5804f; --critical: #e66767;
+  --heat-lo: #232719; --heat-mid: #6d7d32; --heat-hi: #dfe8a6; --heat-none: #55554d;
   --shadow: none; color-scheme: dark;
 }
 
@@ -214,3 +217,10 @@ table.t td.wrap { white-space: normal; text-align: left; }
   nav { margin-left: 0; width: 100%; overflow-x: auto; flex-wrap: nowrap; }
   .kpi .v { font-size: 20px; }
 }
+
+/* ---------- layouts page ---------- */
+.heat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.heat-scale { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2); flex-wrap: wrap; }
+.heat-scale .none { width: 14px; height: 10px; border-radius: 2px; background: repeating-linear-gradient(135deg, var(--heat-none) 0 3px, var(--text-3) 3px 4px); }
+.heat-scale .bar { width: 160px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, var(--heat-lo), var(--heat-mid), var(--heat-hi)); }
+.verdict-ok { color: var(--good); } .verdict-mid { color: var(--warning); } .verdict-bad { color: var(--critical); }

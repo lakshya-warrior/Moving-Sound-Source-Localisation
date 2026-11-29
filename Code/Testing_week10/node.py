@@ -125,8 +125,11 @@ class SerialSource(threading.Thread):
                 bad = []
                 if kv.get("fs") and int(kv["fs"]) != config.FS:
                     bad.append(f"board fs={kv['fs']} but config.FS={config.FS}")
-                if kv.get("proto") and int(kv["proto"]) != protocol.VERSION:
-                    bad.append(f"board protocol {kv['proto']} != {protocol.VERSION} (re-flash mic_node.ino)")
+                if kv.get("proto") and int(kv["proto"]) not in (protocol.VERSION, protocol.VERSION_MULAW):
+                    bad.append(f"board protocol {kv['proto']} is not {protocol.VERSION} (USB) or "
+                               f"{protocol.VERSION_MULAW} (Wi-Fi v2): re-flash the board")
+                if kv.get("chunk") and int(kv["chunk"]) != config.CHUNK:
+                    bad.append(f"board chunk={kv['chunk']} but config.CHUNK={config.CHUNK}")
                 if bad:
                     log(self.name_, "CONFIG MISMATCH: " + "; ".join(bad))
             if self.verbose_text and l.startswith("#"):

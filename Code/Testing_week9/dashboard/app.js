@@ -880,6 +880,107 @@ PAGES.results = (() => {
   return { render, draw };
 })();
 
+// ============================================================ LAYOUTS (node-layout study, simulated)
+const LAYOUT_VERDICT = {
+  current: ["ok", "Works", "Good all-round: every point is within about 2 m of two nodes whose bearing lines cross at a wide angle."],
+  right_angle: ["ok", "Works", "About as good as the current triangle; a good alternative if the room shape suits an L."],
+  large: ["mid", "Works, with a caveat", "Biggest usable area, but roughly 2× the error in the middle: a fixed angle error grows with distance. In a real room the far nodes also hear less and more echo, so expect it to be worse than shown."],
+  flat: ["mid", "Partly", "Points along the long side get worse: the bearing lines there are close to parallel."],
+  line: ["bad", "Fails on the line", "For any point on the line all three bearings point along it, so they cannot cross: a blind strip through the middle of the room."],
+  small: ["mid", "Only a small area", "Very accurate close to the cluster, poor beyond about 1.5 m: from far away the three nodes see almost the same direction."],
+  very_close: ["bad", "Doesn't work for a room", "Effectively one big node: the bearing lines are nearly parallel everywhere except right next to the cluster."],
+};
+function heatColor(v) {
+  if (v == null) return cssv("--heat-none");
+  const t = Math.max(0, Math.min(1, v / 50));
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const lo = hex(cssv("--heat-lo")), mid = hex(cssv("--heat-mid")), hi = hex(cssv("--heat-hi"));
+  const [a, b, u] = t < 0.5 ? [lo, mid, t / 0.5] : [mid, hi, (t - 0.5) / 0.5];
+  return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * u)).join(",")})`;
+}
+function heatChart(host, D, name) {
+  const g = D.grid, cmg = g.cm[name], W = host.clientWidth || 260, H = W;
+  const { cv, ctx, w } = canvas(host, H);
+  const x1 = g.x0 + (g.nx - 1) * g.step, y1 = g.y0 + (g.ny - 1) * g.step;
+  const pad = 22, s = Math.min((w - pad - 6) / (x1 - g.x0 + g.step), (H - pad - 6) / (y1 - g.y0 + g.step));
+  const X = v => pad + (v - g.x0 + g.step / 2) * s, Y = v => H - pad - (v - g.y0 + g.step / 2) * s;
+  const cs = s * g.step;
+  ctx.strokeStyle = cssv("--text-3"); ctx.lineWidth = 1;
+  for (let i = 0; i < g.ny; i++) for (let j = 0; j < g.nx; j++) {
+    const cx = X(g.x0 + j * g.step) - cs / 2, cy = Y(g.y0 + i * g.step) - cs / 2, v = cmg[i][j];
+    ctx.fillStyle = heatColor(v);
+    ctx.fillRect(cx, cy, cs + 0.6, cs + 0.6);
+    if (v == null) { ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.moveTo(cx, cy + cs); ctx.lineTo(cx + cs, cy); ctx.stroke(); ctx.globalAlpha = 1; }   // hatch = no fix
+  }
+  ctx.fillStyle = cssv("--text-3"); ctx.font = "11px ui-sans-serif, -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+  for (let v = Math.ceil(g.x0); v <= x1; v++) ctx.fillText(v + "", X(v), H - pad + 5);
+  ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (let v = Math.ceil(g.y0); v <= y1; v++) ctx.fillText(v + "", pad - 5, Y(v));
+  const hits = [];
+  for (const [k, [tx, ty]] of D.points) {
+    const px = X(tx * D.tile), py = Y(ty * D.tile);
+    drawPlus(ctx, px, py, 4.5, cssv("--critical"), 1.6);
+    const r = D.results.find(r => r.layout === name), v = r && r.per[k];
+    hits.push({ x: px, y: py, r: 8, html: `<b>Test point ${esc(k)}</b> (${fmt(tx * D.tile, 2)}, ${fmt(ty * D.tile, 2)}) m<br>${v && v[0] != null ? `median error ${fmt(v[0], 1)} cm, fix ${v[1]} %` : "no reliable fix"}` });
+  }
+  Object.entries(D.origins[name]).forEach(([n, o], i) => {
+    ctx.fillStyle = cssv("--node-" + (i + 1)); ctx.strokeStyle = cssv("--surface"); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.rect(X(o[0]) - 5, Y(o[1]) - 5, 10, 10); ctx.fill(); ctx.stroke();
+    hits.push({ x: X(o[0]), y: Y(o[1]), r: 8, html: `<b>Node ${esc(n)}</b> centre (${fmt(o[0], 2)}, ${fmt(o[1], 2)}) m` });
+  });
+  hoverable(cv, (mx, my, e) => {
+    if (mx == null) return;
+    let b = null; for (const h of hits) if (Math.hypot(h.x - mx, h.y - my) < h.r) b = h;
+    if (b) return showTip(b.html, e.clientX, e.clientY);
+    const wx = g.x0 + (mx - pad) / s - g.step / 2, wy = g.y0 + (H - pad - my) / s - g.step / 2;
+    const j = Math.round((wx - g.x0) / g.step), i = Math.round((wy - g.y0) / g.step);
+    if (i < 0 || j < 0 || i >= g.ny || j >= g.nx) return hideTip();
+    const v = cmg[i][j];
+    showTip(`(${fmt(wx, 2)}, ${fmt(wy, 2)}) m<br>${v == null ? "no reliable fix" : `median error <b>${fmt(v, 1)} cm</b>`}`, e.clientX, e.clientY);
+  });
+}
+function layoutTable(D) {
+  return `<div class="tbl-wrap"><table class="t"><thead><tr><th>Layout</th><th class="l">Arrangement</th><th>Sides (m)</th><th>Area &lt;15 cm</th><th>Area &lt;30 cm</th><th>No-fix area</th><th>Inner 9 points</th><th>Worst test point</th><th>Points with a fix</th><th class="l">Verdict</th></tr></thead><tbody>
+    ${D.results.map(r => { const v = LAYOUT_VERDICT[r.layout] || ["mid", "–", ""]; return `<tr><td>${esc(r.layout)}</td><td class="l">${esc(r.text)}</td><td>${esc(r.sides)}</td><td>${r.area15} m²</td><td>${r.area30} m²</td><td>${r.nofix} m²</td><td>${fmt(r.inner_med_cm, 1)} cm</td><td>${fmt(r.worst_known_cm, 0)} cm</td><td>${r.fixed_known}/${r.n_known}</td><td class="l"><b class="verdict-${v[0]}">${esc(v[1])}</b></td></tr>`; }).join("")}
+    </tbody></table></div>`;
+}
+const LAYOUT_WHY = [
+  ["Position comes from where the bearing lines cross.", "Each bearing is off by a few degrees. Lines crossing at a wide angle (about 60–120°) turn that into a few cm; nearly parallel lines turn it into tens of cm, or no fix at all."],
+  ["Nodes in a line:", "for any point on that line all three bearings lie along it, so they cannot cross."],
+  ["Nodes very close together:", "all three see a distant source from almost the same direction, so their lines are nearly parallel."],
+  ["Nodes too far apart:", "a fixed angle error grows with distance, so the middle gets worse; real far nodes also hear less and more echo."],
+  ["Why about 2 m (our layout):", "every point in the room stays within about 1.5–2 m of at least two nodes, with good crossing angles: the balance between the two problems above."],
+];
+function layoutNote(D) {
+  return `<div class="callout warn"><b>Simulated predictions, not measurements.</b> Each node's bearing gets ${D.sigma_deg}° of random noise plus up to ±${D.bias_deg}° of fixed bias (like our calibrated hardware) and goes through the live system's triangulation. Our hardware errors run about 2× the simulated ones, so read this for the <b>ranking between layouts</b>, not the exact numbers. Hardware runs (<code>layouts.py compare</code>) will replace it.</div>`;
+}
+PAGES.layouts = (() => {
+  let D = null;
+  const render = async () => {
+    app.innerHTML = `<div class="page-head"><div><h1>Node layouts</h1><p>Which arrangement of the three nodes works best? Seven layouts on the same 11 test points. Hover a map for the error at any spot.</p></div></div><div id="body"><p class="muted">Loading…</p></div>`;
+    try { D = await api("/api/layouts"); } catch (e) { $("#body").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+    $("#body").innerHTML = `${layoutNote(D)}
+      <div class="card section"><h3>Summary <span class="muted">usable area inside a 6 m × 6 m floor</span></h3>${layoutTable(D)}</div>
+      <div class="grid g2 section"><div class="card"><h3>Usable area per layout <span class="muted">bar = error &lt;30 cm, tick = &lt;15 cm</span></h3><div class="chart" id="lbars"></div></div>
+        <div class="card"><h3>Why</h3>${LAYOUT_WHY.map(([a, b]) => `<p><b>${esc(a)}</b> ${esc(b)}</p>`).join("")}<p class="note"><b>Recommendation:</b> a triangle (or L) with sides of 2–3 m, the sound source inside or near it; never put the nodes in a line.</p></div></div>
+      <div class="card section"><h3>Error maps <span class="muted">median position error; squares = nodes, red + = test points</span></h3>
+        <div class="heat-scale"><span>0 cm</span><span class="bar"></span><span>50 cm or more</span><span class="none" style="margin-left:12px"></span><span>no reliable fix (hatched)</span></div>
+        <div class="heat-grid section">${D.results.map(r => { const v = LAYOUT_VERDICT[r.layout] || ["mid", "", ""]; return `<div><div class="small"><b>${esc(r.layout)}</b> · ${esc(r.text)}</div><div class="small verdict-${v[0]}"><b>${esc(v[1])}</b></div><div class="chart" data-heat="${esc(r.layout)}"></div><p class="note">${esc(v[2])}</p></div>`; }).join("")}</div></div>
+      <div class="card section"><h3>Test it on hardware</h3><ol class="instructions">
+        <li><code>uv run layouts.py show line</code> prints where each node goes and the config.py lines for the fuse laptop.</li>
+        <li><code>uv run record_session.py --label line --plan layouts/plan_points.txt</code>, then attach the WAVs.</li>
+        <li><code>uv run layouts.py compare sessions/&lt;current&gt; sessions/&lt;line&gt; sessions/&lt;small&gt;</code></li></ol></div>`;
+    draw();
+  };
+  function draw() {
+    if (!D || !$("#lbars")) return;
+    const order = [...D.results].sort((a, b) => b.area30 - a.area30);
+    barChart($("#lbars"), { rows: order.map(r => ({ label: r.layout, v: r.area30, v2: r.area15, color: (LAYOUT_VERDICT[r.layout] || ["mid"])[0] === "bad" ? cssv("--serious") : cssv("--accent"), title: `<b>${esc(r.layout)}</b><br>error &lt;30 cm: ${r.area30} m²<br>error &lt;15 cm: ${r.area15} m²` })), fmt: v => v.toFixed(0) + " m²", tfmt: v => String(Math.round(v)) });
+    $$("[data-heat]").forEach(h => heatChart(h, D, h.dataset.heat));
+  }
+  return { render, draw };
+})();
+
 // ============================================================ REPORT
 const QA = [
   ["What is the range (minimum / maximum)?", `Minimum: about 0.5 m from a node (closer than 0.25 m is rejected: the plane-wave model breaks down and the bearing changes too fast). Maximum measured: the source was tracked 100 % of the time at every test point out to 3.6 m from the centre of the triangle (about 5 m from the farthest node), so loudness was not the limit. Accuracy is: about 4–10 cm inside the triangle, under 15 cm to about 2 m from the centre, under 30 cm to about 2.8–3.6 m on three sides, and about 70 cm just behind node A. A louder source or a bigger triangle extends it.`],
@@ -898,6 +999,7 @@ PAGES.report = (() => {
     app.innerHTML = `<div class="report"><div class="page-head noprint"><div><h1>Project report</h1><p>Everything in one document: system, setup, accuracy, range, algorithms, security, answers and references. Use Print to save it as a PDF.</p></div>
       <div class="btns"><button class="btn primary" onclick="window.print()">Print / save PDF</button></div></div><div id="doc"><p class="muted">Collecting data…</p></div></div>`;
     try { R = await api("/api/report"); } catch (e) { $("#doc").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+    try { R.layouts = await api("/api/layouts"); } catch (e) { R.layouts = null; }
     build();
   };
   function build() {
@@ -914,7 +1016,7 @@ PAGES.report = (() => {
     $("#doc").innerHTML = `
       <h1>Acoustic source localisation with three microphone nodes</h1>
       <p class="muted">ESW project report · generated ${new Date(R.generated * 1000).toLocaleString()} · ${esc(c.mode)} session</p>
-      <div class="card" style="margin-top:14px"><b>Contents</b><ol class="toc"><li><a href="#r-sum">Summary</a></li><li><a href="#r-sys">System</a></li><li><a href="#r-setup">Setup and calibration</a></li><li><a href="#r-acc">Accuracy</a></li><li><a href="#r-range">Range and boundary</a></li><li><a href="#r-cause">Error causes</a></li><li><a href="#r-alg">Algorithms</a></li><li><a href="#r-sec">Security</a></li><li><a href="#r-qa">Questions and answers</a></li><li><a href="#r-lim">Limitations and next steps</a></li><li><a href="#r-ref">References</a></li></ol></div>
+      <div class="card" style="margin-top:14px"><b>Contents</b><ol class="toc"><li><a href="#r-sum">Summary</a></li><li><a href="#r-sys">System</a></li><li><a href="#r-setup">Setup and calibration</a></li><li><a href="#r-acc">Accuracy</a></li><li><a href="#r-range">Range and boundary</a></li><li><a href="#r-layout">Node layout</a></li><li><a href="#r-cause">Error causes</a></li><li><a href="#r-alg">Algorithms</a></li><li><a href="#r-sec">Security</a></li><li><a href="#r-qa">Questions and answers</a></li><li><a href="#r-lim">Limitations and next steps</a></li><li><a href="#r-ref">References</a></li></ol></div>
       ${sec("r-sum", "1. Summary", summaryHtml(insideRun, rangeRun))}
       ${sec("r-sys", "2. System", `${archSvg()}
         <p>Each node is an ESP32 with three INMP441 MEMS microphones sampled together at ${dsp.fs / 1000} kHz and streamed over USB (${dsp.baud.toLocaleString()} baud) to a laptop. The laptop computes the direction of the sound (${esc(dsp.method)}: SRP-PHAT with a GCC-PHAT check) every ${dsp.update_s} s from a ${dsp.window_s} s window of ${dsp.frame}-sample FFT frames (${dsp.fmin}–${dsp.fmax} Hz). Bearings go over Wi-Fi as signed UDP messages to the fusion laptop, which triangulates them and tracks the source with a Kalman filter. This website shows everything live.</p>
@@ -925,24 +1027,28 @@ PAGES.report = (() => {
       }))}</div><p class="note">Bearings are measured from the array centre (mean of the three mic holes); 0° is the Mic1 → Mic2 direction. Each ESP32 boot can shift Mic2/Mic3 by one whole sample, so every node is calibrated at start-up with <code>--calib 90 --int-cal --run</code> (whole-sample offsets).</p>`)}
       ${sec("r-acc", "4. Accuracy", runs.length ? runs.filter(r => r === insideRun || r === rangeRun).map(r => runSection(r)).join("") : `<p class="muted">No saved tests yet.</p>`)}
       ${sec("r-range", "5. Range and boundary", rangeRun ? `<div class="card"><div id="rr"></div><div class="chart" id="rrc"></div><div id="rrb"></div></div>` : `<p class="muted">No range test (points going outward, e.g. plan_range.txt) has been saved yet.</p>`)}
-      ${sec("r-cause", "6. Why is there error?", [insideRun, rangeRun].filter(Boolean).map(r => `<h3>${esc(r.label && r.label !== "default" ? r.label : r.id)}</h3>${causeHtml(r.causes)}`).join("") + `<p class="note">${CAUSE_NOTE}</p>`)}
-      ${sec("r-alg", "7. Algorithms", `${Object.keys(ALG).map(a => `<p><b>${ALG[a].name}.</b> ${esc(ALG_TEXT[a][1])} <i>${esc(ALG_TEXT[a][2])}</i></p>`).join("")}
+      ${sec("r-layout", "6. Node layout (simulated)", R.layouts ? `${layoutNote(R.layouts)}<div class="section">${layoutTable(R.layouts)}</div>
+        <div class="heat-scale section"><span>0 cm</span><span class="bar"></span><span>50 cm or more</span><span class="none" style="margin-left:12px"></span><span>no reliable fix (hatched)</span></div>
+        <div class="heat-grid section">${R.layouts.results.map(r => `<div class="card"><div class="small"><b>${esc(r.layout)}</b> · ${esc(r.text)}</div><div class="chart" data-heat="${esc(r.layout)}"></div></div>`).join("")}</div>
+        ${LAYOUT_WHY.map(([a, b]) => `<p><b>${esc(a)}</b> ${esc(b)}</p>`).join("")}` : `<p class="muted">Run <code>uv run layouts.py simulate</code> to add the layout study.</p>`)}
+      ${sec("r-cause", "7. Why is there error?", [insideRun, rangeRun].filter(Boolean).map(r => `<h3>${esc(r.label && r.label !== "default" ? r.label : r.id)}</h3>${causeHtml(r.causes)}`).join("") + `<p class="note">${CAUSE_NOTE}</p>`)}
+      ${sec("r-alg", "8. Algorithms", `${Object.keys(ALG).map(a => `<p><b>${ALG[a].name}.</b> ${esc(ALG_TEXT[a][1])} <i>${esc(ALG_TEXT[a][2])}</i></p>`).join("")}
         ${anyAlg ? `<h3>Live comparison (last 10 s of this session)</h3>${tbl(["Method", "Available", "Spread", "1σ", "Median error"], algRows)}<p class="note">Error needs a known source position (fuse --truth). Spread is only meaningful with a still source.</p>` : `<p class="note">Live algorithm statistics appear here while nodes are sending.</p>`}`)}
-      ${sec("r-sec", "8. Security", `<p>Network: <b>${esc(c.security.signing)}</b>.</p><ul>
+      ${sec("r-sec", "9. Security", `<p>Network: <b>${esc(c.security.signing)}</b>.</p><ul>
         <li>Every node → fuse message carries an HMAC-SHA256 tag made with a shared key (secret.key, same file on every laptop). Forged or altered bearings are rejected.</li>
         <li>Every message carries a time-based nonce; repeated, old (over ${c.security.skew_s} s) or out-of-window messages are rejected, so recorded traffic cannot be replayed.</li>
         <li>At most ${c.security.rate_limit} datagrams per second per IP address are processed; message size and every field are validated.</li>
         <li>The dashboard answers other machines only with a token in the link; POST requests must be same-origin JSON; responses carry Content-Security-Policy, X-Frame-Options, nosniff and no-referrer headers; only whitelisted files can be read.</li>
         <li>Not provided: encryption (bearings are not secret) and per-node keys (one shared key).</li></ul>`)}
-      ${sec("r-qa", "9. Questions and answers", `<dl class="qa">${QA.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join("")}</dl>`)}
-      ${sec("r-lim", "10. Limitations and next steps", `<ul>
-        <li>Two dimensions only; height needs a non-planar mic array (see 9).</li>
+      ${sec("r-qa", "10. Questions and answers", `<dl class="qa">${QA.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join("")}</dl>`)}
+      ${sec("r-lim", "11. Limitations and next steps", `<ul>
+        <li>Two dimensions only; height needs a non-planar mic array (see 10).</li>
         <li>Accuracy falls quickly outside the node triangle (shallow crossing angles); behind a node is the weakest area.</li>
         <li>Each test point is one 15 s recording in one session; repeat runs would give confidence intervals.</li>
         <li>True positions come from floor tiles (±1–2 cm).</li>
         <li>The Mic2/Mic3 one-sample offset after each ESP32 boot is handled by calibrating at start-up; the firmware fix is not yet verified on hardware.</li>
         <li>Next: GCC-PHAT on the ESP32 to remove the laptops; a 4th node; a 4th raised mic for height.</li></ul>`)}
-      ${sec("r-ref", "11. References", `<p class="note">Full list with links and how each was used: <code>Resources/references.txt</code> in the repository.</p><ol class="small">
+      ${sec("r-ref", "12. References", `<p class="note">Full list with links and how each was used: <code>Resources/references.txt</code> in the repository.</p><ol class="small">
         <li>C. H. Knapp, G. C. Carter, “The generalized correlation method for estimation of time delay,” IEEE Trans. ASSP 24(4), 1976 (GCC-PHAT).</li>
         <li>J. H. DiBiase, “A high-accuracy, low-latency technique for talker localization in reverberant environments using microphone arrays,” PhD thesis, Brown University, 2000 (SRP-PHAT).</li>
         <li>M. Brandstein, D. Ward (eds.), <i>Microphone Arrays</i>, Springer, 2001.</li>
@@ -989,6 +1095,7 @@ PAGES.report = (() => {
         }
       } });
     }
+    if (R.layouts) $$("#doc [data-heat]").forEach(h => heatChart(h, R.layouts, h.dataset.heat));
     const rr = R.rangeRun;
     if (rr && $("#rrc")) {
       const ra = rangeAnalysis(rr), groups = [...new Set(ra.pts.map(p => p.inside ? "inside" : p.group))];
