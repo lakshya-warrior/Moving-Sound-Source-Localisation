@@ -6,6 +6,14 @@
  *   Mic3        : I2S1 (slave),  SCK=26  WS=27  SD=33   (right slot)
  *
  * Both I2S ports run from ONE clock, so Mic3 is sample-locked to Mic1/Mic2.
+ *
+ * WEEK 8 CHANGE - same-frame start (see setup(), step 3).  i2s_driver_install() starts a port
+ * immediately, so in week 7 the master was already capturing while its clock pins were still being
+ * routed to the slave; the slave began 0 or 1 frame later depending on timing, and the Mic3 delay
+ * changed from boot to boot (calib.json: 0 on one boot, -1 on the next).  Now both ports are
+ * stopped after the pins are set, the slave is armed first with no clock running, and the master
+ * is started last, so both capture from the same first frame on every boot.  #INFO reports
+ * i2s_sync=1 so the host knows.  RE-CALIBRATE ONCE after flashing this version.
  *   NODE_HAS_JUMPER 1 : node with wires 14->26 and 25->27
  *   NODE_HAS_JUMPER 0 : node without them; the I2S0 clock is routed to pins 26/27 internally.
  *
@@ -29,7 +37,8 @@
  *   Text lines start with '#'.
  *
  * LINK BUDGET (frame = 24 + 1536 + 2 = 1562 bytes, 10 bits per byte on the UART):
- *   12 kHz @  921600 baud : 46.9 frames/s = 73.2 kB/s = 79 % of 92.2 kB/s   <- default, any USB-UART
+ *   12 kHz @ 1000000 baud : 46.9 frames/s = 73.2 kB/s = 73 % of 100 kB/s    <- default
+ *   12 kHz @  921600 baud : 46.9 frames/s = 73.2 kB/s = 79 % of 92.2 kB/s   (any USB-UART)
  *   16 kHz @ 2000000 baud : 62.5 frames/s = 97.6 kB/s = 49 % of 200 kB/s    (CH340 / CP2102N only)
  *   16 kHz @ 1000000 baud : 98 % -> NOT usable for continuous streaming (compile error below)
  *   If you change SAMPLE_RATE or BAUD, change FS / BAUD in config.py to the same values.
@@ -53,7 +62,7 @@
 // ================================================================
 
 #define SAMPLE_RATE 12000
-#define BAUD        1000000
+#define BAUD        1000000   // must equal BAUD in config.py (the boards in the lab run 1000000)
 #define GAIN_SHIFT  14        // 16 = plain top-16-bits; 14 = +12 dB (saturating)
 #define QUEUE_CHUNKS 24       // 24 x 21.3 ms = 0.5 s of slack for USB hiccups
 #define STALL_RESTART 6       // consecutive failed I2S reads (500 ms each) before esp_restart()
@@ -202,7 +211,7 @@ static i2s_config_t make_cfg(bool master) {
 
 static void print_info() {
   Serial.printf("#INFO proto=%d fs=%d baud=%d chunk=%d ch=%d jumper=%d gain_shift=%d frame=%d "
-                "streaming=%d dropped=%u i2s_err=%u\n",
+                "i2s_sync=1 streaming=%d dropped=%u i2s_err=%u\n",
                 PROTO_VER, SAMPLE_RATE, BAUD, CHUNK, CH, NODE_HAS_JUMPER, GAIN_SHIFT, FRAME_BYTES,
                 streaming ? 1 : 0, (unsigned)dropped, (unsigned)i2s_errs);
 }
@@ -244,6 +253,16 @@ void setup() {
   // 2) master second
   i2s_driver_install(I2S_NUM_0, &mc, 0, NULL);
   i2s_set_pin(I2S_NUM_0, &mp);
+
+  // 3) same-frame start.  Stopping the master stops BCK/WS; the slave is then armed while no
+  //    clock is running and the master is started last, so the clock that starts the master's
+  //    capture is the same clock edge that starts the slave's.  i2s_start() also resets the RX
+  //    FIFO and the DMA chain of each port, so nothing captured before this point is kept.
+  i2s_stop(I2S_NUM_0);
+  i2s_stop(I2S_NUM_1);
+  delay(5);
+  i2s_start(I2S_NUM_1);
+  i2s_start(I2S_NUM_0);
 
   xTaskCreatePinnedToCore(reader_task, "i2s_rd", 4096, NULL, 10, NULL, 0);
   Serial.println("#READY");

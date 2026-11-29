@@ -42,7 +42,7 @@ Open http://localhost:8000. Other laptops and phones use the `?token=` link it p
 **Each node laptop** (speaker at 90°, 1.5–2 m, for the first 5 s):
 
 ```bash
-uv run locate.py node --name A --port /dev/cu.usbserial-110 --calib 90 --int-cal --secs 5 --run --send <fuse-IP>:5005
+uv run locate.py node --name B --port /dev/cu.usbserial-110 --calib 0,90,180,270 --diag --int-cal --secs 5 --run --send 127.0.0.1:5005
 ```
 
 Both sides print `network: signed with HMAC-SHA256, key id xxxxxxxx`; the ids must match.

@@ -3,4 +3,4 @@
 // be on the same network.  Do not commit your real password.
 #define WIFI_SSID "JeswinJphone"
 #define WIFI_PASS "dontusemywifi"
-#define NODE_NAME "B"          // "A", "B" or "C": must match --name on the laptop
+#define NODE_NAME "A"          // "A", "B" or "C": must match --name on the laptop

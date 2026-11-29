@@ -1,0 +1,13 @@
+# Known test points for the layout comparison (tile corners, 30 cm tiles).
+# uv run record_session.py --label <layout> --plan layouts/plan_points.txt
+point P11 2 1
+point P12 4 1
+point P13 6 1
+point P21 2 3
+point P22 4 3
+point P23 6 3
+point P31 2 5
+point P32 4 5
+point P33 6 5
+point FAR1 4 9
+point FAR2 10 5
