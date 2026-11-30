@@ -496,7 +496,7 @@ PAGES.nodes = (() => {
     else $("#polar").innerHTML = `<div class="empty">No curves yet. Nodes send them twice a second once sound is detected (week 9 node code).</div>`;
     $("#musAge").textContent = g && g.music ? `updated ${fmt(g.age, 1)} s ago` : "";
     if (g && g.music) polarChart($("#polarM"), { h: 320, y: g.music.y, step: g.music.step, color: algColor("music"), marks: [{ deg: g.local, color: cssv("--text") }, { deg: expLocal, color: cssv("--critical"), dash: [5, 4] }] });
-    else $("#polarM").innerHTML = `<div class="empty">No MUSIC curve. Run the nodes with <code>--method combined</code> or <code>--method music</code> (test_week9_algos code).</div>`;
+    else $("#polarM").innerHTML = `<div class="empty">No MUSIC curve. Run the nodes with <code>--method combined</code> or <code>--method music</code> (Testing_week9_algos code).</div>`;
     const pairs = [["Mic1", "Mic2"], ["Mic1", "Mic3"], ["Mic2", "Mic3"]];
     const gh = $("#gcc");
     if (g && g.gcc) {

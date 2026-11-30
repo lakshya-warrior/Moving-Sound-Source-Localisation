@@ -53,3 +53,16 @@ This ensures transparency and accountability.
 ## 6. Final Check
 
 Before submission, confirm that the code is complete, organized, documented, and runnable with the provided instructions.
+
+---
+
+## Folder Index
+
+| Folder | Contents |
+|---|---|
+| `Testing_week0` … `Testing_week10` | Weekly iterations of the sound-localisation code (week 9 algos variant: `Testing_week9_algos`, adds MUSIC) |
+| `firmware/` | ESP32 / I2S microphone firmware (`4mic_i2squad`) |
+| `enclosure/` | CAD models and generators for the node enclosure |
+| `misc/` | Standalone helper scripts (mic test, serial data collector) |
+
+The latest, most complete code is in `Testing_week10/` and `Testing_week9_algos/`.

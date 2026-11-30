@@ -1,4 +1,4 @@
-# test_week9_algos = Testing_week9 + MUSIC
+# Testing_week9_algos = Testing_week9 + MUSIC
 
 A copy of `Testing_week9` with one extra DOA algorithm, **MUSIC**, next to GCC-PHAT and SRP-PHAT.
 Everything else is unchanged.

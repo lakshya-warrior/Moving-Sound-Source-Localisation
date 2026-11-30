@@ -173,7 +173,7 @@ class ArrayModel:
         resid = float(np.linalg.norm(self.D @ u - b) / self.c * self.fs)
         return math.degrees(math.atan2(u[1], u[0])) % 360.0, float(np.linalg.norm(u)), resid
 
-    # ---------- MUSIC (added in test_week9_algos) ----------
+    # ---------- MUSIC (added in Testing_week9_algos) ----------
     # Narrowband MUSIC in every frequency bin, combined incoherently over the band.
     #   R(f)  = 3x3 spatial covariance of the 3 mics (from the same Welch-averaged spectra GCC/SRP use)
     #   v(f)  = principal eigenvector = signal subspace (one source -> noise subspace has dimension 2)
