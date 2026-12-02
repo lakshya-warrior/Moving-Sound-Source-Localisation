@@ -30,7 +30,11 @@ import json
 import math
 import os
 import sys
+import threading
 import time
+import urllib.request
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import numpy as np
 
@@ -109,6 +113,78 @@ def export_csv(folder, wavs):
         print(f"node {n}: {rows} samples -> {path}")
 
 
+# ------------------------------------------------------------------ live view (this test only)
+# The real dashboard is not touched: a small proxy serves the same page, but its app.js gets a few
+# extra lines that draw the 4 test points as crosses on the live map.
+OVERLAY_JS = """
+let __PTS = [];
+const __loadPts = () => fetch("/triangle_points.json").then(r => r.json()).then(j => { __PTS = j; }).catch(() => {});
+__loadPts();
+function mapChart(host, o) {
+  const T = __mapChart0(host, o), cv = host.querySelector("canvas");
+  if (!cv || !T || !__PTS.length) return T;
+  const ctx = cv.getContext("2d"), col = "#ff3b5c";
+  ctx.save(); ctx.lineWidth = 3.5; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.setLineDash([]);
+  ctx.font = "bold 12px ui-sans-serif, -apple-system, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+  __PTS.forEach((p, i) => {
+    const x = T.x(p.xy[0]), y = T.y(p.xy[1]), r = 9;
+    ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x - r, y + r); ctx.lineTo(x + r, y - r); ctx.stroke();
+    ctx.fillText((i + 1) + " " + p.name, x + r + 3, y + 3);
+  });
+  ctx.restore();
+  return T;
+}
+"""
+
+
+def start_live_view(base, plan, port, open_browser=True):
+    pts = json.dumps([dict(name=s["name"], xy=s["xy"]) for s in plan]).encode()
+
+    class P(BaseHTTPRequestHandler):
+        def _fwd(self):
+            if self.path.startswith("/triangle_points.json"):
+                body, ctype, code = pts, "application/json", 200
+            else:
+                body = None
+                data = None
+                if self.command == "POST":
+                    data = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                req = urllib.request.Request(base + self.path, data=data, method=self.command)
+                if self.headers.get("Content-Type"):
+                    req.add_header("Content-Type", self.headers["Content-Type"])
+                try:
+                    with urllib.request.urlopen(req, timeout=30) as r:
+                        body, ctype, code = r.read(), r.headers.get("Content-Type", "text/plain"), r.status
+                except urllib.error.HTTPError as e:
+                    body, ctype, code = e.read(), e.headers.get("Content-Type", "text/plain"), e.code
+                except Exception as e:
+                    body, ctype, code = str(e).encode(), "text/plain", 502
+                if self.path.split("?")[0] == "/app.js" and code == 200:
+                    body = body.decode().replace("function mapChart(host, o) {", OVERLAY_JS + "function __mapChart0(host, o) {", 1).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        do_GET = do_POST = _fwd
+
+        def log_message(self, *a):
+            pass
+
+    try:
+        srv = ThreadingHTTPServer(("127.0.0.1", port), P)
+    except OSError as e:
+        print(f"! live view not started (port {port}: {e})")
+        return
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://localhost:{port}/#/live"
+    print(f"live view with the 4 test points as crosses: {url}\n")
+    if open_browser:
+        webbrowser.open(url)
+
+
 # ------------------------------------------------------------------ main
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -119,6 +195,8 @@ def main():
     ap.add_argument("--settle", type=float, default=3.0, help="wait before recording (s)")
     ap.add_argument("--walk-speed", type=float, default=0.25, help=argparse.SUPPRESS)
     ap.add_argument("--hands-free", type=float, default=0.0, metavar="SEC", help="no key presses: SEC s to move before each point")
+    ap.add_argument("--view-port", type=int, default=8001, help="port of the live view with the 4 points marked")
+    ap.add_argument("--no-view", action="store_true", help="do not open the live view in the browser")
     ap.add_argument("--show-plan", action="store_true", help="print the 4 points and exit")
     ap.add_argument("--out", help="output folder (default triangle_<date>_<time>)")
     ap.add_argument("--export", metavar="DIR", help="cut node WAVs into DIR/node_<X>.csv (WAV files follow)")
@@ -139,6 +217,7 @@ def main():
     accuracy.print_plan(plan, cfg, a.tile)
     if a.show_plan:
         return
+    start_live_view(base, plan, a.view_port, not a.no_view)
     print("Every node laptop must run with --save, otherwise there is no raw mic data for the CSVs.\n")
     started = time.time()
     steps = []

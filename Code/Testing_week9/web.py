@@ -17,6 +17,7 @@ Standard library only (http.server).  Pages (dashboard/index.html + app.js + app
   GET  /api/run/<id>          one test: every point, bearing errors, error-cause analysis
   GET  /api/report            everything above, aggregated for the report page
   GET  /api/layouts           node-layout study (layouts.py simulate): maps and table
+  GET  /api/scenario/<name>   what-if studies (scenarios.py): height | speakers | levels
   GET  /runs/<id>/<file>      a test's report.html / figures
   GET  /api/test              state of the guided test
   POST /api/test/<action>     start | go | arrived | redo | skip | finish | cancel
@@ -378,6 +379,13 @@ class Dashboard:
                         f = os.path.join(HERE, "layouts", "layouts.json")
                         if not os.path.isfile(f):
                             return self._err(404, "no layout study yet: run  uv run layouts.py simulate")
+                        with open(f, "rb") as fh:
+                            self._send(fh.read(), "application/json")
+                    elif path in ("/api/scenario/height", "/api/scenario/speakers", "/api/scenario/levels"):
+                        name = path.rsplit("/", 1)[1]
+                        f = os.path.join(HERE, "scenarios", f"{name}.json")
+                        if not os.path.isfile(f):
+                            return self._err(404, f"no {name} study yet: run  uv run scenarios.py {name}")
                         with open(f, "rb") as fh:
                             self._send(fh.read(), "application/json")
                     elif path == "/api/report":

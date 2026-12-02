@@ -93,6 +93,22 @@ Results go to `sessions/<folder>/study/study.md` (+ CSV, PNG):
 4. **Heights:** compares sessions recorded with different `--node-z` / `--source-z`, plus a
    simulation of height offsets.
 
+## What-if studies (scenarios.py, simulated)
+
+Same idea as `layouts.py` (which node arrangement works best), for three other questions, on
+today's node layout from `config.py`. Each renders real audio (3-D distances, wall echoes, mic
+noise) and runs the live DSP and triangulation:
+
+```bash
+uv run scenarios.py height      # sound source raised above / below the nodes (0 to 2 m)
+uv run scenarios.py speakers    # two or three speakers at once (today's system vs SRP peaks vs MUSIC)
+uv run scenarios.py levels      # nodes at different heights, and tilted (not levelled) boards
+uv run scenarios.py all         # all three, about 5 min
+```
+
+Results go to `scenarios/` (`<study>.md` with tables and explanations, `.csv`, `.png`, `.json`)
+and to the dashboard pages **Height**, **Speakers** and **Levels**.
+
 The WAVs are not committed to git (about 4 MB per node per minute); keep them on a shared drive.
 
 ## Messages (protocol v3)

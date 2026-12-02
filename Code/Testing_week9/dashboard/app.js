@@ -923,6 +923,11 @@ function heatChart(host, D, name) {
     const r = D.results.find(r => r.layout === name), v = r && r.per[k];
     hits.push({ x: px, y: py, r: 8, html: `<b>Test point ${esc(k)}</b> (${fmt(tx * D.tile, 2)}, ${fmt(ty * D.tile, 2)}) m<br>${v && v[0] != null ? `median error ${fmt(v[0], 1)} cm, fix ${v[1]} %` : "no reliable fix"}` });
   }
+  if (D.speaker1) {
+    const sx = X(D.speaker1[0]), sy = Y(D.speaker1[1]);
+    ctx.fillStyle = cssv("--text"); ctx.font = "16px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("★", sx, sy);
+    hits.push({ x: sx, y: sy, r: 9, html: `<b>Speaker 1</b> (${fmt(D.speaker1[0], 2)}, ${fmt(D.speaker1[1], 2)}) m` });
+  }
   Object.entries(D.origins[name]).forEach(([n, o], i) => {
     ctx.fillStyle = cssv("--node-" + (i + 1)); ctx.strokeStyle = cssv("--surface"); ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.rect(X(o[0]) - 5, Y(o[1]) - 5, 10, 10); ctx.fill(); ctx.stroke();
@@ -936,7 +941,7 @@ function heatChart(host, D, name) {
     const j = Math.round((wx - g.x0) / g.step), i = Math.round((wy - g.y0) / g.step);
     if (i < 0 || j < 0 || i >= g.ny || j >= g.nx) return hideTip();
     const v = cmg[i][j];
-    showTip(`(${fmt(wx, 2)}, ${fmt(wy, 2)}) m<br>${v == null ? "no reliable fix" : `median error <b>${fmt(v, 1)} cm</b>`}`, e.clientX, e.clientY);
+    showTip(`(${fmt(wx, 2)}, ${fmt(wy, 2)}) m${D.speaker1 ? " = speaker 2 here" : ""}<br>${v == null ? "no reliable fix" : D.speaker1 ? `fix lands <b>${fmt(v, 1)} cm</b> from speaker 1` : `median error <b>${fmt(v, 1)} cm</b>`}`, e.clientX, e.clientY);
   });
 }
 function layoutTable(D) {
@@ -976,6 +981,247 @@ PAGES.layouts = (() => {
     if (!D || !$("#lbars")) return;
     const order = [...D.results].sort((a, b) => b.area30 - a.area30);
     barChart($("#lbars"), { rows: order.map(r => ({ label: r.layout, v: r.area30, v2: r.area15, color: (LAYOUT_VERDICT[r.layout] || ["mid"])[0] === "bad" ? cssv("--serious") : cssv("--accent"), title: `<b>${esc(r.layout)}</b><br>error &lt;30 cm: ${r.area30} m²<br>error &lt;15 cm: ${r.area15} m²` })), fmt: v => v.toFixed(0) + " m²", tfmt: v => String(Math.round(v)) });
+    $$("[data-heat]").forEach(h => heatChart(h, D, h.dataset.heat));
+  }
+  return { render, draw };
+})();
+
+// ============================================================ WHAT-IF STUDIES (scenarios.py, simulated)
+// Height (source above the nodes), Speakers (several at once), Levels (nodes at different heights / tilted).
+function scenNote(D, what) {
+  return `<div class="callout warn"><b>Simulated predictions, not measurements.</b> ${what} Real audio is rendered for every spot
+    (true 3-D distances, wall echoes, mic noise, ${D.snr_db} dB at 1 m, white noise) and goes through the live DSP and the live triangulation,
+    with today's node positions from config.py. Our hardware errors run about 2× the simulated ones, so read it for the <b>trend</b>, not the exact cm.
+    Not modelled: floor/ceiling echoes, the speaker's directivity, the Kalman tracker.</div>`;
+}
+function scenVerdict(r, base) {
+  const f = base && base.area30 ? r.area30 / base.area30 : 1;
+  return f >= 0.9 ? ["ok", "Works"] : f >= 0.7 ? ["mid", "Somewhat worse"] : ["bad", "Much worse"];
+}
+function scenTable(D, notes) {
+  const base = D.results[0], N = Object.keys(D.nodes);
+  return `<div class="tbl-wrap"><table class="t"><thead><tr><th class="l">Case</th><th>Area &lt;15 cm</th><th>Area &lt;30 cm</th><th>No-fix area</th><th>Median over map</th><th>Inner 9 points</th><th>Worst test point</th><th>Points with a fix</th><th>Bearing error ${N.join(" / ")}</th><th>Bearings valid ${N.join(" / ")}</th><th class="l">Verdict</th></tr></thead><tbody>
+    ${D.results.map(r => { const v = scenVerdict(r, base); return `<tr><td class="l">${esc(r.text)}</td><td>${r.area15} m²</td><td>${r.area30} m²</td><td>${r.nofix} m²</td><td>${fmt(r.map_med_cm, 1)} cm</td><td>${fmt(r.inner_med_cm, 1)} cm</td><td>${fmt(r.worst_known_cm, 0)} cm</td><td>${r.fixed_known}/${r.n_known}</td>
+      <td>${N.map(n => fmt(r.bearing_med_deg[n], 1) + "°").join(" / ")}</td><td>${N.map(n => r.node_valid_pct[n] + " %").join(" / ")}</td><td class="l"><b class="verdict-${v[0]}">${v[1]}</b>${notes && notes[r.layout] ? `<div class="small muted">${esc(notes[r.layout])}</div>` : ""}</td></tr>`; }).join("")}
+    </tbody></table></div>`;
+}
+function scenMaps(D, notes) {
+  const base = D.results[0];
+  return `<div class="card section"><h3>Error maps <span class="muted">median position error over the floor; squares = nodes, red + = test points; hover for values</span></h3>
+    <div class="heat-scale"><span>0 cm</span><span class="bar"></span><span>50 cm or more</span><span class="none" style="margin-left:12px"></span><span>no reliable fix (hatched)</span></div>
+    <div class="heat-grid section">${D.results.map(r => { const v = scenVerdict(r, base); return `<div><div class="small"><b>${esc(r.text)}</b></div><div class="small verdict-${v[0]}"><b>${v[1]}</b> · &lt;30 cm: ${r.area30} m² of ${r.area_total} m²</div><div class="chart" data-heat="${esc(r.layout)}"></div>${notes && notes[r.layout] ? `<p class="note">${esc(notes[r.layout])}</p>` : ""}</div>`; }).join("")}</div></div>`;
+}
+function scenBars(host, D) {
+  const base = D.results[0];
+  barChart(host, { rows: D.results.map(r => ({ label: r.layout, v: r.area30, v2: r.area15, color: scenVerdict(r, base)[0] === "bad" ? cssv("--serious") : scenVerdict(r, base)[0] === "mid" ? cssv("--warning") : cssv("--accent"), title: `<b>${esc(r.text)}</b><br>error &lt;30 cm: ${r.area30} m²<br>error &lt;15 cm: ${r.area15} m²<br>no fix: ${r.nofix} m²` })), fmt: v => v.toFixed(0) + " m²", tfmt: v => String(Math.round(v)) });
+}
+const whyList = items => items.map(([a, b]) => `<p><b>${esc(a)}</b> ${b}</p>`).join("");
+
+const HEIGHT_NOTES = {
+  h000: "Baseline: speaker in the nodes' plane.",
+  h030: "No visible change: every node sees the source at a small elevation.",
+  h060: "Still fine except right next to a node, where that node sees the source steeply above it.",
+  h100: "Small 'cones' around each node where the elevation is too steep; the other two nodes still fix it.",
+  h150: "The cones grow (≈ 1.3 m radius); points between two nodes can lose two bearings at once.",
+  h200: "Near every node the source is now steeper than the 50° search: inside and close to the triangle gets worse.",
+};
+const HEIGHT_WHY = [
+  ["Each node measures horizontal direction only.", "Its three mics lie in one flat plane. A source above that plane at elevation φ makes every mic-pair delay shorter by cos φ (cos 30° = 0.87, cos 60° = 0.5)."],
+  ["SRP-PHAT searches tilts of 0–50°,", "so it absorbs that shortening and keeps the horizontal bearing correct; GCC-PHAT's fit rejects itself once the delays drop below 0.6× (≈ 53°). Without the elevation search the bearing error grows quickly (red curve)."],
+  ["What matters is the angle each node sees,", "φ = atan(height difference ÷ horizontal distance). 1 m up is 34° from 1.5 m away (fine) but 63° from 0.5 m away. So around each node there is a cone of radius ≈ 0.84 × height where that node fails; the fix then rests on the other two nodes."],
+  ["Above and below are the same.", "A flat 3-mic array cannot tell up from down (mirror image, identical delays): 1 m below behaves like 1 m above. The system reports x, y only; measuring height needs a 4th mic out of the plane."],
+];
+PAGES.height = (() => {
+  let D = null;
+  const render = async () => {
+    app.innerHTML = `<div class="page-head"><div><h1>Sound source at different heights</h1><p>What happens when the speaker is raised above (or lowered below) the nodes? Six heights, today's node layout, the same 11 test points as the Layouts page.</p></div></div><div id="body"><p class="muted">Loading…</p></div>`;
+    try { D = await api("/api/scenario/height"); } catch (e) { $("#body").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+    const sw = D.sweep.rows;
+    const l = sw.live, f = sw.flat, at = el => l.find(r => r.el === el) || {};
+    $("#body").innerHTML = `${scenNote(D, "Nodes all at one level (0 m), source raised by the given height.")}
+      <div class="card section"><h3>Summary <span class="muted">usable area in a ${fmt(D.grid.nx * D.grid.step, 1)} m × ${fmt(D.grid.ny * D.grid.step, 1)} m square around the nodes</span></h3>${scenTable(D, HEIGHT_NOTES)}</div>
+      <div class="grid g2 section">
+        <div class="card"><h3>Usable area per height <span class="muted">bar = error &lt;30 cm, tick = &lt;15 cm</span></h3><div class="chart" id="hbars"></div></div>
+        <div class="card"><h3>Why</h3>${whyList(HEIGHT_WHY)}<p class="note"><b>Rule of thumb:</b> keep the source within about ±45° of every node (horizontal distance ≥ height difference). Up to about 0.6 m above or below the nodes is practically free; at 2 m the area near the nodes suffers.</p></div></div>
+      <div class="grid g2 section">
+        <div class="card"><h3>One node: bearing error vs elevation <span class="muted">source ${D.sweep.d} m away, 12 directions</span></h3><div class="chart" id="hel"></div>
+          ${legend([{ label: "live DSP (searches 0–50°)", color: cssv("--accent"), line: true }, { label: "no elevation search", color: cssv("--critical"), line: true }])}
+          <p class="note">At 30°: ${fmt(at(30).med, 1)}° live vs ${fmt((f.find(r => r.el === 30) || {}).med, 1)}° without the search. At 60°: ${fmt(at(60).med, 1)}° live. Shaded band = searched elevations.</p></div>
+        <div class="card"><h3>One node: how often it gives a bearing</h3><div class="chart" id="hval"></div>
+          ${legend([{ label: "live DSP", color: cssv("--accent"), line: true }, { label: "no elevation search", color: cssv("--critical"), line: true }])}
+          <p class="note">Bearings with a large spread or a weak peak are not sent, so a node that cannot see the source drops out rather than sending a wrong direction.</p></div></div>
+      ${scenMaps(D, HEIGHT_NOTES)}
+      <div class="card section"><h3>Test it on hardware</h3><ol class="instructions">
+        <li>Record a baseline: <code>uv run record_session.py --label flat --plan layouts/plan_points.txt</code> (speaker on the floor like the nodes).</li>
+        <li>Raise the speaker (stool / table) and record again: <code>uv run record_session.py --label src_1m --source-z 1.0 --plan layouts/plan_points.txt</code>; attach the WAVs.</li>
+        <li><code>uv run study.py sessions/&lt;flat&gt; sessions/&lt;src_1m&gt; --only height</code> compares them.</li></ol></div>`;
+    draw();
+  };
+  function draw() {
+    if (!D || !$("#hbars")) return;
+    scenBars($("#hbars"), D);
+    const sw = D.sweep.rows, band = { x0: 0, x1: Math.max(...D.elevations), color: cssv("--accent-soft") };
+    lineChart($("#hel"), { h: 220, series: [{ label: "live DSP", color: cssv("--accent"), pts: sw.live.map(r => [r.el, r.med]) }, { label: "no elevation search", color: cssv("--critical"), pts: sw.flat.map(r => [r.el, r.med]) }], xlabel: "elevation of the source seen from the node (°)", xname: "elevation", yfmt: v => v.toFixed(0), yunit: "°", ymin: 0, band });
+    lineChart($("#hval"), { h: 220, series: [{ label: "live DSP", color: cssv("--accent"), pts: sw.live.map(r => [r.el, r.valid]) }, { label: "no elevation search", color: cssv("--critical"), pts: sw.flat.map(r => [r.el, r.valid]) }], xlabel: "elevation of the source seen from the node (°)", xname: "elevation", yfmt: v => v.toFixed(0), yunit: " %", ymin: 0, ymax: 105, band });
+    $$("[data-heat]").forEach(h => heatChart(h, D, h.dataset.heat));
+  }
+  return { render, draw };
+})();
+
+const LEVEL_NOTES = {};
+const LEVEL_WHY = [
+  ["Different heights hardly matter by themselves.", "Fusion works on the floor plan and each node reports a horizontal bearing; a higher or lower node just sees the source at an elevation angle, which the 0–50° search absorbs. It only fails when the source is steeply above or below that node (horizontal distance below ≈ 0.84 × the height difference)."],
+  ["Measure x, y on the floor below the board.", "config.py positions are floor-plan positions: a node on a table goes in at the point straight below its Mic1, not where a tape along the table edge says."],
+  ["A tilted board is worse per degree.", "The mic plane no longer matches the flat plane the DSP assumes, so some directions are reported a few degrees off, and the error changes with direction (calibrating at 90° cannot remove it)."],
+  ["Tilt alone is mild, tilt + height is not.", "With the source level with the board the worst error is about tilt² ÷ 115 degrees (10° tilt → under 1°). With the source also above or below it grows like tilt × tan(elevation): 10° tilt at 30° elevation → about 5–6°."],
+];
+PAGES.levels = (() => {
+  let D = null;
+  const render = async () => {
+    app.innerHTML = `<div class="page-head"><div><h1>Nodes not on the same level</h1><p>What if the nodes stand at different heights (tables, floor, shelves), or a board is not levelled? Today's layout, the same 11 test points.</p></div></div><div id="body"><p class="muted">Loading…</p></div>`;
+    try { D = await api("/api/scenario/levels"); } catch (e) { $("#body").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+    const e0 = D.sweep.rows.el0, e30 = D.sweep.rows.el30, at = (rows, t) => rows.find(r => r.tilt === t) || {};
+    const hgt = { ...D, results: D.results.filter(r => r.group === "height") }, tlt = { ...D, results: [D.results[0], ...D.results.filter(r => r.group === "tilt")] };
+    $("#body").innerHTML = `${scenNote(D, "Heights are of each node's mic plane and of the source (metres); x, y of the nodes unchanged.")}
+      <div class="card section"><h3>Nodes at different heights</h3>${scenTable(hgt, LEVEL_NOTES)}</div>
+      <div class="card section"><h3>Tilted (not levelled) boards</h3>${scenTable(tlt, LEVEL_NOTES)}</div>
+      <div class="grid g2 section">
+        <div class="card"><h3>Usable area per case <span class="muted">bar = error &lt;30 cm, tick = &lt;15 cm</span></h3><div class="chart" id="lbars2"></div></div>
+        <div class="card"><h3>One tilted node: bearing error <span class="muted">source ${D.sweep.d} m away, 18 directions; worst direction</span></h3><div class="chart" id="ltilt"></div>
+          ${legend([{ label: "source level with the board", color: cssv("--accent"), line: true }, { label: "source at 30° elevation", color: cssv("--warning"), line: true }, { label: "theory (dashed)", color: cssv("--text-3"), line: true, style: "dashed" }])}
+          <p class="note">10° tilt: worst direction ${fmt(at(e0, 10).worst_dir, 1)}° with the source level, ${fmt(at(e30, 10).worst_dir, 1)}° with it 30° up. 20° tilt: ${fmt(at(e0, 20).worst_dir, 1)}° / ${fmt(at(e30, 20).worst_dir, 1)}°.</p></div></div>
+      <div class="card section"><h3>Why</h3>${whyList(LEVEL_WHY)}<p class="note"><b>Practical rule:</b> heights may differ freely as long as the source stays within about ±45° of every node; level every board to within about 5° (a phone level app on the PCB), and measure each node's x, y on the floor below its Mic1.</p></div>
+      ${scenMaps(D, LEVEL_NOTES)}
+      <div class="card section"><h3>Test it on hardware</h3><ol class="instructions">
+        <li>Baseline with every node on the floor: <code>uv run record_session.py --label level --plan layouts/plan_points.txt</code>.</li>
+        <li>Put node C on a chair / table (keep its x, y: plumb line from Mic1 to the tile corner) and record: <code>uv run record_session.py --label c_up --node-z A=0,B=0,C=0.5 --plan layouts/plan_points.txt</code>.</li>
+        <li>Tilt test: wedge one side of a board (a book under one edge, ≈ 10°) and record again.</li>
+        <li><code>uv run study.py sessions/&lt;level&gt; sessions/&lt;c_up&gt; sessions/&lt;tilt&gt; --only height</code> compares them.</li></ol></div>`;
+    draw();
+  };
+  function draw() {
+    if (!D || !$("#lbars2")) return;
+    scenBars($("#lbars2"), D);
+    const s = D.sweep.rows;
+    lineChart($("#ltilt"), { h: 220, series: [
+      { label: "level source", color: cssv("--accent"), pts: s.el0.map(r => [r.tilt, r.worst_dir]) },
+      { label: "level source, theory", color: cssv("--accent"), dash: [5, 4], width: 1.3, pts: s.el0.map(r => [r.tilt, r.theory]) },
+      { label: "source 30° up", color: cssv("--warning"), pts: s.el30.map(r => [r.tilt, r.worst_dir]) },
+      { label: "source 30° up, theory", color: cssv("--warning"), dash: [5, 4], width: 1.3, pts: s.el30.map(r => [r.tilt, r.theory]) }],
+      xlabel: "board tilt (°)", xname: "tilt", yfmt: v => v.toFixed(0), yunit: "°", ymin: 0 });
+    $$("[data-heat]").forEach(h => heatChart(h, D, h.dataset.heat));
+  }
+  return { render, draw };
+})();
+
+/* small floor map: nodes, true speakers, today's fixes (equal aspect) */
+function fixMap(host, D, ex) {
+  const H = 300, { cv, ctx, w } = canvas(host, H);
+  const N = Object.entries(D.nodes);
+  const all = [...N.map(([, v]) => v.origin), ...ex.truths];
+  const xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+  const x0 = Math.min(...xs) - 0.6, x1 = Math.max(...xs) + 0.6, y0 = Math.min(...ys) - 0.6, y1 = Math.max(...ys) + 0.6;
+  const s = Math.min((w - 20) / (x1 - x0), (H - 20) / (y1 - y0)), ox = (w - s * (x1 - x0)) / 2, oy = (H - s * (y1 - y0)) / 2;
+  const X = v => ox + (v - x0) * s, Y = v => H - oy - (v - y0) * s;
+  ctx.strokeStyle = cssv("--grid"); ctx.lineWidth = 1;
+  for (let v = Math.ceil(x0); v <= x1; v++) { ctx.beginPath(); ctx.moveTo(X(v), Y(y0)); ctx.lineTo(X(v), Y(y1)); ctx.stroke(); }
+  for (let v = Math.ceil(y0); v <= y1; v++) { ctx.beginPath(); ctx.moveTo(X(x0), Y(v)); ctx.lineTo(X(x1), Y(v)); ctx.stroke(); }
+  const hits = [];
+  for (const p of ex.fixes) { ctx.globalAlpha = 0.7; drawDot(ctx, X(p[0]), Y(p[1]), 5, cssv("--critical"), true); ctx.globalAlpha = 1; hits.push({ x: X(p[0]), y: Y(p[1]), html: `today's fix (${fmt(p[0], 2)}, ${fmt(p[1], 2)}) m` }); }
+  ex.truths.forEach((t, i) => {
+    drawPlus(ctx, X(t[0]), Y(t[1]), 9, cssv("--text"), 2.4);
+    ctx.fillStyle = cssv("--text-2"); ctx.font = "12px ui-sans-serif, -apple-system, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText(`speaker ${i + 1}`, X(t[0]) + 8, Y(t[1]) + 6);
+    hits.push({ x: X(t[0]), y: Y(t[1]), html: `<b>speaker ${i + 1}</b> (${fmt(t[0], 2)}, ${fmt(t[1], 2)}) m` });
+  });
+  N.forEach(([n, v], i) => {
+    ctx.fillStyle = cssv("--node-" + (i + 1)); ctx.strokeStyle = cssv("--surface"); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.rect(X(v.origin[0]) - 6, Y(v.origin[1]) - 6, 12, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = cssv("--text"); ctx.font = "bold 12px ui-sans-serif, -apple-system, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillText(n, X(v.origin[0]) + 8, Y(v.origin[1]) - 4);
+    hits.push({ x: X(v.origin[0]), y: Y(v.origin[1]), html: `<b>Node ${esc(n)}</b>` });
+  });
+  hoverable(cv, (mx, my, e) => {
+    if (mx == null) return;
+    let b = null, bd = 10; for (const h of hits) { const d = Math.hypot(h.x - mx, h.y - my); if (d < bd) { bd = d; b = h; } }
+    b ? showTip(b.html, e.clientX, e.clientY) : hideTip();
+  });
+}
+/* stacked 100 % columns: rows [{label, parts: {key: pct}}], cats [{key, label, color}] */
+function stackChart(host, o) {
+  const H = o.h || 220, { cv, ctx, w } = canvas(host, H);
+  const pad = { l: 40, r: 8, t: 8, b: o.xlabel ? 38 : 22 }, n = o.rows.length;
+  const cw = (w - pad.l - pad.r) / n, Y = v => H - pad.b - v / 100 * (H - pad.t - pad.b);
+  ctx.strokeStyle = cssv("--grid"); ctx.fillStyle = cssv("--text-3"); ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.font = "11px ui-sans-serif, -apple-system, sans-serif";
+  for (const t of [0, 25, 50, 75, 100]) { ctx.beginPath(); ctx.moveTo(pad.l, Y(t)); ctx.lineTo(w - pad.r, Y(t)); ctx.stroke(); ctx.fillText(t + " %", pad.l - 4, Y(t)); }
+  o.rows.forEach((r, i) => {
+    let acc = 0; const x = pad.l + i * cw + cw * 0.15, bw = cw * 0.7;
+    for (const c of o.cats) { const v = r.parts[c.key] || 0; ctx.fillStyle = c.color; ctx.fillRect(x, Y(acc + v), bw, Y(acc) - Y(acc + v)); acc += v; }
+    ctx.fillStyle = cssv("--text-2"); ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(r.label, x + bw / 2, H - pad.b + 5);
+  });
+  if (o.xlabel) { ctx.fillStyle = cssv("--text-2"); ctx.textAlign = "center"; ctx.fillText(o.xlabel, (pad.l + w - pad.r) / 2, H - 16); }
+  hoverable(cv, (mx, my, e) => {
+    if (mx == null) return;
+    const i = Math.floor((mx - pad.l) / cw); if (i < 0 || i >= n) return hideTip();
+    const r = o.rows[i];
+    showTip(`<b>${esc(o.xname || "")} ${esc(r.label)}</b><br>` + o.cats.map(c => `<span class="swatch" style="background:${c.color}"></span>${esc(c.label)}: <b>${r.parts[c.key] ?? 0} %</b>`).join("<br>"), e.clientX, e.clientY);
+  });
+}
+const OUTCOME_CATS = () => [
+  { key: "at1", label: "fix at speaker 1", color: cssv("--node-1") },
+  { key: "at2", label: "fix at speaker 2", color: cssv("--node-2") },
+  { key: "ghost", label: "ghost (fix at nobody)", color: cssv("--critical") },
+  { key: "none", label: "no fix (refused)", color: cssv("--heat-none") }];
+const outcomeParts = r => ({ at1: r.at1_pct, at2: r.at2_pct, ghost: r.ghost_pct, none: r.none_pct });
+const SPEAKER_WHY = [
+  ["Today's system assumes one source.", "Each node sends its single strongest direction (SRP-PHAT, checked by GCC-PHAT). PHAT whitening makes every frequency vote for whichever speaker is stronger <i>at that node</i>, so each node locks onto its nearest or loudest speaker."],
+  ["Nodes that disagree give no fix or a ghost.", "If the three nodes lock onto different speakers, the outlier test drops one bearing and the fix lands on the speaker the other two agree on. If no two agree, or the lines cross badly, the fix is refused (most common) or lands where nobody stands (a ghost)."],
+  ["Loudness decides who wins.", "About 6–10 dB quieter (half the loudness or less) and the second speaker is simply ignored; speaker 1 is tracked as if alone."],
+  ["Where speaker 2 stands matters.", "On the maps, the damage is worst where speaker 2 is closer than speaker 1 to one or two nodes (near a node, or between speaker 1 and a node). Far away, behind the nodes, it barely matters."],
+  ["The same sound from two speakers is worse.", "One track through two speakers looks like one source with a strong echo: the nodes see a blend of both directions and the fix lands between them or is refused."],
+];
+PAGES.speakers = (() => {
+  let D = null;
+  const render = async () => {
+    app.innerHTML = `<div class="page-head"><div><h1>More than one speaker</h1><p>What does today's system (SRP-PHAT + GCC-PHAT, one fix) do when a second speaker plays at the same time? Where can a second speaker stand without breaking the tracking, and how quiet must it be?</p></div></div><div id="body"><p class="muted">Loading…</p></div>`;
+    try { D = await api("/api/scenario/speakers"); } catch (e) { $("#body").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+    const cats = OUTCOME_CATS(), N = Object.keys(D.nodes);
+    $("#body").innerHTML = `${scenNote(D, "Independent white-noise speakers unless stated. Every 0.17 s window the fix is classed as at speaker 1 (within 50 cm), at speaker 2, a ghost (at nobody) or no fix.")}
+      <div class="card section"><h3>Summary <span class="muted">speaker 1 fixed at (${D.speaker1.join(", ")}) m; speaker 2 placed at every spot of the floor</span></h3>
+        <div class="tbl-wrap"><table class="t"><thead><tr><th class="l">Case</th><th>Area where speaker 1 stays &lt;15 cm</th><th>&lt;30 cm</th><th>No-fix area</th><th>Fix at speaker 1 / 2 / ghost / none</th><th>Bearing error to speaker 1 ${N.join(" / ")}</th><th class="l">Verdict</th></tr></thead><tbody>
+        ${D.results.map(r => { const v = scenVerdict(r, D.results[0]), o = r.outcome_pct || {}; return `<tr><td class="l">${esc(r.text)}</td><td>${r.area15} m²</td><td>${r.area30} m²</td><td>${r.nofix} m²</td><td>${o.at1} / ${o.at2} / ${o.ghost} / ${o.none} %</td><td>${N.map(n => fmt(r.bearing_med_deg[n], 1) + "°").join(" / ")}</td><td class="l"><b class="verdict-${v[0]}">${v[1]}</b></td></tr>`; }).join("")}</tbody></table></div></div>
+      <div class="grid g2 section">
+        <div class="card"><h3>Usable area per case <span class="muted">where speaker 2 can stand; bar = &lt;30 cm, tick = &lt;15 cm</span></h3><div class="chart" id="sbars"></div></div>
+        <div class="card"><h3>Where the fix lands <span class="muted">over the whole map</span></h3><div class="chart" id="smapstack"></div>${legend(cats)}</div></div>
+      <div class="grid g2 section">
+        <div class="card"><h3>Two equal speakers: how far apart? <span class="muted">different sounds</span></h3><div class="chart" id="ssep"></div>${legend(cats)}</div>
+        <div class="card"><h3>Two equal speakers playing the SAME sound</h3><div class="chart" id="ssame"></div>${legend(cats)}</div></div>
+      <div class="grid g2 section">
+        <div class="card"><h3>Second speaker quieter <span class="muted">1.2 m apart</span></h3><div class="chart" id="sloud"></div>${legend(cats)}</div>
+        <div class="card"><h3>How far the fix moves from speaker 1 <span class="muted">1.2 m apart; median of the fixes it gives</span></h3><div class="chart" id="sloudcm"></div></div></div>
+      <div class="grid g3 section">
+        <div class="card"><h3>One, two, three equal speakers <span class="muted">0.75 m circle</span></h3><div class="chart" id="scount"></div>${legend([{ label: "fix at one of them", color: cssv("--node-1") }, cats[2], cats[3]])}</div>
+        ${D.examples.map(ex => `<div class="card"><h3>Example: ${ex.gain_db ? `speaker 2 ${-ex.gain_db} dB quieter` : "equally loud"}, ${ex.sep} m apart</h3><div class="chart" data-fixmap="${esc(ex.name)}"></div>
+          <p class="note">${ex.windows} windows: ${ex.at1} at speaker 1, ${ex.at2} at speaker 2, ${ex.ghost} ghost, ${ex.none} no fix.</p></div>`).join("")}</div>
+      <div class="card section"><h3>Why</h3>${whyList(SPEAKER_WHY)}<p class="note"><b>Bottom line:</b> the week 9 system tracks one source. A second, equally loud speaker usually makes it refuse a fix (or report a ghost), worst when that speaker is near a node. Keep other sound sources at least about 6–10 dB quieter (roughly half as loud, or twice as far away) and away from the nodes. Tracking several speakers needs a new algorithm (several directions per node + matching in fusion).</p></div>
+      <div class="card section"><h3>Error maps <span class="muted">colour = how far today's fix lands from speaker 1 (★) when speaker 2 stands on that spot; hatched = no fix</span></h3>
+        <div class="heat-scale"><span>0 cm</span><span class="bar"></span><span>50 cm or more</span><span class="none" style="margin-left:12px"></span><span>no reliable fix (hatched)</span></div>
+        <div class="heat-grid section">${D.results.map(r => { const v = scenVerdict(r, D.results[0]); return `<div><div class="small"><b>${esc(r.text)}</b></div><div class="small verdict-${v[0]}"><b>${v[1]}</b> · &lt;30 cm: ${r.area30} m² of ${r.area_total} m²</div><div class="chart" data-heat="${esc(r.layout)}"></div></div>`; }).join("")}</div></div>
+      <div class="card section"><h3>Test it on hardware</h3><ol class="instructions">
+        <li>Record test points one after another as usual (<code>record_session.py</code>), then <code>uv run study.py sessions/&lt;folder&gt; --only two</code>: it adds the recordings of two points together (sound adds linearly), which is what the mics hear with both speakers on.</li>
+        <li>Live: play <b>two different</b> noise files on two speakers (phone + laptop), first equally loud, then one turned down, and watch the Live page.</li></ol></div>`;
+    draw();
+  };
+  function draw() {
+    if (!D || !$("#sbars")) return;
+    const cats = OUTCOME_CATS();
+    scenBars($("#sbars"), D);
+    stackChart($("#smapstack"), { cats, rows: D.results.map(r => ({ label: r.layout, parts: r.outcome_pct || {} })), xname: "case" });
+    stackChart($("#ssep"), { cats, rows: D.separation.filter(r => !r.same).map(r => ({ label: r.sep + " m", parts: outcomeParts(r) })), xlabel: "distance between the speakers", xname: "apart" });
+    stackChart($("#ssame"), { cats, rows: D.separation.filter(r => r.same).map(r => ({ label: r.sep + " m", parts: outcomeParts(r) })), xlabel: "distance between the speakers", xname: "apart" });
+    stackChart($("#sloud"), { cats, rows: D.loudness.map(r => ({ label: r.gain_db + " dB", parts: outcomeParts(r) })), xlabel: "speaker 2 level relative to speaker 1", xname: "speaker 2" });
+    lineChart($("#sloudcm"), { h: 220, series: [{ label: "median distance from speaker 1", color: cssv("--accent"), pts: D.loudness.map(r => [r.gain_db, r.err1_med_cm]) }],
+      hlines: [{ y: 30, label: "30 cm" }], xlabel: "speaker 2 level relative to speaker 1 (dB)", xname: "level (dB)", yfmt: v => v.toFixed(0), yunit: " cm", ymin: 0 });
+    stackChart($("#scount"), { cats: [{ key: "any", label: "fix at one of them", color: cssv("--node-1") }, cats[2], cats[3]], rows: D.count.map(r => ({ label: String(r.speakers), parts: { any: r.at_any_pct, ghost: r.ghost_pct, none: r.none_pct } })), xlabel: "number of speakers", xname: "speakers" });
+    $$("[data-fixmap]").forEach(h => fixMap(h, D, D.examples.find(e => e.name === h.dataset.fixmap)));
     $$("[data-heat]").forEach(h => heatChart(h, D, h.dataset.heat));
   }
   return { render, draw };
