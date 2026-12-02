@@ -1,0 +1,5 @@
+numpy>=1.22
+matplotlib>=3.5
+pyserial>=3.5
+# tests only:
+pytest>=7
