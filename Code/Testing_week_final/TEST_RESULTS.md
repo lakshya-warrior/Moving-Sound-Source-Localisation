@@ -1,7 +1,7 @@
 # Test results log (all measurements so far)
 
 Everything we have measured, in one place, newest topics last. Hardware results are from the real
-boards; simulator results are marked. The same file is kept in `Testing_week9` and `Testing_week10`.
+boards; simulator results are marked. The same file is kept in `Testing_week9`, `Testing_week10` and `Testing_week_final`.
 
 Last updated: 28 Nov 2026.
 

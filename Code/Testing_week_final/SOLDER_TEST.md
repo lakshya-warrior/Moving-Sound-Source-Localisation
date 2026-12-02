@@ -1,4 +1,4 @@
-# Week 9: PCB solder test
+# PCB solder test
 
 One sketch, `solder_test/solder_test.ino`. Flash it on the ESP32 that sits on the PCB, open the
 Serial Monitor, and it tells you which mics work and which joints are bad. Nothing to configure and
@@ -22,7 +22,7 @@ The sketch cannot check power for you, so do not skip this.
 
 ## Step 1: flash
 
-1. Open `Testing_week9/solder_test/solder_test.ino` in the Arduino IDE.
+1. Open `Testing_week_final/solder_test/solder_test.ino` in the Arduino IDE.
 2. Tools > Board: the same ESP32 board you use for `mic_node.ino` (ESP32 core 2.0.x).
 3. Tools > Port: the board's port. Click Upload.
 
@@ -91,8 +91,8 @@ Send `r` in the Serial Monitor (or press EN) to run everything again after you f
 ## Step 4: when it passes
 
 1. Note the `NODE_HAS_JUMPER` value the report printed.
-2. Flash `Testing_week8/mic_node/mic_node.ino` with that value.
-3. Check the fast link from `Testing_week8`:
+2. Flash `Testing_week_final/mic_node/mic_node.ino` with that value.
+3. Check the fast link from `Testing_week_final`:
    ```bash
    uv run locate.py link-test --port /dev/cu.usbserial-XXXX
    ```

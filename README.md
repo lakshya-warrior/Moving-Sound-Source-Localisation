@@ -1,81 +1,102 @@
-# Project Title
+# Distributed Acoustic Source Localization
+
+Tracking a moving sound source with three ESP32 microphone nodes.
 
 ### Team Details
 - Team Number: 37
 - Team Name: Raspberry pie
 - Course/Module: ESW - IoT Project 8
+- Members: Lakshya Gupta, Jeswin Joyal, Naman Modi, Ashwin Mishra
+- Prof: Harikumar Kandath · Mentor: Yash Mani Prakash · TA: Sai M Pujith
 
 ---
 
-# Repository Instructions
+## Problem
 
-This repository is intended to serve as the project starter for GitHub Classroom. All team members must follow the structure and documentation requirements below to ensure the project is easy to evaluate, reproduce, and review.
+Find the X, Y position of a moving sound source in a room using only small microphone arrays,
+for example where cameras cannot be used (indoor tracking, search and rescue).
 
-## 1. Repository Structure
+## Approach
 
-Maintain the following folders in the root directory:
+```
+3 x INMP441 mics ─I2S─> ESP32 node ─USB 1 Mbaud─> node laptop ─UDP + HMAC─> fuse laptop ─> web dashboard
+     (x3 nodes)          12 kHz, 3 mics           bearing every 0.17 s          triangulation
+                         sample-locked            SRP-PHAT (+ GCC, MUSIC)        + Kalman tracker
+```
 
-- `Code/` - Contains all project source code, scripts, notebooks, and related implementation files.
-- `Resources/` - Contains supporting material such as references, research papers, documents, datasets, and resource documentation.
-- `Demos/` - Contains demonstration videos, images, screenshots, or a README file with public links to the media.
-- `Presentation/` - Contains the final presentation in PDF format used for evaluation.
+- **Nodes:** each node is an ESP32 with 3 INMP441 MEMS microphones in a 13.7 × 8.1 cm triangle on a
+  soldered PCB, in a 3D-printed enclosure. Two I2S ports keep all 3 mics sample-locked at 12 kHz.
+- **Bearing per node:** SRP-PHAT is the primary direction estimate. GCC-PHAT and MUSIC vote as
+  cross-checks.
+- **Calibration:** at every start-up a speaker is placed at a known angle and the per-mic sample
+  offset is measured, because the I2S channels can shift by one sample on each boot.
+- **Fusion:** the bearings from the three nodes are triangulated and smoothed by a Kalman tracker,
+  with time sync between laptops. The live map is shown on a web dashboard.
+- **Security:** every UDP message is signed (HMAC-SHA256), with replay and flood protection and a
+  dashboard access token.
 
-## 2. Project Requirements
+## Results (real hardware, indoor room)
 
-1. The `Code` folder must contain all code developed for the project, including any supporting files required to run or reproduce the work.
-2. The `Demos` folder must include either:
-   - demo videos,
-   - images/screenshots, or
-   - a README file containing publicly accessible links to the demonstration material.
-3. The `Presentation` folder must include the final presentation in PDF format.
-4. All files should be organized in a clean and logical structure.
-5. Project documentation must be clear, concise, and professional.
+- About 10 cm median position error inside the node triangle, with 100% of the time tracked.
+- Over a wider area (session 2, 21 points, 3 walks): 12 cm median error, 95% within 80 cm.
+- Moving source: walked paths are tracked live.
+- 82 automated tests pass. A simulator benchmark and a node-placement study are also included.
 
-## 3. Documentation Standards
+Full measurements are in [Code/Testing_week_final/TEST_RESULTS.md](Code/Testing_week_final/TEST_RESULTS.md).
 
-Each project should include documentation that helps a reviewer understand:
+## Setup and run
 
-- the problem being addressed,
-- the approach taken,
-- the implementation details,
-- setup and execution steps,
-- assumptions and constraints,
-- results or outcomes,
-- references and external resources used.
+The final code is in [Code/Testing_week_final](Code/Testing_week_final). Its
+[README](Code/Testing_week_final/README.md) has the full guide.
 
-A clear guide for setup and execution should be provided in a file such as `setup.md` or equivalent documentation within the project.
+Requirements:
+- Python 3.14 and [uv](https://docs.astral.sh/uv/). Dependencies (numpy, matplotlib, pyserial) are
+  installed by `uv run`.
+- Arduino IDE with the ESP32 core 2.0.x.
+- 3 nodes, each an ESP32 with 3 × INMP441.
 
-## 4. Reproducibility
+1. Flash `Code/Testing_week_final/mic_node/mic_node.ino` on each ESP32. Set `NODE_HAS_JUMPER` as
+   described in [SOLDER_TEST.md](Code/Testing_week_final/SOLDER_TEST.md).
+2. Set node positions and mic geometry in `config.py`.
+3. Create the shared key once with `uv run locate.py keygen`, then copy `secret.key` to every laptop.
+4. Start the fuse laptop:
+   ```bash
+   uv run locate.py fuse --nodes A,B,C --web      # dashboard at http://localhost:8000
+   ```
+5. Start each node laptop, which calibrates with the speaker at known angles and then runs:
+   ```bash
+   uv run locate.py node --name A --port /dev/cu.usbserial-XXXX --calib 0,90,180,270 --int-cal --run --send <fuse-IP>:5005
+   ```
 
-The project must be reproducible. This means that another user should be able to understand and run the project with the provided instructions.
+You can try it without hardware using the simulator:
+`uv run locate.py sim --traj circle --center 1.5,-1.0 --size 0.7 --secs 120 --web`
 
-- Include setup steps.
-- Specify required tools, dependencies, and environment details.
-- Explain how to execute the application or code.
-- Document any assumptions made during implementation.
+**Assumptions and limits:**
+- The source must be roughly at node height (within about 1 m).
+- The system must be recalibrated after every power loss.
+- The reliable range is about 4–5 m.
+- The evaluated system uses USB links. Wi-Fi over a phone hotspot lost too many packets (see
+  `Code/Testing_week10`).
 
-## 5. AI Usage and Transparency
+## Repository structure
 
-Any use of AI tools must be clearly declared.
+| Folder | Contents |
+|---|---|
+| [Code/](Code) | All code. Weekly iterations; the final system is in `Code/Testing_week_final` |
+| [Demos/](Demos) | Demo videos (Google Drive link), screenshots, enclosure CAD |
+| [Presentation/](Presentation) | Evaluation decks. The final one is `Presentation/End_eval/ESW_end_ppt.pptx` |
+| [Resources/](Resources) | References and the AI usage disclosure |
 
-- State where AI was used.
-- Include the prompt(s) used, where applicable.
-- Provide links to the relevant AI chat or conversation, if available.
-- Clearly mention the role of AI in the project workflow.
+## Links
 
-This is required to ensure transparency and reproducibility.
+- Demo videos: https://drive.google.com/drive/folders/1unKQ7Wajbi0TuOLgaEaRL8US1xyyMP3B?usp=share_link
+- References: [Resources/references.txt](Resources/references.txt)
 
-## 6. Submission Checklist
+## AI usage
 
-Before submission, confirm that the repository contains:
+AI tools were used, and this is declared in full in [Resources/README.md](Resources/README.md).
+- Claude (via Claude Code) was used for code review, the dashboard, tests, documentation, and
+  repository and presentation organisation.
+- Gemini was also used. The chat links are in the Resources README.
 
-- clean and organized code,
-- complete project documentation,
-- setup or run instructions,
-- demo material and presentation,
-- properly referenced resources,
-- AI usage disclosure, if applicable.
-
----
-
-This starter repository is intended to help teams maintain consistency, professionalism, and evaluation readiness throughout the project lifecycle.
+All hardware work, physical measurements and design decisions were done by the team.

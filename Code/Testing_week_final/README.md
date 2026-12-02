@@ -1,6 +1,6 @@
-# Week 9: full dashboard, algorithm pages, web accuracy test, report, security
+# Final system: dashboard, algorithm pages, web accuracy test, report, security
 
-Same localisation system as week 8 (week 8 is unchanged). New this week:
+Final code used for the end evaluation. It is a copy of `Testing_week9`, which is kept unchanged. Features:
 
 - **A cleaner website** with an olive / off-white light theme and a dark theme (toggle top right).
 - **Nodes page:** click a node to see its live SRP-PHAT power by direction, the GCC-PHAT
@@ -21,11 +21,11 @@ The PCB solder test from earlier this week is in [SOLDER_TEST.md](SOLDER_TEST.md
 
 ## Run it
 
-All laptops: pull, then work in `Testing_week9`. Copy your `config.py` (positions, `mics`) and
-your `calib.json` from week 8 if you changed them there after this folder was made.
+All laptops: pull, then work in `Code/Testing_week_final`. Set your `config.py` (positions, `mics`) and
+`calib.json` to match your boards and room.
 
 **Once:** create the shared key on one laptop and copy `secret.key` to every laptop's
-`Testing_week9` (USB / AirDrop):
+`Testing_week_final` (USB / AirDrop):
 
 ```bash
 uv run locate.py keygen
@@ -113,7 +113,7 @@ The WAVs are not committed to git (about 4 MB per node per minute); keep them on
 
 ## Messages (protocol v3)
 
-Nodes and the fuse laptop must both run week 9 (`MSG_VERSION = 3`).
+Nodes and the fuse laptop must both run this code (`MSG_VERSION = 3`).
 
 - `meas` (about 6 per second): as week 8, plus `alg` = the GCC-PHAT and SRP-PHAT result separately
   (`[bearing, sigma, ok, quality]`, node-local degrees).

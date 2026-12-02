@@ -58,11 +58,17 @@ Before submission, confirm that the code is complete, organized, documented, and
 
 ## Folder Index
 
+**Final code: [`Testing_week_final/`](Testing_week_final).** Its [README](Testing_week_final/README.md) is the setup and run guide.
+
 | Folder | Contents |
 |---|---|
-| `Testing_week0` … `Testing_week10` | Weekly iterations of the sound-localisation code (week 9 algos variant: `Testing_week9_algos`, adds MUSIC) |
-| `firmware/` | ESP32 / I2S microphone firmware (`4mic_i2squad`) |
-| `enclosure/` | CAD models and generators for the node enclosure |
+| `Testing_week_final/` | Final system used for the end evaluation: ESP32 firmware (`mic_node/`), node + fuse code, web dashboard, simulator, tests, results (`TEST_RESULTS.md`), security (`SECURITY.md`), PCB solder test (`SOLDER_TEST.md`) |
+| `Testing_week0` … `Testing_week9` | Weekly iterations of the localisation code (`Testing_week9` is kept unchanged; the final code is a copy of it) |
+| `Testing_week9_algos/` | Week 9 variant that adds MUSIC |
+| `Testing_week10/` | Wi-Fi experiment (ESP32 over Wi-Fi, mu-law audio). Not used in the final system; results in `TEST_RESULTS.md` |
+| `firmware/` | Early ESP32 / I2S microphone firmware (`4mic_i2squad`) |
 | `misc/` | Standalone helper scripts (mic test, serial data collector) |
 
-The latest, most complete code is in `Testing_week10/` and `Testing_week9_algos/`.
+Enclosure CAD models and generators are in [`Demos/enclosure/`](../Demos/enclosure).
+
+Raw recordings (WAV/CSV) are not in git; they are on the shared Google Drive (see `Demos/README.md`).

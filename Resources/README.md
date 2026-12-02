@@ -1,44 +1,31 @@
 # Resources and References
 
-This folder should contain all supporting resources used in the project. These materials help document the research, learning, and external support behind the implementation.
+All references used in the project (papers, datasheets, standards and libraries), with how each was
+used, are listed in [references.txt](references.txt). Main sources:
 
-## 1. Resources to Include
+- **Direction of arrival:** Knapp & Carter (GCC-PHAT), DiBiase (SRP-PHAT), Brandstein & Ward,
+  Benesty, Van Trees (MUSIC)
+- **Tracking:** Kalman, Bar-Shalom
+- **Room simulation:** Allen & Berkley (image method), Laakso (fractional delay)
+- **Networking and security:** Mills (NTP-style time sync), CRC-16, HMAC (RFC 2104), SHA-256 (FIPS 180-4), OWASP
+- **Hardware:** INMP441 datasheet, ESP32 Technical Reference Manual, ESP-IDF I2S docs
+- **Software:** NumPy, Matplotlib, pySerial, Python `http.server`
 
-Add any relevant materials such as:
+Further reading used for the final presentation:
+- https://arxiv.org/html/2510.02556v1#S6
+- https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=11009148
 
-- research papers,
-- articles,
-- technical documentation,
-- online tutorials,
-- datasets,
-- reference links,
-- design inspiration or background sources.
+## AI usage
 
-## 2. Documentation Requirements
+| Tool | Where it was used |
+|---|---|
+| Claude (Anthropic), via Claude Code, weeks 7–10 | Reviewing the week 7 code and finding the per-boot I2S channel offset; writing the week 8/9 dashboard, the accuracy test (`accuracy.py`), the security module and their tests; analysing test results; drafting documentation, the reference list and presentation figures/slides; organising the repository |
+| Gemini (Google) | Research and discussion (links below) |
 
-Each resource should be documented clearly with:
+Chat links:
+- https://claude.ai/share/800ca462-8830-4b20-8bff-56af0ee1b67a
+- https://share.gemini.google/kQNOIGlhvbzv
+- https://share.gemini.google/ZgI6LQ5QAnFC
 
-- the title or name of the source,
-- the author or organization,
-- the URL or publication link,
-- a short explanation of how it was used,
-- why it was relevant to the project.
-
-## 3. AI Usage Transparency
-
-If AI tools were used for searching, summarizing, brainstorming, or code support, document this here as well.
-
-Include:
-
-- the AI tool used,
-- the prompt or query used,
-- a link to the related chat or discussion, if available,
-- how the AI output influenced the project.
-
-## 4. Reproducibility
-
-The purpose of this section is to make the project traceable and reproducible. Anyone reviewing the repository should be able to understand where the ideas, references, and supporting information came from.
-
-## 5. Final Check
-
-Ensure that all external resources are properly cited and that any AI assistance is clearly explained in a professional and transparent manner.
+All AI output was checked by running the tests, the simulator and the hardware experiments. All
+hardware work, physical measurements and design decisions were done by the team.

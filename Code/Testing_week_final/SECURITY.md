@@ -1,17 +1,17 @@
-# Security (week 9)
+# Security
 
 Basic IoT security for the node → fuse network and the web dashboard. The code is in
 `security.py`; settings are at the end of `config.py`.
 
 ## Set up (once)
 
-On one laptop, in `Testing_week9`:
+On one laptop, in `Testing_week_final`:
 
 ```bash
 uv run locate.py keygen
 ```
 
-This writes `secret.key` (a random 256-bit key). Copy that file into `Testing_week9` on every
+This writes `secret.key` (a random 256-bit key). Copy that file into `Testing_week_final` on every
 laptop: USB stick or AirDrop, not chat or git (`.gitignore` already excludes it). When `node`
 and `fuse` start they print the same `key id` if the copies match.
 
