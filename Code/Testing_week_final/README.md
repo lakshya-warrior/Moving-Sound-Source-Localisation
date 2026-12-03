@@ -1,8 +1,17 @@
-# Final system: dashboard, algorithm pages, web accuracy test, report, security
+# Final system
 
-Final code used for the end evaluation. It is a copy of `Testing_week9`, which is kept unchanged. Features:
+This is the code used for the end evaluation. See the [top-level README](../../README.md) for what
+the project does, the hardware and a quick start. This file is the detailed reference.
 
-- **A cleaner website** with an olive / off-white light theme and a dark theme (toggle top right).
+Run every command below from this folder (`Code/Testing_week_final`). `uv run` installs the
+dependencies automatically; without uv, `pip install -r requirements.txt` and use `python`
+instead of `uv run`.
+
+## Web dashboard
+
+Start it by adding `--web` to `fuse`, `sim` or `offline`, then open http://localhost:8000.
+
+- **Live map:** fused position, track and each node's bearing line. Light and dark themes.
 - **Nodes page:** click a node to see its live SRP-PHAT power by direction, the GCC-PHAT
   correlation of each mic pair, its bearing per algorithm, mic levels and the calibration it uses.
 - **Algorithms page:** GCC-PHAT, SRP-PHAT, Combined and the Kalman tracker side by side, each with
@@ -17,15 +26,16 @@ Final code used for the end evaluation. It is a copy of `Testing_week9`, which i
 - **Security:** signed node → fuse messages, replay and flood protection, a dashboard access
   token, browser security headers. See [SECURITY.md](SECURITY.md).
 
-The PCB solder test from earlier this week is in [SOLDER_TEST.md](SOLDER_TEST.md) and `solder_test/`.
+To check a newly soldered board, use the PCB solder test in [SOLDER_TEST.md](SOLDER_TEST.md) and `solder_test/`.
 
 ## Run it
 
-All laptops: pull, then work in `Code/Testing_week_final`. Set your `config.py` (positions, `mics`) and
-`calib.json` to match your boards and room.
+Flash `mic_node/mic_node.ino` on every ESP32 (Arduino IDE, ESP32 core 2.0.x). On every laptop, set
+`config.py` (node positions, headings, `mics`) to match your boards and room. `calib.json` is
+written by the calibration step.
 
-**Once:** create the shared key on one laptop and copy `secret.key` to every laptop's
-`Testing_week_final` (USB / AirDrop):
+**Once:** create the shared key on one laptop and copy `secret.key` to this folder on every
+laptop (USB stick, AirDrop, …). Never commit it.
 
 ```bash
 uv run locate.py keygen
@@ -39,7 +49,9 @@ uv run locate.py fuse --nodes A,B,C --web
 
 Open http://localhost:8000. Other laptops and phones use the `?token=` link it prints.
 
-**Each node laptop** (speaker at 90°, 1.5–2 m, for the first 5 s):
+**Each node laptop.** Calibration asks you to play noise from a speaker 1.5–2 m away at each listed
+node-local angle (5 s each), then tracking starts. Use `127.0.0.1` if the node runs on the fuse
+laptop, otherwise the fuse laptop's IP address. Find the serial port with `uv run locate.py ports`.
 
 ```bash
 uv run locate.py node --name B --port /dev/cu.usbserial-110 --calib 0,90,180,270 --diag --int-cal --secs 5 --run --send 127.0.0.1:5005

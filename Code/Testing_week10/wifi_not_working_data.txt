@@ -25,7 +25,7 @@ LINK
   C:  37.0 packets/s  loss 60.6 %  delay jitter median  798 ms p95 1409 ms max  1746 ms  clock offset spread 580.6 ms  drift -1139 ppm  levels [712.0, 641.0, 611.0]  info: rssi ? dBm
 
 Verdict: check the boards marked above
-ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes A,B,C
+Testing_week10 % uv run wifi_check.py --nodes A,B,C
 [A 22:09:17] Wi-Fi: looking for board A (HELLO to 255.255.255.255:6100, listening on UDP 60164)
 [B 22:09:17] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 62678)
 listening for A, B, C for 30 s
@@ -52,7 +52,7 @@ LINK
   C:  42.6 packets/s  loss 54.6 %  delay jitter median  592 ms p95 1601 ms max  2101 ms  clock offset spread 418.0 ms  drift +24549 ppm  levels [959.0, 865.0, 809.0]  info: rssi ? dBm
 
 Verdict: check the boards marked above
-ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes A,B,C
+Testing_week10 % uv run wifi_check.py --nodes A,B,C
 [A 22:18:28] Wi-Fi: looking for board A (HELLO to 255.255.255.255:6100, listening on UDP 60538)
 [C 22:18:28] Wi-Fi: looking for board C (HELLO to 255.255.255.255:6100, listening on UDP 63429)
 listening for A, B, C for 30 s
@@ -77,7 +77,7 @@ LINK
   C:   9.2 packets/s  loss 90.2 %  delay jitter median 2141 ms p95 5414 ms max  6018 ms  clock offset spread  0.0 ms  drift  +nan ppm  levels [581.0, 573.0, 556.0]  info: rssi ? dBm
 
 Verdict: check the boards marked above
-ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes A,B,C
+Testing_week10 % uv run wifi_check.py --nodes A,B,C
 [B 22:19:14] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 52250)
 listening for A, B, C for 30 s
 [C 22:19:14] Wi-Fi: looking for board C (HELLO to 255.255.255.255:6100, listening on UDP 51366)
@@ -102,24 +102,24 @@ LINK
   C:   3.8 packets/s  loss 95.9 %  delay jitter median 5105 ms p95 10968 ms max 11933 ms  clock offset spread 4081.7 ms  drift  +nan ppm  levels [472.0, 449.0, 436.0]  info: rssi ? dBm
 
 Verdict: check the boards marked above
-ashwin@Ashwins-MacBook-Air Testing_week10 % uv run locate.py fuse --nodes A,B,C --web
+Testing_week10 % uv run locate.py fuse --nodes A,B,C --web
 Installed 12 packages in 41ms
 ^CTraceback (most recent call last):
-  File "/Users/ashwin/Library/Mobile Documents/com~apple~CloudDocs/Sem 3/ESW/esw-m26-37_raspberry_pie/Code/Testing_week10/locate.py", line 48, in <module>
+  File "<repo>/Code/Testing_week10/locate.py", line 48, in <module>
     import numpy as np
-  File "/Users/ashwin/.cache/uv/environments-v2/locate-9a7bed08a2d1d14d/lib/python3.14/site-packages/numpy/__init__.py", line 109, in <module>
+  File "~/.cache/uv/environments-v2/locate-9a7bed08a2d1d14d/lib/python3.14/site-packages/numpy/__init__.py", line 109, in <module>
     from numpy.__config__ import show_config
-  File "/Users/ashwin/.cache/uv/environments-v2/locate-9a7bed08a2d1d14d/lib/python3.14/site-packages/numpy/__config__.py", line 4, in <module>
+  File "~/.cache/uv/environments-v2/locate-9a7bed08a2d1d14d/lib/python3.14/site-packages/numpy/__config__.py", line 4, in <module>
     from numpy._core._multiarray_umath import (
     ...<3 lines>...
     )
-  File "/Users/ashwin/.cache/uv/environments-v2/locate-9a7bed08a2d1d14d/lib/python3.14/site-packages/numpy/_core/__init__.py", line 24, in <module>
+  File "~/.cache/uv/environments-v2/locate-9a7bed08a2d1d14d/lib/python3.14/site-packages/numpy/_core/__init__.py", line 24, in <module>
     from . import multiarray
-  File "/Users/ashwin/.cache/uv/environments-v2/locate-9a7bed08a2d1d14d/lib/python3.14/site-packages/numpy/_core/multiarray.py", line 11, in <module>
+  File "~/.cache/uv/environments-v2/locate-9a7bed08a2d1d14d/lib/python3.14/site-packages/numpy/_core/multiarray.py", line 11, in <module>
     from . import _multiarray_umath, overrides
 KeyboardInterrupt
-ashwin@Ashwins-MacBook-Air Testing_week10 % cd ../Testing_week9
-ashwin@Ashwins-MacBook-Air Testing_week9 % uv run locate.py fuse --nodes A,B,C --web
+Testing_week10 % cd ../Testing_week9
+Testing_week9 % uv run locate.py fuse --nodes A,B,C --web
 fuse: listening on UDP 5005 for nodes ['A', 'B', 'C']  (ctrl-c to stop)
 fuse: network UNSIGNED (no secret.key) - anyone on the network can send fake bearings
 dashboard: http://localhost:8000   (this laptop, no token needed)
@@ -702,7 +702,7 @@ dashboard: http://localhost:8000   (this laptop, no token needed)
 [fuse] no track (no data)   | A:--  B:--  C:--
 ^C
 stopping ...
-ashwin@Ashwins-MacBook-Air Testing_week9 % git status
+Testing_week9 % git status
 On branch main
 Your branch is up to date with 'origin/main'.
 
@@ -723,14 +723,14 @@ Untracked files:
         TEST_RESULTS.md
 
 no changes added to commit (use "git add" and/or "git commit -a")
-ashwin@Ashwins-MacBook-Air Testing_week9 % cd ../..
-ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % git add .
-ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % git commit -m "wifi second try"
+Testing_week9 % cd ../..
+esw-m26-37_raspberry_pie % git add .
+esw-m26-37_raspberry_pie % git commit -m "wifi second try"
 [main 6715f9b] wifi second try
  9 files changed, 521 insertions(+), 41 deletions(-)
  create mode 100644 Code/Testing_week10/TEST_RESULTS.md
  create mode 100644 Code/Testing_week9/TEST_RESULTS.md
-ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % git push
+esw-m26-37_raspberry_pie % git push
 Enumerating objects: 28, done.
 Counting objects: 100% (28/28), done.
 Delta compression using up to 10 threads
@@ -740,11 +740,11 @@ Total 15 (delta 12), reused 0 (delta 0), pack-reused 0 (from 0)
 remote: Resolving deltas: 100% (12/12), completed with 12 local objects.
 To https://github.com/ESW-M26/esw-m26-37_raspberry_pie.git
    9d12a16..6715f9b  main -> main
-ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % uv run wifi_check.py --nodes B           
+esw-m26-37_raspberry_pie % uv run wifi_check.py --nodes B           
 error: Failed to spawn: `wifi_check.py`
   Caused by: No such file or directory (os error 2)
-ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % cd Code/Testing_week10
-ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes B
+esw-m26-37_raspberry_pie % cd Code/Testing_week10
+Testing_week10 % uv run wifi_check.py --nodes B
 listening for B for 30 s
 [B 22:41:47] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 57682)
   B: 0 frames (waiting)
@@ -757,7 +757,7 @@ LINK
   B: NO DATA (0 frames). Board on? Same Wi-Fi? NODE_NAME "B" in wifi_config.h?
 
 Verdict: check the boards marked above
-ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes A,C
+Testing_week10 % uv run wifi_check.py --nodes A,C
 listening for A, C for 30 s
 [C 22:44:42] Wi-Fi: looking for board C (HELLO to 255.255.255.255:6100, listening on UDP 54983)
 [A 22:44:42] Wi-Fi: looking for board A (HELLO to 255.255.255.255:6100, listening on UDP 61356)
@@ -782,7 +782,7 @@ LINK
   C:  24.7 packets/s  loss 21.0 %  delay jitter median   11 ms p95   92 ms max   248 ms  clock offset spread  2.0 ms  drift    +4 ppm  levels [634.0, 627.0, 612.0]  info: rssi -63 dBm
 
 Verdict: check the boards marked above
-ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes A,C,B
+Testing_week10 % uv run wifi_check.py --nodes A,C,B
 listening for A, C, B for 30 s
 [B 22:45:39] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 54039)
 [C 22:45:39] Wi-Fi: looking for board C (HELLO to 255.255.255.255:6100, listening on UDP 51696)
@@ -804,7 +804,7 @@ LINK
   B:  30.3 packets/s  loss  2.9 %  delay jitter median   10 ms p95  333 ms max   566 ms  clock offset spread  1.9 ms  drift   +94 ppm  levels [940.0, 955.0, 893.0]  info: rssi -64 dBm
 
 Verdict: check the boards marked above
-ashwin@Ashwins-MacBook-Air Testing_week10 % git status
+Testing_week10 % git status
 On branch main
 Your branch is up to date with 'origin/main'.
 
@@ -815,12 +815,12 @@ Changes not staged for commit:
         modified:   tools/fw_host_test/stubs_wifi/Arduino.h
 
 no changes added to commit (use "git add" and/or "git commit -a")
-ashwin@Ashwins-MacBook-Air Testing_week10 % cd ../.. 
-ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % git add .
-ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % git commit -m "Again"
+Testing_week10 % cd ../.. 
+esw-m26-37_raspberry_pie % git add .
+esw-m26-37_raspberry_pie % git commit -m "Again"
 [main 49acb9f] Again
  2 files changed, 26 insertions(+), 10 deletions(-)
-ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % git push
+esw-m26-37_raspberry_pie % git push
 Enumerating objects: 19, done.
 Counting objects: 100% (19/19), done.
 Delta compression using up to 10 threads
@@ -830,11 +830,11 @@ Total 10 (delta 7), reused 0 (delta 0), pack-reused 0 (from 0)
 remote: Resolving deltas: 100% (7/7), completed with 7 local objects.
 To https://github.com/ESW-M26/esw-m26-37_raspberry_pie.git
    6715f9b..49acb9f  main -> main
-ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % uv run wifi_check.py --nodes B    
+esw-m26-37_raspberry_pie % uv run wifi_check.py --nodes B    
 error: Failed to spawn: `wifi_check.py`
   Caused by: No such file or directory (os error 2)
-ashwin@Ashwins-MacBook-Air esw-m26-37_raspberry_pie % cd Code/Testing_week10
-ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes B
+esw-m26-37_raspberry_pie % cd Code/Testing_week10
+Testing_week10 % uv run wifi_check.py --nodes B
 listening for B for 30 s
 [B 22:47:42] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 53391)
 [B 22:47:43] Wi-Fi: board B found at 10.125.57.206
@@ -852,7 +852,7 @@ LINK
   B:   3.4 packets/s  loss 89.1 %  delay jitter median 7483 ms p95 11004 ms max 11272 ms  clock offset spread 5258.6 ms  drift  +nan ppm  levels [790.0, 798.0, 756.0]  info: rssi -66 dBm
 
 Verdict: check the boards marked above
-ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes B
+Testing_week10 % uv run wifi_check.py --nodes B
 listening for B for 30 s
 [B 22:48:25] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 50923)
   B: 0 frames (waiting)
@@ -865,7 +865,7 @@ LINK
   B: NO DATA (0 frames). Board on? Same Wi-Fi? NODE_NAME "B" in wifi_config.h?
 
 Verdict: check the boards marked above
-ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes B
+Testing_week10 % uv run wifi_check.py --nodes B
 listening for B for 30 s
 [B 22:49:03] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 53472)
   B: 0 frames (waiting)
@@ -874,7 +874,7 @@ LINK
   B: NO DATA (0 frames). Board on? Same Wi-Fi? NODE_NAME "B" in wifi_config.h?
 
 Verdict: check the boards marked above
-ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes A,B,C
+Testing_week10 % uv run wifi_check.py --nodes A,B,C
 [A 22:49:18] Wi-Fi: looking for board A (HELLO to 255.255.255.255:6100, listening on UDP 58903)
 [B 22:49:18] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 63946)
 listening for A, B, C for 30 s
@@ -913,7 +913,7 @@ LINK
   C:   5.4 packets/s  loss 82.7 %  delay jitter median 2144 ms p95 11874 ms max 12296 ms  clock offset spread 1306.3 ms  drift  +nan ppm  levels [904.0, 858.0, 766.0]  info: rssi -63 dBm
 
 Verdict: check the boards marked above
-ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes A,B,C
+Testing_week10 % uv run wifi_check.py --nodes A,B,C
 listening for A, B, C for 30 s
 [A 22:50:25] Wi-Fi: looking for board A (HELLO to 255.255.255.255:6100, listening on UDP 57795)
 [C 22:50:25] Wi-Fi: looking for board C (HELLO to 255.255.255.255:6100, listening on UDP 53136)
@@ -952,7 +952,7 @@ LINK
   C: NO DATA (5 frames). Board on? Same Wi-Fi? NODE_NAME "C" in wifi_config.h?
 
 Verdict: check the boards marked above
-ashwin@Ashwins-MacBook-Air Testing_week10 % uv run wifi_check.py --nodes A,B,C
+Testing_week10 % uv run wifi_check.py --nodes A,B,C
 [A 22:52:29] Wi-Fi: looking for board A (HELLO to 255.255.255.255:6100, listening on UDP 53746)
 [B 22:52:29] Wi-Fi: looking for board B (HELLO to 255.255.255.255:6100, listening on UDP 61096)
 listening for A, B, C for 30 s

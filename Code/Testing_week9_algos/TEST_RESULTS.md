@@ -202,7 +202,7 @@ injected (0, −1, −1) offset.
 | Fake boards: full one-laptop pipeline | bearings −0.3°, +1.0°, −0.7° off; position (1.22, 0.91) for truth (1.20, 0.90), 2 cm |
 | v2 on hardware | see the next table: failed on the phone hotspot |
 
-### v2 on hardware: phone hotspot "JeswinJphone", 28 Nov, 22:41–22:51
+### v2 on hardware: phone hotspot, 28 Nov, 22:41–22:51
 
 The first v2 build ran out of DMA memory and reboot-looped ("Error malloc dma buffer"); fixed by
 small DMA buffers (12 × 128) and a mu-law queue (about 61 KB for audio instead of about 160 KB).

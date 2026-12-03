@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .venv/
 ~$*
+.pytest_cache/
+# shared signing key made by `locate.py keygen`: never commit it
+secret.key
